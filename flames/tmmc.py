@@ -265,31 +265,32 @@ class TMMC(BaseSimulator):
         self.current_total_energy = self.current_system.get_potential_energy()
         self.n_adsorbates = self.get_number_of_adsorbates(system=state)
 
-    def _save_state(self) -> None:
+    def _save_state(self, iteration: int) -> None:
         """
         Save the simulation trajectory and generated energies.
         """
+        if iteration % self.save_frequency == 0:
 
-        macrostate_str = self.get_macrostate_str()
+            macrostate_str = self.get_macrostate_str()
 
-        for ads in self.adsorbates:
-            np.save(
-                os.path.join(self.out_folder, f"ins_energy_{ads.name}_{macrostate_str}.npy"),
-                np.array(self.total_ins_energy_list[ads.name]),
-            )
-            np.save(
-                os.path.join(self.out_folder, f"del_energy_{ads.name}_{macrostate_str}.npy"),
-                np.array(self.total_del_energy_list[ads.name]),
-            )
-            np.save(
-                os.path.join(self.out_folder, f"total_energy_{ads.name}_{macrostate_str}.npy"),
-                np.array(self.total_energy_list[ads.name]),
-            )
+            for ads in self.adsorbates:
+                np.save(
+                    os.path.join(self.out_folder, f"ins_energy_{ads.name}_{macrostate_str}.npy"),
+                    np.array(self.total_ins_energy_list[ads.name]),
+                )
+                np.save(
+                    os.path.join(self.out_folder, f"del_energy_{ads.name}_{macrostate_str}.npy"),
+                    np.array(self.total_del_energy_list[ads.name]),
+                )
+                np.save(
+                    os.path.join(self.out_folder, f"total_energy_{ads.name}_{macrostate_str}.npy"),
+                    np.array(self.total_energy_list[ads.name]),
+                )
 
-        np.save(
-            os.path.join(self.out_folder, f"volume_{macrostate_str}.npy"),
-            np.array(self.volume_list),
-        )
+            np.save(
+                os.path.join(self.out_folder, f"volume_{macrostate_str}.npy"),
+                np.array(self.volume_list),
+            )
 
     def try_virtual_insertion(self, adsorbate_tag: int) -> tuple[float, float]:
         """
@@ -1322,7 +1323,7 @@ class TMMC(BaseSimulator):
                 self.volume_list.append(frame_volume)
 
                 # Save the current state and trajectory
-                self._save_state()
+                self._save_state(iteration + frame_number * N_per_frame)
 
                 # Print the current step information to the output file
                 self.logger.print_tmmc_step_info(
