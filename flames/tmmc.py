@@ -164,6 +164,7 @@ class TMMC(BaseSimulator):
 
         # Base iteration for restarting the simulation. This is for tracking the iteration count only
         self._base_iteration: int = 0
+        self.save_frequency: int = save_frequency
 
         # Pre-computed fugacity-independent Boltzmann weights for insertion and deletion moves
         self.insertion_weights: dict[int, list[np.ndarray]] = {}
@@ -265,7 +266,7 @@ class TMMC(BaseSimulator):
         self.current_total_energy = self.current_system.get_potential_energy()
         self.n_adsorbates = self.get_number_of_adsorbates(system=state)
 
-    def _save_state(self, iteration: int) -> None:
+    def _save_state(self, iteration: int = 0) -> None:
         """
         Save the simulation trajectory and generated energies.
         """
@@ -1332,3 +1333,4 @@ class TMMC(BaseSimulator):
                     ins_energy={self.adsorbates[0].name: ins_energy},
                     step_time=(datetime.datetime.now() - step_time_start).total_seconds(),
                 )
+        self._save_state()
