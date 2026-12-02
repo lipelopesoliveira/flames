@@ -451,7 +451,7 @@ class GCMC(BaseSimulator):
 
         # Update the current system and total energy
         temp_system.calc = self.calculator
-        self.current_system = temp_system.copy()
+        self.current_system = temp_system
         self.current_total_energy = temp_system.get_potential_energy()
         self.n_adsorbates[ads_name] += inserted_adsorbates
 
@@ -1035,10 +1035,12 @@ class GCMC(BaseSimulator):
             self.logger._print_warning(
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
+            # Write the rejected configuration to a file for further analysis
+            self._save_warning(atoms_trial)
 
         # Apply the acceptance criteria for insertion
         if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
-            self.current_system = atoms_trial.copy()
+            self.current_system = atoms_trial
             self.current_total_energy = e_new
             self.n_adsorbates[self.adsorbates[adsorbate].name] += 1
             return True
@@ -1097,11 +1099,13 @@ class GCMC(BaseSimulator):
             self.logger._print_warning(
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
+            # Write the rejected configuration to a file for further analysis
+            self._save_warning(atoms_trial)
 
         # Apply the acceptance criteria for deletion
         if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
-            self.current_system = atoms_trial.copy()
+            self.current_system = atoms_trial
             self.current_total_energy = e_new
             self.n_adsorbates[mol_name] -= 1
 
@@ -1168,11 +1172,13 @@ class GCMC(BaseSimulator):
             self.logger._print_warning(
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
+            # Write the rejected configuration to a file for further analysis
+            self._save_warning(atoms_trial)
 
         # Apply the acceptance criteria for deletion
         if self._reinsertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
-            self.current_system = temp.copy()
+            self.current_system = temp
             self.current_total_energy = e_new
 
             return True
@@ -1239,11 +1245,13 @@ class GCMC(BaseSimulator):
             self.logger._print_warning(
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
+            # Write the rejected configuration to a file for further analysis
+            self._save_warning(atoms_trial)
 
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Translation", adsorbate_tag=adsorbate_tag
         ):
-            self.current_system = atoms_trial.copy()
+            self.current_system = atoms_trial
             self.current_total_energy = e_trial
             return True
 
@@ -1309,11 +1317,13 @@ class GCMC(BaseSimulator):
             self.logger._print_warning(
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
+            # Write the rejected configuration to a file for further analysis
+            self._save_warning(atoms_trial)
 
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Rotation", adsorbate_tag=adsorbate_tag
         ):
-            self.current_system = atoms_trial.copy()
+            self.current_system = atoms_trial
             self.current_total_energy = e_trial
             return True
 
@@ -1408,8 +1418,11 @@ class GCMC(BaseSimulator):
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
 
+            # Write the rejected configuration to a file for further analysis
+            self._save_warning(atoms_trial)
+
         if self._swap_acceptance(deltaE=deltaE, adsorbate_tags=[adsorbate1_tag, adsorbate2_tag]):
-            self.current_system = atoms_trial.copy()
+            self.current_system = atoms_trial
             self.current_total_energy = e_trial
             self.n_adsorbates[ads1_name] -= 1
             self.n_adsorbates[ads2_name] += 1

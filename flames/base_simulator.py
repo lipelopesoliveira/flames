@@ -7,7 +7,6 @@ import numpy as np
 from ase import units
 from ase.build import make_supercell
 from ase.calculators import calculator
-from ase.io import Trajectory
 from ase.io.trajectory import TrajectoryReader, TrajectoryWriter
 from ase.optimize import LBFGS
 
@@ -172,20 +171,11 @@ class BaseSimulator:
         else:
             self.out_file = open(os.devnull, "w")  # noqa: SIM115
 
-        self.trajectory = Trajectory(
-            os.path.join(self.out_folder, "Movies", "Trajectory.traj"),
-            "a",
-        )
+        self.trajectory = (os.path.join(self.out_folder, "Movies", "Trajectory.traj"),)
 
         self.logger = BaseLogger(self, output_file=self.out_file)
 
         self.save_rejected = save_rejected
-
-        if self.save_rejected:
-            self.rejected_trajectory = Trajectory(
-                os.path.join(self.out_folder, "Movies", "Trajectory_rejected.traj"),
-                "a",
-            )
 
         self.save_every = save_frequency
         self.debug = debug
@@ -305,7 +295,8 @@ class BaseSimulator:
             if "labels" in self.current_system.arrays:
                 self.current_system.info["labels"] = self.current_system.get_array("labels")
 
-            self.trajectory.write(self.current_system)  # type: ignore
+            with TrajectoryWriter(self.trajectory) as traj:
+                traj.write(self.current_system)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
         """
@@ -317,7 +308,24 @@ class BaseSimulator:
             The trial configuration that was rejected.
         """
         if self.save_rejected:
-            self.rejected_trajectory.write(atoms_trial)  # type: ignore
+            with TrajectoryWriter(
+                os.path.join(self.out_folder, "Movies", "Trajectory_rejected.traj"), "a"
+            ) as traj:
+                traj.write(atoms_trial)  # type: ignore
+
+    def _save_warning(self, atoms_trial: ase.Atoms) -> None:
+        """
+        Helper to conditionally write the warning configuration to the trajectory.
+
+        Parameters
+        ----------
+        atoms_trial : ase.Atoms
+            The trial configuration that was rejected.
+        """
+        with TrajectoryWriter(
+            os.path.join(self.out_folder, "Movies", "Trajectory_warning.traj"), "a"
+        ) as traj:
+            traj.write(atoms_trial)  # type: ignore
 
     def _get_ideal_supercell(self) -> np.ndarray:
         """
@@ -594,7 +602,7 @@ Start optimizing framework structure...
             constant_volume=False,
             scalar_pressure=0,
             max_steps=max_steps,
-            trajectory=self.trajectory,  # type: ignore
+            trajectory_filename=self.trajectory,  # type: ignore
             verbose=True,
             symm_tol=symm_tol,
             out_file=self.out_file,  # type: ignore
@@ -647,7 +655,7 @@ Start optimizing adsorbate structure...
                 constant_volume=True,
                 scalar_pressure=self.P,
                 max_steps=max_steps,
-                trajectory=f"Adsorbate_{self.adsorbates[i].name}_Optimization.traj",
+                trajectory_filename=f"Adsorbate_{self.adsorbates[i].name}_Optimization.traj",
                 verbose=True,
                 symm_tol=1e3,
                 out_file=self.out_file,  # type: ignore
