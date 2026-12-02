@@ -479,10 +479,15 @@ class Widom(BaseSimulator):
         self._save_minimum_configuration(deltaE, atoms_trial)  # type: ignore
 
         if self.save_snapshots:
-            if self.save_only_adsorbate:
-                self.trajectory.write(atoms_trial[self.n_atoms_framework :])  # type: ignore
-            else:
-                self.trajectory.write(atoms_trial)  # type: ignore
+
+            self._save_trajectory(
+                actual_iteration=0,
+                atoms=(
+                    atoms_trial[self.n_atoms_framework :]
+                    if self.save_only_adsorbate
+                    else atoms_trial
+                ),
+            )  # type: ignore
 
         # Append int_energy_list
         self.update_statistics(deltaE)  # type: ignore

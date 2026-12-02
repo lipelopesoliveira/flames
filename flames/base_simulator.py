@@ -279,7 +279,7 @@ class BaseSimulator:
 
         return conv_factors
 
-    def _save_trajectory(self, actual_iteration: int) -> None:
+    def _save_trajectory(self, actual_iteration: int, atoms: ase.Atoms | None = None) -> None:
         """
         Save the trajectory of the simulation to a trajectory file if
         the current iteration is a multiple of the save frequency.
@@ -295,8 +295,10 @@ class BaseSimulator:
             if "labels" in self.current_system.arrays:
                 self.current_system.info["labels"] = self.current_system.get_array("labels")
 
+            atoms = atoms if atoms is not None else self.current_system
+
             with TrajectoryWriter(self.trajectory, mode="a") as traj:
-                traj.write(self.current_system)  # type: ignore
+                traj.write(atoms)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
         """
