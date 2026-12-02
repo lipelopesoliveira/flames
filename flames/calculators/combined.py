@@ -908,9 +908,9 @@ class CustomNonBonded(Calculator):
 
         recip_cell = np.ascontiguousarray(2.0 * np.pi * np.linalg.inv(cell).T, dtype=np.float64)
         cell_lengths = np.linalg.norm(cell, axis=1)
-        nx = int(math.ceil(k_max * cell_lengths[0] / (2.0 * np.pi)))
-        ny = int(math.ceil(k_max * cell_lengths[1] / (2.0 * np.pi)))
-        nz = int(math.ceil(k_max * cell_lengths[2] / (2.0 * np.pi)))
+        nx = math.ceil(k_max * cell_lengths[0] / (2.0 * np.pi))
+        ny = math.ceil(k_max * cell_lengths[1] / (2.0 * np.pi))
+        nz = math.ceil(k_max * cell_lengths[2] / (2.0 * np.pi))
 
         inv_4alpha2 = 1.0 / (4.0 * self.alpha * self.alpha)
         # Half-space prefactor: 2 * (2 * pi / V) = 4 * pi / V
@@ -923,7 +923,7 @@ class CustomNonBonded(Calculator):
         weights: list[float] = []
 
         # Half-space: (h > 0) or (h == 0 and k > 0) or (h == 0 and k == 0 and l > 0)
-        for h in range(0, nx + 1):
+        for h in range(nx + 1):
             k_start = 0 if h == 0 else -ny
             for k in range(k_start, ny + 1):
                 l_start = 1 if (h == 0 and k == 0) else -nz
