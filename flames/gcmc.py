@@ -1037,6 +1037,7 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
+            return False
 
         # Apply the acceptance criteria for insertion
         if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
@@ -1101,7 +1102,7 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
-
+            return False
         # Apply the acceptance criteria for deletion
         if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
@@ -1174,6 +1175,7 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
+            return False
 
         # Apply the acceptance criteria for deletion
         if self._reinsertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
@@ -1247,6 +1249,7 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
+            return False
 
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Translation", adsorbate_tag=adsorbate_tag
@@ -1319,6 +1322,7 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
+            return False
 
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Rotation", adsorbate_tag=adsorbate_tag
@@ -1420,6 +1424,7 @@ class GCMC(BaseSimulator):
 
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
+            return False
 
         if self._swap_acceptance(deltaE=deltaE, adsorbate_tags=[adsorbate1_tag, adsorbate2_tag]):
             self.current_system = atoms_trial

@@ -171,7 +171,7 @@ class BaseSimulator:
         else:
             self.out_file = open(os.devnull, "w")  # noqa: SIM115
 
-        self.trajectory = (os.path.join(self.out_folder, "Movies", "Trajectory.traj"),)
+        self.trajectory = os.path.join(self.out_folder, "Movies", "Trajectory.traj")
 
         self.logger = BaseLogger(self, output_file=self.out_file)
 
