@@ -295,7 +295,7 @@ class BaseSimulator:
             if "labels" in self.current_system.arrays:
                 self.current_system.info["labels"] = self.current_system.get_array("labels")
 
-            with TrajectoryWriter(self.trajectory) as traj:
+            with TrajectoryWriter(self.trajectory, mode="a") as traj:
                 traj.write(self.current_system)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
