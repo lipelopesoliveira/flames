@@ -400,6 +400,22 @@ class LennardJones(Calculator):
         self._cached_numbers: np.ndarray | None = None
         self._cached_labels: np.ndarray | None = None
 
+    def _is_atom_type_cache_valid(self, numbers: np.ndarray, labels: np.ndarray | None) -> bool:
+            """Check whether the cached atom-type array still matches the current atoms."""
+            if self._cached_atom_types is None or self._cached_numbers is None:
+                return False
+    
+            if not np.array_equal(numbers, self._cached_numbers):
+                return False
+    
+            if labels is None and self._cached_labels is None:
+                return True
+    
+            if labels is None or self._cached_labels is None:
+                return False
+    
+            return np.array_equal(labels, self._cached_labels)
+    
     def _get_atom_types(self, atoms) -> np.ndarray:
         r"""
         Return the cached ``int32`` atom-type array, rebuilding only if species or labels changed.
@@ -420,45 +436,31 @@ class LennardJones(Calculator):
             Contiguous ``int32`` array of type indices matching ``self.A_table``.
         """
         numbers = atoms.numbers
-        has_labels = "labels" in atoms.arrays
-        labels_arr = atoms.arrays["labels"] if has_labels else np.array([], dtype=object)
+        labels = atoms.arrays.get("labels")
 
-        if (
-            self._cached_atom_types is not None
-            and self._cached_numbers is not None
-            and np.array_equal(numbers, self._cached_numbers)
-            and (
-                (not has_labels and self._cached_labels is None)
-                or (
-                    has_labels
-                    and self._cached_labels is not None
-                    and np.array_equal(labels_arr, self._cached_labels)
-                )
-            )
-        ):
-            return self._cached_atom_types
+        # Reuse the cached array if neither species nor labels changed
+        if self._is_atom_type_cache_valid(numbers, labels):
+            return self._cached_atom_types  # type: ignore
 
+        # Map each atom to its force-field type index (prefer label, fall back to symbol)
         symbols = atoms.get_chemical_symbols()
-        label_to_type = self.label_to_type
+        type_ids: list[int] = []
 
-        if has_labels:
-            atom_types = np.array(
-                [
-                    label_to_type[lbl] if lbl in label_to_type else label_to_type[sym]
-                    for lbl, sym in zip(labels_arr.tolist(), symbols)
-                ],
-                dtype=np.int32,
-            )
-            self._cached_labels = labels_arr.copy()
+        if labels is None:
+            for sym in symbols:
+                type_ids.append(self.label_to_type[sym])
         else:
-            atom_types = np.array(
-                [label_to_type[sym] for sym in symbols],
-                dtype=np.int32,
-            )
-            self._cached_labels = None
+            for lbl, sym in zip(labels.tolist(), symbols):
+                key = lbl if lbl in self.label_to_type else sym
+                type_ids.append(self.label_to_type[key])
 
+        atom_types = np.array(type_ids, dtype=np.int32)
+
+        # Update the cache for subsequent evaluations
         self._cached_numbers = numbers.copy()
+        self._cached_labels = None if labels is None else labels.copy()
         self._cached_atom_types = atom_types
+
         return atom_types
 
     def calculate(self, atoms=None, properties=None, system_changes=all_changes) -> None:
