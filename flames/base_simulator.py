@@ -7,7 +7,7 @@ import numpy as np
 from ase import units
 from ase.build import make_supercell
 from ase.calculators import calculator
-from ase.io.trajectory import TrajectoryReader, TrajectoryWriter
+from ase.io.trajectory import TrajectoryWriter
 from ase.optimize import LBFGS
 
 from flames.adsorbate import Adsorbate
@@ -682,7 +682,7 @@ Start optimizing adsorbate structure...
         movie_interval: int = 100,
         calculator: calculator.Calculator | None = None,
         update_state: bool = True,
-        trajectory_file: TrajectoryReader | TrajectoryWriter | None = None,
+        trajectory_file: TrajectoryWriter | str | None = None,
         set_momenta: bool = True,
         **kwargs,
     ) -> ase.Atoms:
@@ -712,7 +712,7 @@ Start optimizing adsorbate structure...
             If True, updates the current state of the simulation with the final state after MD.
             If False, returns the final state without updating. This difference is important for using
             the same method in the GCMC simulations when a MD step is used as a move. Default is True.
-        trajectory_file : str or None, optional
+        trajectory_file : TrajectoryWriter, str or None, optional
             If provided, saves the trajectory to the specified file instead of the default trajectory.
         set_momenta : bool, optional
             Whether to set the atomic momenta to a Maxwell-Boltzmann distribution of the simulation temperature.
@@ -789,7 +789,7 @@ Start optimizing adsorbate structure...
             out_file=self.out_file,  # type: ignore
             output_interval=output_interval,
             movie_interval=movie_interval,
-            trajectory_file=trajectory_file if trajectory_file is not None else self.trajectory,
+            trajectory_file=trajectory_file if trajectory_file is not None else self.trajectory,  # type: ignore
             set_momenta=set_momenta,
             **kwargs,
         )

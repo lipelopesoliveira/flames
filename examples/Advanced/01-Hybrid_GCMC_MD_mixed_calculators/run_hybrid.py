@@ -6,7 +6,6 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.
 import json
 
 import ase
-from ase.constraints import FixBondLengths
 from ase.data import vdw_radii
 from mace.calculators import mace_mp
 from numba import get_num_threads, set_num_threads
@@ -51,8 +50,8 @@ adsorbate = Adsorbate(
 )
 
 # Constraints for the adsorbate molecule !! Currently it is not working !!
-c = FixBondLengths([[0, 1], [0, 2], [0, 3], [0, 4]])
-adsorbate.structure.set_constraint(c)  # type: ignore
+# c = FixBondLengths([[0, 1], [0, 2], [0, 3], [0, 4]])
+# adsorbate.structure.set_constraint(c)  # type: ignore
 
 Temperature = 198.0  # in Kelvin
 pressure = 1_000_000  # in Pa = 1 bar
