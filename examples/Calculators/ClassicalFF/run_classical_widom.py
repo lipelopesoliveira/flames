@@ -1,5 +1,8 @@
 import json
+import os
+import sys
 
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 import ase
 from ase.calculators import mixing
 from ase.data import vdw_radii

@@ -1,4 +1,7 @@
 import os
+import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Hide UserWarning and RuntimeWarning messages
 import warnings
@@ -43,8 +46,8 @@ adsorbate = Adsorbate(
 
 Temperature = 298.0  # in Kelvin
 pressure = 100_000  # in Pa = 1 bar
-MCSteps = 3_000
-MDSteps = 3_000
+MCSteps = 3_00
+MDSteps = 3_00
 
 print(
     f"Running GCMC simulation for pressure: {pressure:.2f} Pa at temperature: {Temperature:.2f} K"
