@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import math
 
 import numpy as np
@@ -401,21 +403,21 @@ class LennardJones(Calculator):
         self._cached_labels: np.ndarray | None = None
 
     def _is_atom_type_cache_valid(self, numbers: np.ndarray, labels: np.ndarray | None) -> bool:
-            """Check whether the cached atom-type array still matches the current atoms."""
-            if self._cached_atom_types is None or self._cached_numbers is None:
-                return False
-    
-            if not np.array_equal(numbers, self._cached_numbers):
-                return False
-    
-            if labels is None and self._cached_labels is None:
-                return True
-    
-            if labels is None or self._cached_labels is None:
-                return False
-    
-            return np.array_equal(labels, self._cached_labels)
-    
+        """Check whether the cached atom-type array still matches the current atoms."""
+        if self._cached_atom_types is None or self._cached_numbers is None:
+            return False
+
+        if not np.array_equal(numbers, self._cached_numbers):
+            return False
+
+        if labels is None and self._cached_labels is None:
+            return True
+
+        if labels is None or self._cached_labels is None:
+            return False
+
+        return np.array_equal(labels, self._cached_labels)
+
     def _get_atom_types(self, atoms) -> np.ndarray:
         r"""
         Return the cached ``int32`` atom-type array, rebuilding only if species or labels changed.
