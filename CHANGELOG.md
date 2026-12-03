@@ -24,6 +24,7 @@
 
 - Fixed a bug in the `EOS` class when it is initialized without pressure or temperature (or set to zero).
 - Fix incorrect unit conversion in the logger.
+- Fixed the save_frequency in the `TMMC` module that was saving all results at every step instead of the specified frequency. Now the results are saved according to the `save_frequency` parameter, speeding up considerably the TMMC simulations.
 
 ### Documentation 📖
 
