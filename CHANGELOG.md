@@ -35,6 +35,7 @@
 
 - Move the random move selection method to the `BaseSimulator` class, allowing for better code reuse.
 - Replaced `model` by `calculator` in the `BaseSimulator` class to better reflect its purpose. The `calculator` parameter is used to specify the energy calculation method for the simulation, providing a clearer and more accurate description of its functionality.
+- Now the trajectory is passed as an string or `TrajectoryWriter` object to the `BaseSimulator` class, and the code will automatically deal with it. This change simplifies the handling of trajectory files and allows for more flexible usage of the `BaseSimulator` class.
 
 ### Removed 🗑️
 
