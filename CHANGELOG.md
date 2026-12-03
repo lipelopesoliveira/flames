@@ -5,24 +5,42 @@
 ### New Features 🎉
 
 - Added new MD-based GCMC movements (NVE, NPT, MVT) as possible moves that are subjected to acceptance/rejection criteria in the `GCMC` class. This allows for the integration of Molecular Dynamics (MD) simulations into the Markov chain Monte Carlo (MCMC) framework, enabling the exploration of the system's phase space through both Monte Carlo and Molecular Dynamics methods.
+- New `LennardJones`, `Ewald`, and `NonBonded` (combination of Lennard-Jones and Ewald) calculators based on numba's JIT for improved performance in calculating Lennard-Jones and electrostatic interactions, respectively. These calculators provide faster energy calculations during simulations, enhancing the overall efficiency of the code. The new version of the code was fully validated against LAMMPS calculations and present roughly 100x speedup when compared with the previous implementation.
+- Now the movements that raise a warning when the energy difference exceeds the maximum allowed threshold (`max_deltaE`) are rejected instead of accepted and saved in the `Trajectory_warning.traj` file. This change ensures that the simulation maintains numerical stability and avoids potential issues caused by large energy changes.
+- Now the `Adsorbate` objects can be initialized with a list of `ase.Atoms` objects, allowing for the definition of multiple configurations for the same adsorbate molecule. This feature enables users to provide different conformations or orientations of the adsorbate molecules, enhancing the flexibility and realism of the simulations. If the `ase.Atoms` already have energy and forces calculated, the `Adsorbate` class will use those values instead of recalculating them, improving efficiency when using pre-optimized structures. Every time an `Adsorbate.structure` is requested, a random configuration from the list will be returned, allowing for diverse sampling of the adsorbate configurations during the simulation.
+- Added an interpolation method on the `TMMC` class that allow the interpolation of the transition matrix between macrostates. This method enables the calculation of less macrostates than the total number of adsorbates in the system, providing a more efficient way to analyze the simulation results. The interpolation method uses linear interpolation to estimate the transition probabilities between macrostates.
 
 ### Enhanced ✨
 
 - Refactor the `TMMC` class to improve code readability and maintainability. The refactoring includes reorganizing methods, improving variable naming, and enhancing the overall structure of the class to facilitate future development and debugging.
+- Now `TMMC` class also saves the total energy of the virtual insertions and deletions, allowing for a more comprehensive analysis of the simulation results.
+- Now all volumes in the system are in units of cubic angstroms (Å³) instead of cubic meters (m³). This change ensures consistency in the units used throughout the codebase and aligns with common conventions in molecular simulations.
+- Replace `Trajectory` by `TrajectoryWriter` in the code to improve the handling of trajectory files. The `TrajectoryWriter` class provides a more efficient and flexible way to write trajectory data, allowing faster writing of trajectory files.
+- Added a `MaxInsertionTriesError` exception to be raised when the maximum number of insertion attempts is reached in the `GCMC` class.
+- Convert the `conv_factors` to a method in the `BaseSimulator` class to allow for better code reuse and flexibility. This the convertion factors adaptable to changes in the unit cell volume.
+- Added the `adsorbate_by_tag` and `get_adsorbates_index` methods in the `BaseSimulator` class for better clarity and reusability of the code.
 
 ### Fixed 🐛
+
+- Fixed a bug in the `EOS` class when it is initialized without pressure or temperature (or set to zero).
+- Fix incorrect unit conversion in the logger.
+- Fixed the save_frequency in the `TMMC` module that was saving all results at every step instead of the specified frequency. Now the results are saved according to the `save_frequency` parameter, speeding up considerably the TMMC simulations.
 
 ### Documentation 📖
 
 - Added a new example for running TMMC simulations. This example demonstrates how to set up and execute a TMMC simulation using the `TMMC` class, providing users with practical guidance on its usage.
+- Improved the online documentation for the code with additional explanations and examples for the new features and enhancements introduced in this release.
 
 ### Modified 🛠
 
 - Move the random move selection method to the `BaseSimulator` class, allowing for better code reuse.
+- Replaced `model` by `calculator` in the `BaseSimulator` class to better reflect its purpose. The `calculator` parameter is used to specify the energy calculation method for the simulation, providing a clearer and more accurate description of its functionality.
+- Now the trajectory is passed as an string or `TrajectoryWriter` object to the `BaseSimulator` class, and the code will automatically deal with it. This change simplifies the handling of trajectory files and allows for more flexible usage of the `BaseSimulator` class.
 
 ### Removed 🗑️
 
 - Remove `max_overlap_tries` parameter and related methods from the `TMMC` class, as it can bias the sampling of the simulation. When there is an overlap during an insertion (real or virtual), the insertion is simply rejected and a large energy value is returned to the simulation.
+- Remove the wrap of the atoms in the unit cell after the insertion move in the `operations.insert_molecule` method. This saves a few milliseconds in the insertion process and does not affect the simulation since the atoms are unwrapped before rotation movements.
 
 ## v[0.4.9] - 2026-07-23
 

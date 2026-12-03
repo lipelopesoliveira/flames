@@ -1,6 +1,8 @@
-#!/usr/bin/env python
-
 import json
+import os
+import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 import ase
 import numpy as np
@@ -10,8 +12,8 @@ from ase.io import read
 from numba import set_num_threads
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.ewald import CustomEwald
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.ewald import Ewald
+from flames.calculators.lennard_jones import LennardJones
 from flames.gcmc import GCMC
 
 NUM_THREADS_TO_USE = 4
@@ -23,8 +25,8 @@ with open("/home/felipe/PRs/flames/flames/data/UFF_lj_params.json", "r") as f:
 with open("/home/felipe/PRs/flames/flames/data/TraPPE_lj_params.json", "r") as f:
     trappe_lj_params = json.loads(f.read())
 
-ewald = CustomEwald(cutoff=12.0, precision=1e-6)
-lj = CustomLennardJones({**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.5)
+ewald = Ewald(cutoff=12.0, precision=1e-6)
+lj = LennardJones({**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.0)
 
 calc = mixing.SumCalculator([lj, ewald])
 
@@ -51,7 +53,7 @@ print(
 )
 
 gcmc = GCMC(
-    model=calc,  # type: ignore
+    calculator=calc,  # type: ignore
     framework_atoms=framework,
     adsorbates=adsorbate,
     temperature=Temperature,

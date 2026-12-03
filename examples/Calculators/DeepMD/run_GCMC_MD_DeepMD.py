@@ -1,7 +1,7 @@
-#!/usr/bin/env python
-
 import os
+import sys
 
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 # Hide UserWarning and RuntimeWarning messages
 import warnings
 
@@ -22,7 +22,7 @@ FrameworkPath = "cubic_structure_F.cif"
 
 # ORIGINAL MAP MLP_order_Al_C_O_H_Oco2_Cco2
 model = DP(
-    model="../frozen_model_compressed.pb",
+    model="frozen_model_compressed.pb",
     type_dict={"Al": 0, "C": 1, "O": 2, "H": 3, "Os": 4, "Co": 5},
 )
 
@@ -55,7 +55,7 @@ print(
 )
 
 gcmc = GCMC(
-    model=model,
+    calculator=model,
     framework_atoms=framework,
     adsorbates=adsorbate,
     temperature=Temperature,
