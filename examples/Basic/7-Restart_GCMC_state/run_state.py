@@ -8,14 +8,14 @@ import ase
 from ase.data import vdw_radii
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.lennard_jones import LennardJones
 from flames.gcmc import GCMC
 from flames.utilities import read_cif
 
 with open("TraPPE_zeo.json", "r") as f:
     lj_params = json.loads(f.read())
 
-calc = CustomLennardJones(lj_params, vdw_cutoff=12.8, shifted=True)
+calc = LennardJones(lj_params, vdw_cutoff=12.8, shifted=True)
 
 # Load the framework structure
 framework: ase.Atoms = read_cif("MFI.cif")

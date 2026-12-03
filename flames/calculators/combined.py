@@ -3,7 +3,7 @@ import math
 import numpy as np
 from ase import units
 from ase.calculators.calculator import Calculator, all_changes
-from numba import get_num_threads, get_thread_id, njit, prange
+from numba import get_num_threads, njit, prange
 from vesin import NeighborList
 
 _EV_A_PER_E2 = units.Hartree * units.Bohr
@@ -296,13 +296,15 @@ def _compute_real_fused_atomic_parallel(
     coulomb_cutoff,
     alpha,
     coulomb_to_ev,
+    n_chunks,
 ) -> tuple[float, float, np.ndarray]:
     r"""
     Evaluates fused total and per-atom Lennard-Jones + real-space Ewald energies in parallel.
 
-    Each worker thread accumulates half-pair energies into its own row of a thread-local
-    buffer ``(n_threads, n_atoms)`` indexed by :func:`numba.get_thread_id`, preventing
-    data races before reducing into the final per-atom energy array.
+    Partitions the pair list into ``n_chunks`` contiguous slices processed via ``prange``.
+    Each chunk writes into its own row of ``local_energies`` ``(n_chunks, n_atoms)``,
+    avoiding both write races and runtime ``get_thread_id()`` calls so Numba disk caching
+    remains enabled.
 
     Parameters
     ----------
@@ -332,6 +334,8 @@ def _compute_real_fused_atomic_parallel(
         Ewald splitting parameter in :math:`\text{\AA}^{-1}`.
     coulomb_to_ev : float
         Conversion factor from internal Coulomb units (:math:`e^2 / \text{\AA}`) to eV.
+    n_chunks : int
+        Number of parallel partitions (typically ``numba.get_num_threads()``).
 
     Returns
     -------
@@ -339,49 +343,57 @@ def _compute_real_fused_atomic_parallel(
         Total Lennard-Jones energy in eV, total real-space Ewald energy in internal
         Coulomb units, and 1D array of combined per-atom real-space energies in eV.
     """
+    n_pairs = len(i_idx)
     n_atoms = len(atom_types)
-    n_threads = get_num_threads()
-    local_energies = np.zeros((n_threads, n_atoms), dtype=np.float64)
+    local_energies = np.zeros((n_chunks, n_atoms), dtype=np.float64)
     u_lj = 0.0
     u_real = 0.0
 
-    for k in prange(len(i_idx)):
-        r = distances[k]
-        if r <= 1e-8:
-            continue
+    for c in prange(n_chunks):
+        start = (c * n_pairs) // n_chunks
+        end = ((c + 1) * n_pairs) // n_chunks
+        chunk_lj = 0.0
+        chunk_real = 0.0
 
-        i = i_idx[k]
-        j = j_idx[k]
-        pair_ev = 0.0
+        for k in range(start, end):
+            r = distances[k]
+            if r <= 1e-8:
+                continue
 
-        if r <= vdw_cutoff:
-            t_i = atom_types[i]
-            t_j = atom_types[j]
-            inv_r2 = 1.0 / (r * r)
-            inv_r6 = inv_r2 * inv_r2 * inv_r2
-            e_lj = inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
-            if shifted:
-                e_lj -= shift_table[t_i, t_j]
-            u_lj += e_lj
-            pair_ev += e_lj
+            i = i_idx[k]
+            j = j_idx[k]
+            pair_ev = 0.0
 
-        if r <= coulomb_cutoff:
-            qq = charges[i] * charges[j]
-            if qq != 0.0:
-                e_real = qq * math.erfc(alpha * r) / r
-                u_real += e_real
-                pair_ev += e_real * coulomb_to_ev
+            if r <= vdw_cutoff:
+                t_i = atom_types[i]
+                t_j = atom_types[j]
+                inv_r2 = 1.0 / (r * r)
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                e_lj = inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+                if shifted:
+                    e_lj -= shift_table[t_i, t_j]
+                chunk_lj += e_lj
+                pair_ev += e_lj
 
-        if pair_ev != 0.0:
-            half_ev = 0.5 * pair_ev
-            tid = get_thread_id()
-            local_energies[tid, i] += half_ev
-            local_energies[tid, j] += half_ev
+            if r <= coulomb_cutoff:
+                qq = charges[i] * charges[j]
+                if qq != 0.0:
+                    e_real = qq * math.erfc(alpha * r) / r
+                    chunk_real += e_real
+                    pair_ev += e_real * coulomb_to_ev
+
+            if pair_ev != 0.0:
+                half_ev = 0.5 * pair_ev
+                local_energies[c, i] += half_ev
+                local_energies[c, j] += half_ev
+
+        u_lj += chunk_lj
+        u_real += chunk_real
 
     energies = np.zeros(n_atoms, dtype=np.float64)
-    for t in range(n_threads):
+    for c in range(n_chunks):
         for a in range(n_atoms):
-            energies[a] += local_energies[t, a]
+            energies[a] += local_energies[c, a]
 
     return u_lj, u_real, energies
 
@@ -593,6 +605,7 @@ def _compute_ewald_recip_atomic(
     hk_offsets,
     l_indices,
     weights,
+    n_chunks,
 ) -> tuple[float, np.ndarray]:
     r"""
     Evaluates total and per-atom reciprocal-space Ewald energies without data races.
@@ -604,8 +617,9 @@ def _compute_ewald_recip_atomic(
         E_{\mathrm{recip}, j} = \sum_{\mathbf{k} \in \mathcal{H}_+} w(\mathbf{k}) \,
         \mathrm{Re}\!\left[ q_j e^{i \mathbf{k} \cdot \mathbf{r}_j} S^{*}(\mathbf{k}) \right]
 
-    so that :math:`\sum_j E_{\mathrm{recip}, j} = E_{\mathrm{recip}}`. Thread-local
-    buffers eliminate write races during the parallel ``(h, k)`` pencil sweep.
+    Uses strided ``(h, k)`` pencil assignment across ``n_chunks`` parallel workers so
+    equatorial and polar pencils load-balance evenly without calling ``get_thread_id()``,
+    preserving Numba disk caching.
 
     Parameters
     ----------
@@ -627,6 +641,8 @@ def _compute_ewald_recip_atomic(
         1D array of shifted :math:`l + n_z` indices for all valid half-space :math:`\mathbf{k}`-vectors.
     weights : np.ndarray
         Precomputed scalar weights :math:`\frac{4\pi}{V} \frac{\exp(-k^2 / 4\alpha^2)}{k^2}`.
+    n_chunks : int
+        Number of parallel partitions (typically ``numba.get_num_threads()``).
 
     Returns
     -------
@@ -639,66 +655,67 @@ def _compute_ewald_recip_atomic(
         positions, charges, recip_cell, nx, ny, nz
     )
 
-    n_threads = get_num_threads()
-    local_energies = np.zeros((n_threads, n_atoms), dtype=np.float64)
+    local_energies = np.zeros((n_chunks, n_atoms), dtype=np.float64)
     u_recip = 0.0
     n_hk = len(hk_h)
 
-    for p in prange(n_hk):
-        h_idx = hk_h[p]
-        k_idx = hk_k[p]
-        start = hk_offsets[p]
-        end = hk_offsets[p + 1]
-        tid = get_thread_id()
-
+    for c in prange(n_chunks):
         qxy_re = np.empty(n_atoms, dtype=np.float64)
         qxy_im = np.empty(n_atoms, dtype=np.float64)
-        for j in range(n_atoms):
-            xr = ex_re[h_idx, j]
-            xi = ex_im[h_idx, j]
-            yr = ey_re[k_idx, j]
-            yi = ey_im[k_idx, j]
-            qxy_re[j] = xr * yr - xi * yi
-            qxy_im[j] = xr * yi + xi * yr
+        chunk_sum = 0.0
 
-        pencil_sum = 0.0
-        for m in range(start, end):
-            l_idx = l_indices[m]
-            sr = 0.0
-            si = 0.0
-            for j in range(n_atoms):
-                ar = qxy_re[j]
-                ai = qxy_im[j]
-                br = ez_re[l_idx, j]
-                bi = ez_im[l_idx, j]
-                sr += ar * br - ai * bi
-                si += ar * bi + ai * br
-
-            w = weights[m]
-            pencil_sum += w * (sr * sr + si * si)
-            wsr = w * sr
-            wsi = w * si
+        # Strided assignment balances long equatorial and short polar pencils
+        for p in range(c, n_hk, n_chunks):
+            h_idx = hk_h[p]
+            k_idx = hk_k[p]
+            start = hk_offsets[p]
+            end = hk_offsets[p + 1]
 
             for j in range(n_atoms):
-                ar = qxy_re[j]
-                ai = qxy_im[j]
-                br = ez_re[l_idx, j]
-                bi = ez_im[l_idx, j]
-                cr = ar * br - ai * bi
-                ci = ar * bi + ai * br
-                local_energies[tid, j] += cr * wsr + ci * wsi
+                xr = ex_re[h_idx, j]
+                xi = ex_im[h_idx, j]
+                yr = ey_re[k_idx, j]
+                yi = ey_im[k_idx, j]
+                qxy_re[j] = xr * yr - xi * yi
+                qxy_im[j] = xr * yi + xi * yr
 
-        u_recip += pencil_sum
+            for m in range(start, end):
+                l_idx = l_indices[m]
+                sr = 0.0
+                si = 0.0
+                for j in range(n_atoms):
+                    ar = qxy_re[j]
+                    ai = qxy_im[j]
+                    br = ez_re[l_idx, j]
+                    bi = ez_im[l_idx, j]
+                    sr += ar * br - ai * bi
+                    si += ar * bi + ai * br
+
+                w = weights[m]
+                chunk_sum += w * (sr * sr + si * si)
+                wsr = w * sr
+                wsi = w * si
+
+                for j in range(n_atoms):
+                    ar = qxy_re[j]
+                    ai = qxy_im[j]
+                    br = ez_re[l_idx, j]
+                    bi = ez_im[l_idx, j]
+                    cr = ar * br - ai * bi
+                    ci = ar * bi + ai * br
+                    local_energies[c, j] += cr * wsr + ci * wsi
+
+        u_recip += chunk_sum
 
     atomic_recip = np.zeros(n_atoms, dtype=np.float64)
-    for t in range(n_threads):
+    for c in range(n_chunks):
         for j in range(n_atoms):
-            atomic_recip[j] += local_energies[t, j]
+            atomic_recip[j] += local_energies[c, j]
 
     return u_recip, atomic_recip
 
 
-class CustomNonBonded(Calculator):
+class NonBonded(Calculator):
     r"""
     Combined Lennard-Jones and Ewald summation ASE calculator using a single shared Vesin
     neighbor list and fused Numba kernels.
@@ -708,7 +725,7 @@ class CustomNonBonded(Calculator):
 
     .. math::
 
-        E_{\mathrm{total}} = E_{\mathrm{LJ}} + E_{\mathrm{real}} + E_{\mathrm{recip}} + E_{\mathrm{self}}
+        E_{\mathrm{total}} = E_{\mathrm{LJ}} + E_{\mathrm{real}} + E_{\mathrm{recip}} + E_{\mathrm{self}} + E_{\mathrm{bg}}
 
     with pairwise van der Waals interactions governed by Lorentz-Berthelot mixing,
 
@@ -963,12 +980,14 @@ class CustomNonBonded(Calculator):
         Compute combined Lennard-Jones and Ewald electrostatic energies in one pass.
 
         Builds a single shared Vesin neighbor list, evaluates Lennard-Jones and real-space
-        Ewald sums together in a fused Numba kernel, adds the reciprocal-space and
-        self-energy terms for non-zero charges,
+        Ewald sums together in a fused Numba kernel, adds the reciprocal-space, self-energy,
+        and neutralizing background plasma corrections for non-zero charges,
 
         .. math::
 
-            E_{\mathrm{self}} = -\frac{\alpha}{\sqrt{\pi}} \sum_{i=1}^{N} q_i^2
+            E_{\mathrm{self}} = -\frac{\alpha}{\sqrt{\pi}} \sum_{i=1}^{N} q_i^2,
+            \qquad
+            E_{\mathrm{bg}} = -\frac{\pi}{2 \alpha^2 V} \left( \sum_{i=1}^{N} q_i \right)^2
 
         and stores total, component, and optional per-atom energies in ``self.results`` (eV).
 
@@ -1003,6 +1022,7 @@ class CustomNonBonded(Calculator):
 
         need_atomic = "energies" in properties
         use_parallel = len(i_idx) >= self.parallel_pair_threshold
+        n_chunks = get_num_threads()
 
         # 2. Fused real-space pass: Lennard-Jones (eV) + Ewald real-space (internal units)
         if need_atomic:
@@ -1021,6 +1041,7 @@ class CustomNonBonded(Calculator):
                     self.coulomb_cutoff,
                     self.alpha,
                     _EV_A_PER_E2,
+                    n_chunks,
                 )
             else:
                 u_lj_ev, u_real, atomic_e_ev = _compute_real_fused_atomic_serial(
@@ -1070,10 +1091,12 @@ class CustomNonBonded(Calculator):
                     self.alpha,
                 )
 
-        # 3. Reciprocal-space and self-energy terms (skipped entirely if all charges are zero)
+        # 3. Reciprocal-space, self-energy, and neutralizing background terms
         nz_mask = charges != 0.0
         if np.any(nz_mask):
-            if self._cached_cell is None or not np.allclose(cell, self._cached_cell):
+            if self._cached_cell is None or not np.allclose(
+                cell, self._cached_cell, rtol=1e-12, atol=1e-12
+            ):
                 self._tune_ewald_parameters(cell)
 
             if np.all(nz_mask):
@@ -1084,6 +1107,9 @@ class CustomNonBonded(Calculator):
 
             nx, ny, nz = self.grid_limits
             self_prefactor = -(self.alpha / math.sqrt(math.pi))
+            bg_prefactor = -(math.pi / (2.0 * self.alpha * self.alpha * self.volume))  # type: ignore
+            q_net = float(np.sum(q_nz))
+            u_bg = bg_prefactor * (q_net * q_net)
 
             if need_atomic:
                 u_recip, atomic_recip = _compute_ewald_recip_atomic(
@@ -1098,10 +1124,12 @@ class CustomNonBonded(Calculator):
                     self._hk_offsets,
                     self._l_indices,
                     self._k_weights,
+                    n_chunks,
                 )
                 atomic_self = self_prefactor * (q_nz * q_nz)
+                atomic_bg = (bg_prefactor * q_net) * q_nz
                 u_self = float(np.sum(atomic_self))
-                atomic_e_ev[nz_mask] += (atomic_recip + atomic_self) * _EV_A_PER_E2
+                atomic_e_ev[nz_mask] += (atomic_recip + atomic_self + atomic_bg) * _EV_A_PER_E2
             else:
                 u_recip = _compute_ewald_recip_total(
                     pos_q,
@@ -1118,7 +1146,7 @@ class CustomNonBonded(Calculator):
                 )
                 u_self = self_prefactor * float(np.dot(q_nz, q_nz))
 
-            u_coul_ev = (u_real + u_recip + u_self) * _EV_A_PER_E2
+            u_coul_ev = (u_real + u_recip + u_self + u_bg) * _EV_A_PER_E2
         else:
             u_coul_ev = 0.0
 

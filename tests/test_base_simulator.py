@@ -7,7 +7,7 @@ from ase.io import read
 
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.lennard_jones import LennardJones
 from flames.move_weights import MoveWeights
 
 
@@ -36,11 +36,11 @@ def co2_path(test_dir) -> Path:
 
 
 @pytest.fixture
-def lj_calculator() -> CustomLennardJones:
+def lj_calculator() -> LennardJones:
     with open(Path(__file__).parent.parent / "flames" / "data" / "UFF_lj_params.json", "r") as f:
         uff_lj_params = json.loads(f.read())
 
-    return CustomLennardJones(uff_lj_params, vdw_cutoff=12.5)
+    return LennardJones(uff_lj_params, vdw_cutoff=12.5)
 
 
 @pytest.mark.filterwarnings("ignore:crystal system")

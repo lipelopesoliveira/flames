@@ -6,8 +6,8 @@ from ase.data import vdw_radii
 from numba import get_num_threads, set_num_threads
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.ewald import CustomEwald
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.ewald import Ewald
+from flames.calculators.lennard_jones import LennardJones
 from flames.utilities import read_cif
 from flames.widom import Widom
 
@@ -26,8 +26,8 @@ with open("/home/felipe/PRs/flames/flames/data/TraPPE_lj_params.json", "r") as f
 FrameworkPath = "MgMOF-74_DDEC.cif"
 AdsorbatePath = "co2_labels.xyz"
 
-ewald = CustomEwald(cutoff=12.0, precision=1e-6)
-lj = CustomLennardJones({**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.5)
+ewald = Ewald(cutoff=12.0, precision=1e-6)
+lj = LennardJones({**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.0)
 
 calc = mixing.SumCalculator([lj, ewald])
 
