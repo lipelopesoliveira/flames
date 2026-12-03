@@ -859,7 +859,7 @@ class NonBonded(Calculator):
         """
         numbers = atoms.numbers
         has_labels = "labels" in atoms.arrays
-        labels_arr = atoms.arrays["labels"] if has_labels else None
+        labels_arr = atoms.arrays["labels"] if has_labels else np.array([], dtype=object)
 
         if (
             self._cached_atom_types is not None
@@ -1021,6 +1021,7 @@ class NonBonded(Calculator):
         )
 
         need_atomic = "energies" in properties
+        atomic_e_ev = np.zeros(len(charges), dtype=np.float64)
         use_parallel = len(i_idx) >= self.parallel_pair_threshold
         n_chunks = get_num_threads()
 

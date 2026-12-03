@@ -14,8 +14,7 @@ from ase.data import vdw_radii
 from ase.io import read
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.ewald_new import CustomEwald
-from flames.calculators.lennard_jones_new import CustomLennardJones
+from flames.calculators.combined import NonBonded
 from flames.gcmc import GCMC
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -66,10 +65,7 @@ with open("TraPPE.json", "r") as f:
 with open("TIP4Ew.json", "r") as f:
     tip4ew_params = json.loads(f.read())
 
-ewald = CustomEwald(cutoff=12.0, precision=1e-6)
-lj = CustomLennardJones({**uff_lj_params, **trappe_lj_params, **tip4ew_params}, vdw_cutoff=12.0)
-
-calc = mixing.SumCalculator([lj, ewald])
+calc = NonBonded({**uff_lj_params, **trappe_lj_params, **tip4ew_params}, vdw_cutoff=12.0, ewald_cutoff=12.0)
 
 Temperature = 298.0  # in Kelvin
 pressure = 1_000_000  # in Pa = 1 bar

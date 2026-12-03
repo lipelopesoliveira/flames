@@ -722,6 +722,7 @@ class Ewald(Calculator):
         use_parallel = len(distances) >= self.parallel_pair_threshold
         n_chunks = max(1, get_num_threads())
 
+        atomic_coul = None
         if need_atomic:
             if use_parallel:
                 u_real, atomic_coul = _compute_ewald_real_atomic_parallel(
@@ -772,6 +773,7 @@ class Ewald(Calculator):
             atomic_self = self_prefactor * (q_nz * q_nz)
             atomic_bg = (bg_prefactor * q_net) * q_nz
             u_self = float(np.sum(atomic_self))
+            assert atomic_coul is not None
             atomic_coul[nz_mask] += atomic_recip + atomic_self + atomic_bg
             self.results["energies"] = atomic_coul * _EV_A_PER_E2
         else:

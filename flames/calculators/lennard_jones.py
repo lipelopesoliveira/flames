@@ -421,7 +421,7 @@ class LennardJones(Calculator):
         """
         numbers = atoms.numbers
         has_labels = "labels" in atoms.arrays
-        labels_arr = atoms.arrays["labels"] if has_labels else None
+        labels_arr = atoms.arrays["labels"] if has_labels else np.array([], dtype=object)
 
         if (
             self._cached_atom_types is not None
