@@ -9,7 +9,6 @@ import warnings
 
 import ase
 import numpy as np
-from ase.calculators import mixing
 from ase.data import vdw_radii
 from ase.io import read
 
@@ -65,7 +64,9 @@ with open("TraPPE.json", "r") as f:
 with open("TIP4Ew.json", "r") as f:
     tip4ew_params = json.loads(f.read())
 
-calc = NonBonded({**uff_lj_params, **trappe_lj_params, **tip4ew_params}, vdw_cutoff=12.0, ewald_cutoff=12.0)
+calc = NonBonded(
+    {**uff_lj_params, **trappe_lj_params, **tip4ew_params}, vdw_cutoff=12.0, ewald_cutoff=12.0
+)
 
 Temperature = 298.0  # in Kelvin
 pressure = 1_000_000  # in Pa = 1 bar
