@@ -9,7 +9,9 @@ import ase
 import numpy as np
 from ase import units
 from ase.calculators import calculator
+from ase.io import read
 from ase.io.trajectory import TrajectoryReader
+from numpy.compat import Path
 from tqdm import tqdm
 
 from flames import VERSION
@@ -1271,7 +1273,12 @@ class TMMC(BaseSimulator):
 
         self.logger.print_tmmc_run_header()
 
-        trajectory = TrajectoryReader(trajectory_path)
+        if Path(trajectory_path).suffix in [".xyz", ".pdb"]:
+            trajectory = read(trajectory_path, index=":")
+        elif Path(trajectory_path).suffix == ".traj":
+            trajectory = TrajectoryReader(trajectory_path)
+        else:
+            raise TypeError("Unsupported trajectory file format")
 
         # Iterate over each frame in the trajectory and perform N_per_frame virtual insertions and deletions
         for frame_number, frame in enumerate(trajectory):
