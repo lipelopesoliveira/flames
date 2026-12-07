@@ -105,8 +105,15 @@ class BaseSimulator:
 
     :param fugacity_coeff:
         Fugacity coefficient to correct the pressure. Default is ``1.0``.
+        A dict ``{name: phi_i}`` gives one coefficient per component of a mixture.
         Only used if ``criticalTemperature``, ``criticalPressure``, and ``acentricFactor`` are not provided.
-    :type fugacity_coeff: float, optional
+    :type fugacity_coeff: float or dict, optional
+
+    :param species_weights:
+        Probability of choosing each adsorbate for a move, ``{name: weight}`` (normalised). Default
+        ``None``: the mole fractions, as before. Decouples the move frequencies from the gas
+        composition, e.g. for trace CO2 in humid air.
+    :type species_weights: dict or None, optional
 
     :param random_seed:
         Random seed for reproducibility. Default is ``None``.
@@ -139,7 +146,8 @@ class BaseSimulator:
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
-        fugacity_coeff: float = 1.0,
+        fugacity_coeff: float | dict = 1.0,
+        species_weights: dict | None = None,
         void_fraction: float = 1.0,
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
@@ -210,9 +218,22 @@ class BaseSimulator:
         self.P = pressure
 
         self.fugacity_coeff = fugacity_coeff
+        self.species_weights = species_weights
 
         # Fugacity from Pa (J/m^3) to eV / m^3
-        self.fugacity = (self.P * self.fugacity_coeff * units.J) / units.eV
+        phi_total = self.fugacity_coeff if not isinstance(self.fugacity_coeff, dict) else 1.0
+        self.fugacity = (self.P * phi_total * units.J) / units.eV
+
+        # Partial fugacities f_i = y_i P phi_i of every component (eV / m^3). The insertion /
+        # deletion rules of component i must use f_i (the total P phi would treat every
+        # component as pure at the total pressure).
+        # `fugacity_coeff` may be a float or {name: phi_i}.
+        self.fugacities = {}
+        for adsorbate in self.adsorbates:
+            phi = (self.fugacity_coeff.get(adsorbate.name, 1.0)
+                   if isinstance(self.fugacity_coeff, dict) else self.fugacity_coeff)
+            self.fugacities[adsorbate.name] = (
+                adsorbate.mol_fraction * self.P * phi * units.J) / units.eV
 
         self.beta = 1 / (units.kB * self.T)  # Boltzmann weight, 1 / [eV/K * K]
 
@@ -467,10 +488,15 @@ class BaseSimulator:
         move: str
         """
 
-        # Pick a adsorbate based on the mol fractions
-        ads = self.rnd_generator.choice(
-            np.array(self.adsorbates), p=[ads.mol_fraction for ads in self.adsorbates]
-        )
+        # Pick an adsorbate: by default with the mol fractions; `species_weights` decouples the
+        # move frequencies from the gas composition (any fixed choice is valid)
+        if self.species_weights:
+            weights = np.array(
+                [self.species_weights.get(ads.name, 0.0) for ads in self.adsorbates], dtype=float
+            )
+        else:
+            weights = np.array([ads.mol_fraction for ads in self.adsorbates], dtype=float)
+        ads = self.rnd_generator.choice(np.array(self.adsorbates), p=weights / weights.sum())
 
         move = ads.pick_random_move(self.rnd_generator)
 
