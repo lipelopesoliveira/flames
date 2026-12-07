@@ -191,6 +191,12 @@ class CBMCBias:
         Include guest-guest interactions in the bias (default True). The proposals must cover
         every configuration the model allows; with guest_guest=True, overlapping guests are
         (almost) never proposed, which is only correct if the model also forbids them.
+    approve_zero_charge : bool
+        A framework without charges and charged guests: build the bias without electrostatics
+        instead of predicting PACMAN charges (or failing if PACMAN-charge is not installed); see
+        :func:`flames.charges.bias_framework_charges`.
+    charge_type : str
+        PACMAN charge model for frameworks without charges (default ``"DDEC6"``).
     """
 
     def __init__(
@@ -207,8 +213,13 @@ class CBMCBias:
         first_bead: dict | None = None,
         overlap_distance: float = 1.0,
         guest_guest: bool = True,
+        approve_zero_charge: bool = False,
+        charge_type: str = "DDEC6",
     ):
         self.lj = lj_parameters
+        self.approve_zero_charge = bool(approve_zero_charge)
+        self.charge_type = charge_type
+        self.framework_charges = None  # bias-only framework charges (set by GCMC)
         self.k1 = int(n_trials_first_bead)
         self.k2 = int(n_trials_orientation)
         self.cutoff = cutoff
@@ -238,6 +249,8 @@ class CBMCBias:
         sig_fw = np.array([self.lj[s]["sigma"] for s in fw_labels], dtype=float)
         eps_fw = np.array([self.lj[s]["epsilon"] * units.kB for s in fw_labels], dtype=float)
         q_fw = framework.get_initial_charges().astype(float)
+        if self.framework_charges is not None:  # e.g. PACMAN charges for a CIF without charges
+            q_fw = np.asarray(self.framework_charges, dtype=float)
         if not self.use_charges:
             q_fw = np.zeros_like(q_fw)
 

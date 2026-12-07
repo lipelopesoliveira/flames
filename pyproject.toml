@@ -43,6 +43,8 @@ Changelog = "https://github.com/lipelopesoliveira/flames/blob/main/CHANGELOG.md"
 # Documentation = "https://lipelopesoliveira.github.io/flames/docs/_build/html/index.html"
 
 [project.optional-dependencies]
+# DDEC6 charges for the CBMC bias when the framework has none (flames.charges)
+charges = ["PACMAN-charge>=1.4.2", "requests"]
 dev = [
     "ruff",
     "mypy>=1.20.1,<3.0",

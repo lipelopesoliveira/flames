@@ -18,6 +18,7 @@ from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
 from flames.calculators.incremental import IncrementalClassical
 from flames.cbmc import CBMCBias
+from flames.charges import bias_framework_charges, map_to_supercell
 from flames.logger import GCMCLogger
 from flames.operations import (
     check_overlap_vesin,
@@ -187,6 +188,20 @@ class GCMC(BaseSimulator):
         # cell of the framework as given (before any automatic supercell), for the CBMC grids
         unit_cell = np.array(framework_atoms.get_cell(), dtype=float)
 
+        # the CBMC bias needs framework charges for charged guests: a CIF without charges gets
+        # PACMAN DDEC6 charges (with a warning), or an error unless zero charges are approved
+        # (used by the bias only; the framework and the model are left unchanged)
+        bias_charges = None
+        if cbmc is not None and cbmc.use_charges:
+            bias_charges = bias_framework_charges(
+                framework_atoms,
+                adsorbates if isinstance(adsorbates, (list, tuple)) else [adsorbates],
+                approve_zero_charge=cbmc.approve_zero_charge,
+                charge_type=cbmc.charge_type,
+                log=lambda msg: print(msg, flush=True),
+            )
+        given_framework = framework_atoms.copy()
+
         super().__init__(
             model=model,
             framework_atoms=framework_atoms,
@@ -241,6 +256,10 @@ class GCMC(BaseSimulator):
             # repetitions of the given cell in the simulated one (ideal_supercell is
             # recomputed on the supercell by BaseSimulator, so it cannot be used here)
             reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
+            if bias_charges is not None:
+                self.cbmc.framework_charges = map_to_supercell(
+                    bias_charges, given_framework, self.framework
+                )
             self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
         self.movements: dict = {
