@@ -1,5 +1,8 @@
 """Partial fugacities and move weights in mixtures; framework / trajectory bookkeeping."""
 
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 from ase import Atoms, units
@@ -136,3 +139,11 @@ def test_internal_framework_update_keeps_the_supercell(tmp_path):
     g.set_framework(shrunk, build_supercell=False)
     assert len(g.framework) == n_sc and g.n_atoms_framework == n_sc
     assert g.V == pytest.approx(v_sc * 0.98**3)
+
+
+def test_utilities_import_without_pymatgen_and_gemmi():
+    code = "import sys, flames.utilities; print('pymatgen' in sys.modules, 'gemmi' in sys.modules)"
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    ).stdout.split()
+    assert out == ["False", "False"]

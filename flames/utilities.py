@@ -3,14 +3,9 @@ from __future__ import annotations
 import warnings
 
 import ase
-import gemmi
 import numpy as np
 from ase import Atoms, units
 from ase.cell import Cell
-from pymatgen.core import Structure
-from pymatgen.transformations.advanced_transformations import (
-    CubicSupercellTransformation,
-)
 
 from flames.exceptions import InsertionDeletionError, MoveKeyError
 
@@ -194,6 +189,12 @@ def make_cubic(
     Returns
     """
 
+    # imported here so that flames can be used without pymatgen (only needed by make_cubic)
+    from pymatgen.core import Structure
+    from pymatgen.transformations.advanced_transformations import (
+        CubicSupercellTransformation,
+    )
+
     pmg_structure = Structure.Structure.from_ase_atoms(structure)
 
     cubic_dict = CubicSupercellTransformation(
@@ -335,6 +336,8 @@ def read_cif(file_name: str, partial_charges_tag: str = "_atom_site_charge") -> 
     """
 
     # Read data from CIF file
+    import gemmi  # imported here so that flames can be used without gemmi (only read_cif needs it)
+
     cif = gemmi.cif.read_file(file_name).sole_block()
     a = float(cif.find_value("_cell_length_a").split("(")[0])
     b = float(cif.find_value("_cell_length_b").split("(")[0])
