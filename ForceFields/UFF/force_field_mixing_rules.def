@@ -3,13 +3,22 @@ shifted
 # general rule tailcorrections
 no
 # number of defined interactions
-124
+133
 # type,        interaction,  epsilon [K],  sigma [A] IMPORTANT: define shortest matches first, so that more specific ones overwrites these
 C_             lennard-jones    52.83806  3.43085      // UFF A.K. Rappé et al., J. Am. Chem. Soc. 1992, 114, 10024-10035. 
+C_Ar           lennard-jones   52.83806  3.43085      // alias of C_ (CGenFF / typed-CIF labels)
+C_2            lennard-jones   52.83806  3.43085      // alias of C_ (CGenFF / typed-CIF labels)
+CG2R61         lennard-jones   52.83806  3.43085      // alias of C_ (CGenFF / typed-CIF labels)
 O_             lennard-jones    30.19317  3.11815      //
+O_k            lennard-jones   30.19317  3.11815      // alias of O_ (CGenFF / typed-CIF labels)
+O_g            lennard-jones   30.19317  3.11815      // alias of O_ (CGenFF / typed-CIF labels)
 H_             lennard-jones    22.14166  2.57113      //
+HGR62          lennard-jones   22.14166  2.57113      // alias of H_ (CGenFF / typed-CIF labels)
+H_Ar           lennard-jones   22.14166  2.57113      // alias of H_ (CGenFF / typed-CIF labels)
 N_             lennard-jones    34.72215  3.26069      //
+NG2R60         lennard-jones   34.72215  3.26069      // alias of N_ (CGenFF / typed-CIF labels)
 F_             lennard-jones    25.16098  2.99698      //
+Li_            lennard-jones    12.58049  2.18359      // D = 0.025 kcal/mol, x = 2.451 A
 Na_            lennard-jones    15.09659  2.65755      //
 Mg_            lennard-jones    55.85737  2.69141      //
 Al_            lennard-jones   254.12588  4.00815      //
@@ -22,7 +31,7 @@ Ca_            lennard-jones   119.76626  3.02816      //
 Sc_            lennard-jones     9.56117  2.93551      //
 Ti_            lennard-jones     8.55473  2.82860      //
 V_             lennard-jones     8.05151  2.80099      //
-Cr_            lennard-jones     7.54829  2.93187      //
+Cr_            lennard-jones     7.54829  2.69319      //
 Mn_            lennard-jones     6.54185  2.63795      //
 Fe_            lennard-jones     6.54185  2.59430      //
 Co_            lennard-jones     7.04507  2.55866      //
@@ -30,7 +39,7 @@ Ni_            lennard-jones     7.54829  2.52481      //
 Cu_            lennard-jones     2.51610  3.11369      //
 Zn_            lennard-jones    62.39923  2.46155      //
 Zr_            lennard-jones    34.72215  2.78317      //
-Mo_            lennard-jones    29.68995  2.71902      //
+Mo_            lennard-jones    28.18030  2.71902      //
 B_             lennard-jones    90.57952  3.63754      //
 Be_            lennard-jones    42.77366  2.44552      //
 Ga_            lennard-jones   208.83612  3.90481      //
@@ -102,11 +111,11 @@ No_            lennard-jones     5.53542  2.89364      //
 He             lennard-jones    10.9000   2.64000      // J.O. Hirschfelder et al., Molecular Theory of Gases and Liquids, Wiley, New York, 1954, p. 1114.
 O_co2          lennard-jones    79.0000   3.05000      // J. Potoff, and J.I. Siepmann, AIChE J. 47, 1676-1682 (2001).
 C_co2          lennard-jones    27.0000   2.80000      // idem
-N_n2           lennard-jones    38.2980   3.30600      // A. Martin-Calvo et al. , Phys. Chem. Chem. Phys. 2011, 13, 11165-11174.
+N_n2           lennard-jones    36.0000   3.31000      // TraPPE: J.J. Potoff, and J.I. Siepmann, AIChE J. 47, 1676-1682 (2001).
 N_com          none                                    // idem
-O_o2           lennard-jones    53.0230   3.04500      // idem
+O_o2           lennard-jones    49.0000   3.02000      // TraPPE: L. Zhang, and J.I. Siepmann, Theor. Chem. Acc. 115, 391-397 (2006).
 O_com          none                                    // idem
-Ar             lennard-jones   124.0700   3.38000      // idem
+Ar             lennard-jones   124.0700   3.38000      // A. Martin-Calvo et al. , Phys. Chem. Chem. Phys. 2011, 13, 11165-11174.
 CH4            lennard-jones   148.0000   3.73000      // M.G. Martin, and J.I. Siepmann, J. Phys. Chem. B 102, 2569-2577 (1998)
 H_h2           none                                    // Paula García-Holley et al., ACS Energy Lett. 2018, 3, 3, 748–754
 H_com          feynman-hibbs-lennard-jones    36.7000   2.95800    1.008  //
