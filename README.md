@@ -134,6 +134,22 @@ gcmc.logger.print_summary()
 gcmc.save_results()
 ```
 
+## CBMC, GC-TMMC and the command line
+
+For ultramicroporous materials FLAMES offers configurational-bias insertion (`CBMCBias`, exact for
+classical and machine-learned models), single-molecule energies for the classical LJ + Ewald model,
+bundled UFF / DREIDING force fields and RASPA molecules (`Adsorbate.from_raspa("CO2")`), mixtures
+with partial fugacities, and a single-chain GC-TMMC (`flames.gctmmc.GCTMMC`) that gives the whole
+isotherm from one run, also with a flexible framework and with co-adsorbed water:
+
+```Shell
+flames-gctmmc --framework KAUST-7.cif --adsorbate CO2 --pressure 40 --temperature 298 \
+    --model classical --device cpu --n-max 12 --steps 40000 --out co2_w00_12
+```
+
+See [CBMC and GC-TMMC](docs/source/tutorials/advanced/cbmc_gctmmc.md) and
+[examples/ISM_examples](examples/ISM_examples).
+
 ## Examples
 
 You can find example scripts in the [examples](https://github.com/lipelopesoliveira/flames/tree/main/examples) directory. These scripts demonstrate how to use the FLAMES package for various tasks, such as running GCMC simulations and performing Widom insertion tests, etc.
