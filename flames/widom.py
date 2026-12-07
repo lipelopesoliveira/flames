@@ -441,7 +441,7 @@ class Widom(BaseSimulator):
                 self.n_atoms_framework + next(iter(self.n_adsorbate_atoms.values())),
             ),
             vdw_radii=self.vdw,
-            overlap_tolerance=self.overlap_tolerance
+            overlap_tolerance=self.overlap_tolerance,
         )
 
         if overlaped:

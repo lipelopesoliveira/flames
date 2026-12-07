@@ -438,7 +438,7 @@ class GCMC(BaseSimulator):
                 group1_indices=np.arange(len(temp_system)),
                 group2_indices=np.arange(len(temp_system), len(atoms_trial)),
                 vdw_radii=self.vdw,
-                overlap_tolerance=self.overlap_tolerance
+                overlap_tolerance=self.overlap_tolerance,
             )
 
             if not overlaped:
@@ -1023,7 +1023,7 @@ class GCMC(BaseSimulator):
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
             vdw_radii=self.vdw,
-            overlap_tolerance=self.overlap_tolerance
+            overlap_tolerance=self.overlap_tolerance,
         )
 
         if overlaped:
@@ -1163,7 +1163,7 @@ class GCMC(BaseSimulator):
             group1_indices=np.arange(len(atoms_trial)),
             group2_indices=np.arange(len(atoms_trial), stop=len(temp)),
             vdw_radii=self.vdw,
-            overlap_tolerance=self.overlap_tolerance
+            overlap_tolerance=self.overlap_tolerance,
         )
 
         if overlaped:
@@ -1238,7 +1238,7 @@ class GCMC(BaseSimulator):
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
             vdw_radii=self.vdw,
-            overlap_tolerance=self.overlap_tolerance
+            overlap_tolerance=self.overlap_tolerance,
         )
 
         if overlaped:
@@ -1312,7 +1312,7 @@ class GCMC(BaseSimulator):
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
             vdw_radii=self.vdw,
-            overlap_tolerance=self.overlap_tolerance
+            overlap_tolerance=self.overlap_tolerance,
         )
 
         if overlaped:
@@ -1409,7 +1409,7 @@ class GCMC(BaseSimulator):
             group1_indices=np.arange(len(atoms_trial) - len(to_insert)),
             group2_indices=np.arange(len(atoms_trial) - len(to_insert), len(atoms_trial)),
             vdw_radii=self.vdw,
-            overlap_tolerance=self.overlap_tolerance
+            overlap_tolerance=self.overlap_tolerance,
         )
 
         if overlaped:
