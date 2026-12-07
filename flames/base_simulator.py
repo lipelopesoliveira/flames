@@ -262,6 +262,8 @@ class BaseSimulator:
 
         # Replace any NaN value by 1.5 on self.vdw to avoid potential problems
         self.vdw[np.isnan(self.vdw)] = 1.5
+        # dummy atoms (Z = 0: massless charge sites of TIP4P/TIP5P water) never overlap
+        self.vdw[0] = 0.0
 
         # Use an max deltaE to avoid errors on the model
         self.max_deltaE = max_deltaE
