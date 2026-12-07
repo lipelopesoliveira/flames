@@ -167,6 +167,7 @@ class GCMC(BaseSimulator):
         vdw_radii: np.ndarray,
         adsorbate_calculator: calculator.Calculator | None = None,
         vdw_factor: float = 0.6,
+        overlap_tolerance: float = 0.0,
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
         max_translation: float = 1.5,
@@ -197,6 +198,7 @@ class GCMC(BaseSimulator):
             device=device,
             vdw_radii=vdw_radii,
             vdw_factor=vdw_factor,
+            overlap_tolerance=overlap_tolerance,
             framework_energy=framework_energy,
             adsorbate_energy=adsorbate_energy,
             max_deltaE=max_deltaE,
@@ -436,6 +438,7 @@ class GCMC(BaseSimulator):
                 group1_indices=np.arange(len(temp_system)),
                 group2_indices=np.arange(len(temp_system), len(atoms_trial)),
                 vdw_radii=self.vdw,
+                overlap_tolerance=self.overlap_tolerance
             )
 
             if not overlaped:
@@ -1020,6 +1023,7 @@ class GCMC(BaseSimulator):
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
             vdw_radii=self.vdw,
+            overlap_tolerance=self.overlap_tolerance
         )
 
         if overlaped:
@@ -1159,6 +1163,7 @@ class GCMC(BaseSimulator):
             group1_indices=np.arange(len(atoms_trial)),
             group2_indices=np.arange(len(atoms_trial), stop=len(temp)),
             vdw_radii=self.vdw,
+            overlap_tolerance=self.overlap_tolerance
         )
 
         if overlaped:
@@ -1233,6 +1238,7 @@ class GCMC(BaseSimulator):
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
             vdw_radii=self.vdw,
+            overlap_tolerance=self.overlap_tolerance
         )
 
         if overlaped:
@@ -1306,6 +1312,7 @@ class GCMC(BaseSimulator):
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
             vdw_radii=self.vdw,
+            overlap_tolerance=self.overlap_tolerance
         )
 
         if overlaped:
@@ -1402,6 +1409,7 @@ class GCMC(BaseSimulator):
             group1_indices=np.arange(len(atoms_trial) - len(to_insert)),
             group2_indices=np.arange(len(atoms_trial) - len(to_insert), len(atoms_trial)),
             vdw_radii=self.vdw,
+            overlap_tolerance=self.overlap_tolerance
         )
 
         if overlaped:
@@ -1459,8 +1467,6 @@ class GCMC(BaseSimulator):
         kinetic_energy = atoms_trial.get_kinetic_energy()  # type: ignore
         potential_energy = atoms_trial.get_potential_energy()  # type: ignore
 
-        tmp_traj = Trajectory(os.path.join(self.out_folder, "nvemd_temp.traj"), "w")
-
         atoms_trial = self.md(
             atoms=atoms_trial,
             nsteps=n_steps,
@@ -1469,11 +1475,9 @@ class GCMC(BaseSimulator):
             thermostat="VelocityVerlet",
             update_state=False,
             movie_interval=1,
-            trajectory_file=tmp_traj,
+            trajectory_file=os.path.join(self.out_folder, "nvemd_temp.traj"),
             **kwargs,
         )
-
-        tmp_traj.close()  # type: ignore
 
         new_kinetic_energy = atoms_trial.get_kinetic_energy()  # type: ignore
         new_potential_energy = atoms_trial.get_potential_energy()  # type: ignore
@@ -1515,7 +1519,6 @@ class GCMC(BaseSimulator):
         bool
             True if the NVT-MD move was accepted, False otherwise.
         """
-        tmp_traj = Trajectory(os.path.join(self.out_folder, "nvtmd_temp.traj"), "w")
 
         atoms_trial = self.md(
             atoms=self.current_system.copy(),  # type: ignore
@@ -1525,11 +1528,9 @@ class GCMC(BaseSimulator):
             thermostat="NoseHoover",
             update_state=False,
             movie_interval=1,
-            trajectory_file=tmp_traj,
+            trajectory_file=os.path.join(self.out_folder, "nvtmd_temp.traj"),
             **kwargs,
         )
-
-        tmp_traj.close()  # type: ignore
 
         new_potential_energy = atoms_trial.get_potential_energy()  # type: ignore
 
@@ -1570,8 +1571,6 @@ class GCMC(BaseSimulator):
 
         print(f"Attempting NPT-MD move with {n_steps} time steps...")
 
-        tmp_traj = Trajectory(os.path.join(self.out_folder, "nptmd_temp.traj"), "w")
-
         atoms_trial = self.md(
             atoms=self.current_system.copy(),  # type: ignore
             nsteps=n_steps,
@@ -1580,11 +1579,9 @@ class GCMC(BaseSimulator):
             thermostat="MTK",
             update_state=False,
             movie_interval=1,
-            trajectory_file=tmp_traj,
+            trajectory_file=os.path.join(self.out_folder, "nptmd_temp.traj"),
             **kwargs,
         )
-
-        tmp_traj.close()  # type: ignore
 
         new_potential_energy = atoms_trial.get_potential_energy()  # type: ignore
 

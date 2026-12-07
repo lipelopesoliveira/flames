@@ -106,6 +106,7 @@ class TMMC(BaseSimulator):
         vdw_radii: np.ndarray,
         adsorbate_calculator: calculator.Calculator | None = None,
         vdw_factor: float = 0.6,
+        overlap_tolerance: float = 0.0,
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
         max_deltaE: float = 1.555,
@@ -131,6 +132,7 @@ class TMMC(BaseSimulator):
             device=device,
             vdw_radii=vdw_radii,
             vdw_factor=vdw_factor,
+            overlap_tolerance=overlap_tolerance,
             framework_energy=framework_energy,
             adsorbate_energy=adsorbate_energy,
             max_deltaE=max_deltaE,
@@ -331,6 +333,7 @@ class TMMC(BaseSimulator):
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
             vdw_radii=self.vdw,
+            overlap_tolerance=self.overlap_tolerance,
         )
         if overlaped:
             return self.max_deltaE * 100, self.current_total_energy

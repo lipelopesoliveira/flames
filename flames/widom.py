@@ -122,6 +122,7 @@ class Widom(BaseSimulator):
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
         vdw_factor: float = 0.6,
+        overlap_tolerance: float = 0.0,
         max_deltaE: float = 1.555,
         device: str = "cpu",
         save_snapshots: bool = True,
@@ -150,6 +151,7 @@ class Widom(BaseSimulator):
             adsorbate_energy=adsorbate_energy,
             vdw_radii=vdw_radii,
             vdw_factor=vdw_factor,
+            overlap_tolerance=overlap_tolerance,
             max_deltaE=max_deltaE,
             save_rejected=save_rejected,
             output_to_file=output_to_file,
@@ -439,6 +441,7 @@ class Widom(BaseSimulator):
                 self.n_atoms_framework + next(iter(self.n_adsorbate_atoms.values())),
             ),
             vdw_radii=self.vdw,
+            overlap_tolerance=self.overlap_tolerance
         )
 
         if overlaped:

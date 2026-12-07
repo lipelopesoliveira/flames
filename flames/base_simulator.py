@@ -138,6 +138,7 @@ class BaseSimulator:
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
         vdw_factor: float = 0.6,
+        overlap_tolerance: float = 0.0,
         max_deltaE: float = 1.555,
         save_frequency: int = 100,
         save_rejected: bool = False,
@@ -226,6 +227,9 @@ class BaseSimulator:
 
         # Replace any NaN value by 1.5 on self.vdw to avoid potential problems
         self.vdw[np.isnan(self.vdw)] = 1.5
+
+        # Allowed overlap distance subtracted from the sum of vdW radii
+        self.overlap_tolerance = overlap_tolerance
 
         # Use an max deltaE to avoid errors on the calculator
         self.max_deltaE = max_deltaE

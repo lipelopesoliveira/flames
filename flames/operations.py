@@ -350,7 +350,7 @@ def check_overlap(
 
 
 def check_overlap_vesin(
-    atoms: ase.Atoms, group1_indices: np.ndarray, group2_indices: np.ndarray, vdw_radii: np.ndarray
+    atoms: ase.Atoms, group1_indices: np.ndarray, group2_indices: np.ndarray, vdw_radii: np.ndarray, overlap_tolerance: float = 0.0,
 ) -> bool:
     """
     Checks for van der Waals overlap between two groups using the vesin library.
@@ -367,6 +367,8 @@ def check_overlap_vesin(
             A list or array of indices for atoms in the second group.
         vdw_radii (array_like):
             A n array mapping atomic numbers to van der Waals radii.
+        overlap_tolerance (float, optional):
+            Allowed overlap distance subtracted from the sum of vdW radii. Defaults to 0.0.
 
     Returns:
         has_overlap (bool):
@@ -412,8 +414,8 @@ def check_overlap_vesin(
 
     i_valid, j_valid, d_valid = i[valid_pairs], j[valid_pairs], d[valid_pairs]
 
-    # 6. Verify specific overlap against precise radii sums
+    # 6. Verify specific overlap against precise radii sums minus tolerance
     subset_numbers = numbers[subset_indices]
-    r_sum = vdw_radii[subset_numbers[i_valid]] + vdw_radii[subset_numbers[j_valid]]
+    r_threshold = vdw_radii[subset_numbers[i_valid]] + vdw_radii[subset_numbers[j_valid]] - overlap_tolerance
 
-    return bool(np.any(d_valid < r_sum))
+    return bool(np.any(d_valid < r_threshold))
