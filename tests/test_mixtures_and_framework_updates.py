@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from ase import Atoms, units
 from ase.calculators.calculator import Calculator, all_changes
+from ase.data import vdw_radii
 from ase.io import Trajectory
 
 from flames.adsorbate import Adsorbate
@@ -104,3 +105,34 @@ def test_trajectory_labels_stay_out_of_the_live_system(tmp_path):
     g.trajectory.close()
     last = Trajectory(str(tmp_path / "Movies" / "Trajectory.traj"))[-1]
     assert "labels" in last.info
+
+
+def test_internal_framework_update_keeps_the_supercell(tmp_path):
+    """After NPT MD the simulated cell may shrink below 2 x cutoff; the internal update must not
+    repeat the supercell again (the framework became 8x larger than the simulated system)."""
+    uc = framework(a=3.05)  # 6.1 A cell, cutoff 6 -> 2x2x2 supercell of 12.2 A
+    g = GCMC(
+        model=ZeroModel(),
+        framework_atoms=uc,
+        adsorbates=[gas("A", 1.0)],
+        temperature=300.0,
+        pressure=1e4,
+        device="cpu",
+        vdw_radii=vdw_radii,
+        vdw_factor=0.6,
+        output_to_file=False,
+        debug=False,
+        output_folder=str(tmp_path),
+        random_seed=1,
+        cutoff_radius=6.0,
+        automatic_supercell=True,
+        framework_energy=0.0,
+        adsorbate_energy={"A": 0.0},
+    )
+    n_sc, v_sc = len(g.framework), g.V
+    assert n_sc == 8 * len(uc)
+    shrunk = g.framework.copy()
+    shrunk.set_cell(shrunk.cell.array * 0.98, scale_atoms=True)  # 11.96 A < 2 x 6 A
+    g.set_framework(shrunk, build_supercell=False)
+    assert len(g.framework) == n_sc and g.n_atoms_framework == n_sc
+    assert g.V == pytest.approx(v_sc * 0.98**3)

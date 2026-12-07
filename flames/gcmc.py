@@ -1476,7 +1476,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nvemd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
@@ -1524,7 +1524,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nvtmd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
@@ -1581,7 +1581,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nptmd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore

@@ -345,7 +345,8 @@ class BaseSimulator:
         return float(np.sum(self.framework.get_masses()) / units.kg)
 
     def set_framework(
-        self, framework_atoms: ase.Atoms, framework_energy: float | None = None
+        self, framework_atoms: ase.Atoms, framework_energy: float | None = None,
+        build_supercell: bool = True,
     ) -> None:
         """
         Set the framework structure for the simulation.
@@ -356,14 +357,22 @@ class BaseSimulator:
             The new framework structure as an ASE Atoms object.
         framework_energy : float or None, optional
             The energy of the framework in eV. If None, the energy will be calculated using the provided model.
+        build_supercell : bool, optional
+            Repeat ``framework_atoms`` into the automatic supercell (default True, for the input
+            unit cell). Internal updates of the simulated cell (after MD, optimisation or a restart)
+            pass False: their framework already is the supercell, and recomputing the repetition on
+            it (e.g. after an NPT segment shrank a width below 2 x cutoff) would repeat it again and
+            desynchronise the framework from the simulated system.
         """
         self.framework = framework_atoms
         self.framework.set_tags(np.zeros(len(self.framework), dtype=int))
 
-        self.ideal_supercell = self._get_ideal_supercell()
+        if build_supercell:
+            self.ideal_supercell = self._get_ideal_supercell()
 
         if (
-            not np.array_equal(self.ideal_supercell, np.array([1, 1, 1]))
+            build_supercell
+            and not np.array_equal(self.ideal_supercell, np.array([1, 1, 1]))
             and self.automatic_supercell
         ):
             self.framework = make_supercell(self.framework, np.eye(3) * self.ideal_supercell)
@@ -562,7 +571,7 @@ Start optimizing framework structure...
         # Remove any constraints from the optimized framework
         optFramework.set_constraint(None)
 
-        self.set_framework(optFramework.copy())
+        self.set_framework(optFramework.copy(), build_supercell=False)
 
     def optimize_adsorbate(self, max_steps: int = 1000, max_force: float = 0.05) -> None:
         """
@@ -747,7 +756,9 @@ Start optimizing adsorbate structure...
             return new_state
 
         self.set_state(new_state)
-        self.set_framework(new_state[: self.n_atoms_framework].copy())  # type: ignore
+        self.set_framework(
+            new_state[: self.n_atoms_framework].copy(), build_supercell=False  # type: ignore
+        )
 
     def npt(
         self,
