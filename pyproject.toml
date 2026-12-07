@@ -82,7 +82,17 @@ exclude = [
 include-package-data = true
 
 [tool.setuptools.package-data]
-flames = ["py.typed"]
+flames = [
+    "py.typed",
+    "data/*.json",
+    "data/*.xyz",
+    "data/*.csv",
+    "data/ForceFields/LICENSE",
+    "data/ForceFields/*.md",
+    "data/ForceFields/ForceFields/*.md",
+    "data/ForceFields/ForceFields/*/*.def",
+    "data/ForceFields/ForceFields/*/*.md",
+]
 
 [tool.setuptools.dynamic]
 version = {attr = "flames.version.VERSION"}
