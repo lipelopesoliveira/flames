@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from ase import Atoms, units
 from ase.calculators.calculator import Calculator, all_changes
+from ase.io import Trajectory
 
 from flames.adsorbate import Adsorbate
 from flames.gcmc import GCMC
@@ -91,3 +92,15 @@ def test_species_weights(tmp_path):
 def test_per_component_fugacity_coefficients(tmp_path):
     g = ideal_mixture(tmp_path, fugacity_coeff={"A": 0.9, "B": 1.0})
     assert g.fugacities["A"] < g.fugacities["B"]
+
+
+def test_trajectory_labels_stay_out_of_the_live_system(tmp_path):
+    """The labels workaround writes them into the saved frame only (calculators that compare
+    atoms.info between calls, e.g. fairchem/UMA, fail when the live system carries them)."""
+    g = ideal_mixture(tmp_path, save_frequency=1)
+    g.logger.print_step_info = lambda *a, **k: None
+    g.run(20)
+    assert "labels" not in g.current_system.info
+    g.trajectory.close()
+    last = Trajectory(str(tmp_path / "Movies" / "Trajectory.traj"))[-1]
+    assert "labels" in last.info

@@ -299,11 +299,16 @@ class BaseSimulator:
         """
 
         if actual_iteration % self.save_every == 0:
-            # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not support custom arrays
-            if "labels" in self.current_system.arrays:
-                self.current_system.info["labels"] = self.current_system.get_array("labels")
+            # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not
+            # support custom arrays. Done on a copy: per-atom arrays in the live system's info
+            # break calculators that compare atoms.info between calls (fairchem/UMA) once N
+            # changes.
+            frame = self.current_system.copy()
+            frame.calc = None
+            if "labels" in frame.arrays:
+                frame.info["labels"] = frame.get_array("labels")
 
-            self.trajectory.write(self.current_system)  # type: ignore
+            self.trajectory.write(frame)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
         """

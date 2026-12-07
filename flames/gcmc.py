@@ -356,7 +356,7 @@ class GCMC(BaseSimulator):
 
         # Workaround to load the labels from Trajectory.info since ASE's Trajectory does not support custom arrays
         if "labels" in state.info:
-            state.set_array("labels", state.info["labels"])
+            state.set_array("labels", state.info.pop("labels"))
 
         self.set_state(state)
 
