@@ -42,6 +42,11 @@ Repository = "https://github.com/lipelopesoliveira/flames"
 Changelog = "https://github.com/lipelopesoliveira/flames/blob/main/CHANGELOG.md"
 # Documentation = "https://lipelopesoliveira.github.io/flames/docs/_build/html/index.html"
 
+[project.scripts]
+flames-gctmmc = "flames.cli:gctmmc_main"
+flames-gctmmc-merge = "flames.cli:merge_main"
+flames-check = "flames.check_install:main"
+
 [project.optional-dependencies]
 # DDEC6 charges for the CBMC bias when the framework has none (flames.charges)
 charges = ["PACMAN-charge>=1.4.2", "requests"]
