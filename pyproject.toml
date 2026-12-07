@@ -139,6 +139,7 @@ strict_optional = false
 
 [tool.pytest.ini_options]
 testpaths = "tests/"
+markers = ["slow: longer sampling tests (deselect with -m 'not slow')"]
 python_classes = [
   "Test*",
   "*Test"
