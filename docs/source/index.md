@@ -50,6 +50,18 @@ input_description/tmmc
 ```
 
 ```{toctree}
+:maxdepth: 2
+:hidden:
+:caption: Calculator Description
+
+calculator_description/lennard_jones
+calculator_description/ewald
+calculator_description/nonbonded
+
+```
+
+```{toctree}
+:maxdepth: 1
 :hidden:
 :caption: Development
 

@@ -733,7 +733,7 @@ class NonBonded(Calculator):
 
     .. math::
 
-        U_{\mathrm{LJ}}(r) = 4 \epsilon \left[ \left( \frac{\sigma}{r} \right)^{12} - \left( \frac{\sigma}{r} \right)^{6} \right]
+        E_{\mathrm{LJ}}(r) = 4 \epsilon \left[ \left( \frac{\sigma}{r} \right)^{12} - \left( \frac{\sigma}{r} \right)^{6} \right]
 
     and electrostatic interactions partitioned by the Ewald splitting parameter :math:`\alpha`:
 

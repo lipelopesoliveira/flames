@@ -240,8 +240,16 @@
 <li class="toctree-l1"><a class="reference internal" href="input_description/widom.html">Widom Class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input_description/tmmc.html">TMMC Class</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Calculator Description</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="calculator_description/lennard_jones.html">Lennard-Jones Calculator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calculator_description/ewald.html">Ewald Calculator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="calculator_description/nonbonded.html">Non-Bonded Calculator</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CONTRIBUTING.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://raw.githubusercontent.com/lipelopesoliveira/flames/main/LICENSE">License</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/lipelopesoliveira/flames">GitHub Repository</a></li>
 </ul>
@@ -312,15 +320,8 @@
 </section>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<section id="option-1-using-pip">
-<h3>Option 1: Using pip<a class="headerlink" href="#option-1-using-pip" title="Link to this heading">¶</a></h3>
-<p>The easiest way to install <code class="docutils literal notranslate"><span class="pre">FLAMES</span></code> is using <code class="docutils literal notranslate"><span class="pre">pip</span></code>. To do so, run the following command:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>flames
-</pre></div>
-</div>
-</section>
-<section id="option-2-manually-importing-the-module">
-<h3>Option 2: Manually importing the module<a class="headerlink" href="#option-2-manually-importing-the-module" title="Link to this heading">¶</a></h3>
+<section id="option-1-manually-importing-the-module-recommended">
+<h3>Option 1: Manually importing the module (recommended)<a class="headerlink" href="#option-1-manually-importing-the-module-recommended" title="Link to this heading">¶</a></h3>
 <p>It is possible to just download the package and manually import <code class="docutils literal notranslate"><span class="pre">flames</span></code> it using the <code class="docutils literal notranslate"><span class="pre">sys</span></code> module, as exemplified below:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># importing module</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -332,6 +333,13 @@
 </pre></div>
 </div>
 <p>Just remember to change the <code class="docutils literal notranslate"><span class="pre">{PATH_TO_FLAMES}</span></code> to the directory where you download the FLAMES package.</p>
+</section>
+<section id="option-2-using-pip">
+<h3>Option 2: Using pip<a class="headerlink" href="#option-2-using-pip" title="Link to this heading">¶</a></h3>
+<p>Currently, the FLAMES package is not available on PyPI. However, you can install it directly from the GitHub repository using pip:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/lipelopesoliveira/flames.git
+</pre></div>
+</div>
 </section>
 <section id="option-3-installing-from-source">
 <h3>Option 3: Installing from source<a class="headerlink" href="#option-3-installing-from-source" title="Link to this heading">¶</a></h3>
@@ -414,8 +422,8 @@
 <li><a class="reference internal" href="#setting-the-environment">Setting the environment</a></li>
 <li><a class="reference internal" href="#requirements">Requirements</a></li>
 <li><a class="reference internal" href="#installation">Installation</a><ul>
-<li><a class="reference internal" href="#option-1-using-pip">Option 1: Using pip</a></li>
-<li><a class="reference internal" href="#option-2-manually-importing-the-module">Option 2: Manually importing the module</a></li>
+<li><a class="reference internal" href="#option-1-manually-importing-the-module-recommended">Option 1: Manually importing the module (recommended)</a></li>
+<li><a class="reference internal" href="#option-2-using-pip">Option 2: Using pip</a></li>
 <li><a class="reference internal" href="#option-3-installing-from-source">Option 3: Installing from source</a></li>
 </ul>
 </li>

@@ -537,7 +537,7 @@ class Ewald(Calculator):
 
     .. math::
 
-        E_{\mathrm{total}} = E_{\mathrm{real}} + E_{\mathrm{recip}} + E_{\mathrm{self}} + E_{\mathrm{bg}}
+        E_{\mathrm{electrostatic}} = E_{\mathrm{real}} + E_{\mathrm{recip}} + E_{\mathrm{self}} + E_{\mathrm{bg}}
 
     The real-space sum uses a cached Vesin neighbor list, while the reciprocal-space sum
     uses a cached half-space spherical :math:`\mathbf{k}`-vector plan and separable complex

@@ -327,7 +327,7 @@ class LennardJones(Calculator):
 
     .. math::
 
-    U(r) = 4 \epsilon \left[ \left( \frac{\sigma}{r} \right)^{12} - \left( \frac{\sigma}{r} \right)^{6} \right]
+        E_{\mathrm{LJ}}(r) = 4 \epsilon \left[ \left( \frac{\sigma}{r} \right)^{12} - \left( \frac{\sigma}{r} \right)^{6} \right]
 
     where :math:`\epsilon` is the depth of the potential well, :math:`\sigma` is the
     zero-crossing distance, and :math:`r` is the interatomic distance. The calculator

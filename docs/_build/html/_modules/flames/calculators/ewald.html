@@ -1,0 +1,1137 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
+        <link rel="prefetch" href="../../../_static/logo-light-mode.png" as="image">
+        <link rel="prefetch" href="../../../_static/logo-dark-mode.png" as="image">
+
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"><!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+        <title>flames.calculators.ewald - FLAMES v0.5.0</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../../index.html"><div class="brand">FLAMES v0.5.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../../../_static/logo-light-mode.png" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../../../_static/logo-dark-mode.png" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installing FLAMES</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../overview.html">Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../tutorials/basic/index.html">Basic</a><input aria-label="Toggle navigation of Basic" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/basic/widom.html">Widom insertion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/basic/gcmc.html">GCMC Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/basic/restart.html">Restarting Simulations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/basic/isotherm.html">GCMC Adsorption Isotherm</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/basic/multiple_ads.html">Multi-component GCMC Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../tutorials/intermediate/index.html">Intermediate</a><input aria-label="Toggle navigation of Intermediate" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/intermediate/hybrid_gcmc_md.html">Hybrid GCMC/MD Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../tutorials/advanced/index.html">Advanced</a><input aria-label="Toggle navigation of Advanced" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/advanced/hybrid_gcmc_md_mixed_calc.html">Mixed calculators for GCMC/MD simulations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/advanced/hybrid_tmmc_md.html">Hybrid TMMC/MD Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../tutorials/calculators/index.html">Calculators</a><input aria-label="Toggle navigation of Calculators" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/calculators/lennard_jones.html">Lennard-Jones Potential</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/calculators/ewald.html">Ewald Sum for Electrostatic Interactions</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Theoretical Background</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../theoretical_background/widom.html">Widom test particle insertion method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../theoretical_background/gcmc.html">Grand-Canonical Monte Carlo (GCMC) Simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../theoretical_background/tmmc.html">Transition Matrix Monte Carlo (TMMC) Simulation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Simulator Description</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../input_description/base_simulator.html">BaseSimulator Class</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../input_description/gcmc.html">GCMC Class</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../input_description/widom.html">Widom Class</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../input_description/tmmc.html">TMMC Class</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Calculator Description</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../calculator_description/lennard_jones.html">Lennard-Jones Calculator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../calculator_description/ewald.html">Ewald Calculator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../calculator_description/nonbonded.html">Non-Bonded Calculator</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://raw.githubusercontent.com/lipelopesoliveira/flames/main/LICENSE">License</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/lipelopesoliveira/flames">GitHub Repository</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for flames.calculators.ewald</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ase</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ase.calculators.calculator</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calculator</span><span class="p">,</span> <span class="n">all_changes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numba</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_num_threads</span><span class="p">,</span> <span class="n">njit</span><span class="p">,</span> <span class="n">prange</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vesin</span><span class="w"> </span><span class="kn">import</span> <span class="n">NeighborList</span>
+
+<span class="n">_EV_A_PER_E2</span> <span class="o">=</span> <span class="n">units</span><span class="o">.</span><span class="n">Hartree</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">Bohr</span>
+
+
+<span class="nd">@njit</span><span class="p">(</span><span class="n">fastmath</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_ewald_real_total_serial</span><span class="p">(</span><span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Evaluates the total real-space Ewald energy serially using exact pair distances from Vesin.</span>
+
+<span class="sd">    The real-space contribution represents the short-range interaction of point charges</span>
+<span class="sd">    screened by local Gaussian charge distributions, safely truncated at :math:`r_c`:</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        E_{\mathrm{real}} = \frac{1}{2} \sum_{i=1}^{N} \sum_{j=1}^{N} \sideset{}{'}\sum_{\mathbf{n}}</span>
+<span class="sd">        \frac{q_i q_j \,\mathrm{erfc}\!\left(\alpha \vert\mathbf{r}_{ij} + \mathbf{n}\vert\right)}</span>
+<span class="sd">        {\vert\mathbf{r}_{ij} + \mathbf{n}\vert}</span>
+
+<span class="sd">    Because Vesin is configured with ``full_list=False``, each unique pair is visited once</span>
+<span class="sd">    and neutral pairs (:math:`q_i q_j = 0`) bypass ``math.erfc``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    distances : np.ndarray</span>
+<span class="sd">        1D array of interatomic distances for each unique pair within the cutoff.</span>
+<span class="sd">    i_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the first atom in each pair.</span>
+<span class="sd">    j_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the second atom in each pair.</span>
+<span class="sd">    charges : np.ndarray</span>
+<span class="sd">        1D ``float64`` array of atomic partial charges.</span>
+<span class="sd">    alpha : float</span>
+<span class="sd">        Ewald splitting parameter in :math:`\text{\AA}^{-1}`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        Real-space Ewald energy contribution in internal Coulomb units.</span>
+<span class="sd">    """</span>
+    <span class="n">u_real</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">distances</span><span class="p">)):</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">distances</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>
+            <span class="n">qq</span> <span class="o">=</span> <span class="n">charges</span><span class="p">[</span><span class="n">i_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span> <span class="o">*</span> <span class="n">charges</span><span class="p">[</span><span class="n">j_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span>
+            <span class="k">if</span> <span class="n">qq</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="n">u_real</span> <span class="o">+=</span> <span class="n">qq</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="n">r</span>
+    <span class="k">return</span> <span class="n">u_real</span>
+
+
+<span class="nd">@njit</span><span class="p">(</span><span class="n">fastmath</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_ewald_real_total_parallel</span><span class="p">(</span><span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Evaluates the total real-space Ewald energy in parallel using exact pair distances from Vesin.</span>
+
+<span class="sd">    Computes the same screened short-range Coulomb sum as</span>
+<span class="sd">    :func:`_compute_ewald_real_total_serial`, distributed across worker threads via</span>
+<span class="sd">    ``prange`` when the pair count exceeds the parallelization threshold.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    distances : np.ndarray</span>
+<span class="sd">        1D array of interatomic distances for each unique pair within the cutoff.</span>
+<span class="sd">    i_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the first atom in each pair.</span>
+<span class="sd">    j_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the second atom in each pair.</span>
+<span class="sd">    charges : np.ndarray</span>
+<span class="sd">        1D ``float64`` array of atomic partial charges.</span>
+<span class="sd">    alpha : float</span>
+<span class="sd">        Ewald splitting parameter in :math:`\text{\AA}^{-1}`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        Real-space Ewald energy contribution in internal Coulomb units.</span>
+<span class="sd">    """</span>
+    <span class="n">u_real</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">distances</span><span class="p">)):</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">distances</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>
+            <span class="n">qq</span> <span class="o">=</span> <span class="n">charges</span><span class="p">[</span><span class="n">i_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span> <span class="o">*</span> <span class="n">charges</span><span class="p">[</span><span class="n">j_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]]</span>
+            <span class="k">if</span> <span class="n">qq</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="n">u_real</span> <span class="o">+=</span> <span class="n">qq</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="n">r</span>
+    <span class="k">return</span> <span class="n">u_real</span>
+
+
+<span class="nd">@njit</span><span class="p">(</span><span class="n">fastmath</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_ewald_real_atomic_serial</span><span class="p">(</span>
+    <span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="n">alpha</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Evaluates total and per-atom real-space Ewald energies serially.</span>
+
+<span class="sd">    Splits each unique pair interaction equally between atoms :math:`i` and :math:`j`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    distances : np.ndarray</span>
+<span class="sd">        1D array of interatomic distances for each unique pair within the cutoff.</span>
+<span class="sd">    i_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the first atom in each pair.</span>
+<span class="sd">    j_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the second atom in each pair.</span>
+<span class="sd">    charges : np.ndarray</span>
+<span class="sd">        1D ``float64`` array of atomic partial charges.</span>
+<span class="sd">    alpha : float</span>
+<span class="sd">        Ewald splitting parameter in :math:`\text{\AA}^{-1}`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[float, np.ndarray]</span>
+<span class="sd">        Total real-space Ewald energy and 1D per-atom real-space energies in internal</span>
+<span class="sd">        Coulomb units.</span>
+<span class="sd">    """</span>
+    <span class="n">u_real</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">atomic_real</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">charges</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">distances</span><span class="p">)):</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">distances</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="n">i_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">j_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+            <span class="n">qq</span> <span class="o">=</span> <span class="n">charges</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">charges</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">qq</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="n">u</span> <span class="o">=</span> <span class="n">qq</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="n">r</span>
+                <span class="n">u_real</span> <span class="o">+=</span> <span class="n">u</span>
+                <span class="n">u_half</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">u</span>
+                <span class="n">atomic_real</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">u_half</span>
+                <span class="n">atomic_real</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">u_half</span>
+
+    <span class="k">return</span> <span class="n">u_real</span><span class="p">,</span> <span class="n">atomic_real</span>
+
+
+<span class="nd">@njit</span><span class="p">(</span><span class="n">fastmath</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_ewald_real_atomic_parallel</span><span class="p">(</span>
+    <span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">n_chunks</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Evaluates total and per-atom real-space Ewald energies in parallel without data races.</span>
+
+<span class="sd">    Partitions the pair list into ``n_chunks`` contiguous slices processed via ``prange``.</span>
+<span class="sd">    Each chunk accumulates into its own row of ``local_energies`` ``(n_chunks, n_atoms)``,</span>
+<span class="sd">    avoiding write races and preserving Numba disk caching.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    distances : np.ndarray</span>
+<span class="sd">        1D array of interatomic distances for each unique pair within the cutoff.</span>
+<span class="sd">    i_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the first atom in each pair.</span>
+<span class="sd">    j_idx : np.ndarray</span>
+<span class="sd">        1D array of indices for the second atom in each pair.</span>
+<span class="sd">    charges : np.ndarray</span>
+<span class="sd">        1D ``float64`` array of atomic partial charges.</span>
+<span class="sd">    alpha : float</span>
+<span class="sd">        Ewald splitting parameter in :math:`\text{\AA}^{-1}`.</span>
+<span class="sd">    n_chunks : int</span>
+<span class="sd">        Number of parallel partitions (typically ``numba.get_num_threads()``).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[float, np.ndarray]</span>
+<span class="sd">        Total real-space Ewald energy and 1D per-atom real-space energies in internal</span>
+<span class="sd">        Coulomb units.</span>
+<span class="sd">    """</span>
+    <span class="n">n_pairs</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">distances</span><span class="p">)</span>
+    <span class="n">n_atoms</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">charges</span><span class="p">)</span>
+    <span class="n">local_energies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_chunks</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">u_real</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="n">n_chunks</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span> <span class="o">*</span> <span class="n">n_pairs</span><span class="p">)</span> <span class="o">//</span> <span class="n">n_chunks</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="p">((</span><span class="n">c</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">n_pairs</span><span class="p">)</span> <span class="o">//</span> <span class="n">n_chunks</span>
+        <span class="n">chunk_real</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
+            <span class="n">r</span> <span class="o">=</span> <span class="n">distances</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">r</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>
+                <span class="n">i</span> <span class="o">=</span> <span class="n">i_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                <span class="n">j</span> <span class="o">=</span> <span class="n">j_idx</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+                <span class="n">qq</span> <span class="o">=</span> <span class="n">charges</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">charges</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">qq</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">:</span>
+                    <span class="n">u</span> <span class="o">=</span> <span class="n">qq</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="n">r</span>
+                    <span class="n">chunk_real</span> <span class="o">+=</span> <span class="n">u</span>
+                    <span class="n">u_half</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">u</span>
+                    <span class="n">local_energies</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">u_half</span>
+                    <span class="n">local_energies</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">u_half</span>
+
+        <span class="n">u_real</span> <span class="o">+=</span> <span class="n">chunk_real</span>
+
+    <span class="n">atomic_real</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_chunks</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+            <span class="n">atomic_real</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">+=</span> <span class="n">local_energies</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">a</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">u_real</span><span class="p">,</span> <span class="n">atomic_real</span>
+
+
+<span class="nd">@njit</span><span class="p">(</span><span class="n">fastmath</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_phase_tables</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="n">recip_cell</span><span class="p">,</span> <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">,</span> <span class="n">nz</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Builds separable 1D complex phase tables for the reciprocal-space Ewald sum.</span>
+
+<span class="sd">    Factorizes each plane wave along the three reciprocal lattice vectors,</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        e^{i \mathbf{k} \cdot \mathbf{r}_j} =</span>
+<span class="sd">        \left(e^{i \mathbf{b}_0 \cdot \mathbf{r}_j}\right)^h</span>
+<span class="sd">        \left(e^{i \mathbf{b}_1 \cdot \mathbf{r}_j}\right)^k</span>
+<span class="sd">        \left(e^{i \mathbf{b}_2 \cdot \mathbf{r}_j}\right)^l</span>
+
+<span class="sd">    requiring only :math:`3N` trigonometric evaluations per step. Atomic charges</span>
+<span class="sd">    :math:`q_j` are folded into the :math:`h` table, and negative :math:`k, l`</span>
+<span class="sd">    entries are populated via complex conjugation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    positions : np.ndarray</span>
+<span class="sd">        Contiguous ``(N, 3)`` array of charged atom positions.</span>
+<span class="sd">    charges : np.ndarray</span>
+<span class="sd">        Contiguous ``(N,)`` array of non-zero atomic partial charges.</span>
+<span class="sd">    recip_cell : np.ndarray</span>
+<span class="sd">        The ``(3, 3)`` reciprocal lattice matrix with reciprocal vectors as rows.</span>
+<span class="sd">    nx, ny, nz : int</span>
+<span class="sd">        Maximum Miller index bounds along each reciprocal lattice axis.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]</span>
+<span class="sd">        Real and imaginary phase tables ``(ex_re, ex_im, ey_re, ey_im, ez_re, ez_im)``</span>
+<span class="sd">        with the atom index last for contiguous SIMD reductions.</span>
+<span class="sd">    """</span>
+    <span class="n">n_atoms</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">charges</span><span class="p">)</span>
+
+    <span class="n">ex_re</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">nx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">ex_im</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">nx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">ey_re</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ny</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">ey_im</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ny</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">ez_re</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">nz</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">ez_im</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">nz</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">positions</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">charges</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+
+        <span class="n">tx</span> <span class="o">=</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">z</span>
+        <span class="n">ty</span> <span class="o">=</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">z</span>
+        <span class="n">tz</span> <span class="o">=</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">z</span>
+
+        <span class="c1"># h = 0 .. nx (includes q_j)</span>
+        <span class="n">cx</span><span class="p">,</span> <span class="n">sx</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">tx</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">tx</span><span class="p">)</span>
+        <span class="n">ex_re</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">q</span>
+        <span class="n">ex_im</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">pr</span><span class="p">,</span> <span class="n">pi</span> <span class="o">=</span> <span class="n">q</span><span class="p">,</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">nx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">nr</span> <span class="o">=</span> <span class="n">pr</span> <span class="o">*</span> <span class="n">cx</span> <span class="o">-</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">sx</span>
+            <span class="n">ni</span> <span class="o">=</span> <span class="n">pr</span> <span class="o">*</span> <span class="n">sx</span> <span class="o">+</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">cx</span>
+            <span class="n">ex_re</span><span class="p">[</span><span class="n">h</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">nr</span>
+            <span class="n">ex_im</span><span class="p">[</span><span class="n">h</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">ni</span>
+            <span class="n">pr</span><span class="p">,</span> <span class="n">pi</span> <span class="o">=</span> <span class="n">nr</span><span class="p">,</span> <span class="n">ni</span>
+
+        <span class="c1"># k = -ny .. ny via conjugate symmetry</span>
+        <span class="n">cy</span><span class="p">,</span> <span class="n">sy</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">ty</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">ty</span><span class="p">)</span>
+        <span class="n">ey_re</span><span class="p">[</span><span class="n">ny</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="n">ey_im</span><span class="p">[</span><span class="n">ny</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">pr</span><span class="p">,</span> <span class="n">pi</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">ny</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">nr</span> <span class="o">=</span> <span class="n">pr</span> <span class="o">*</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">sy</span>
+            <span class="n">ni</span> <span class="o">=</span> <span class="n">pr</span> <span class="o">*</span> <span class="n">sy</span> <span class="o">+</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">cy</span>
+            <span class="n">ey_re</span><span class="p">[</span><span class="n">ny</span> <span class="o">+</span> <span class="n">k</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">nr</span>
+            <span class="n">ey_im</span><span class="p">[</span><span class="n">ny</span> <span class="o">+</span> <span class="n">k</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">ni</span>
+            <span class="n">ey_re</span><span class="p">[</span><span class="n">ny</span> <span class="o">-</span> <span class="n">k</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">nr</span>
+            <span class="n">ey_im</span><span class="p">[</span><span class="n">ny</span> <span class="o">-</span> <span class="n">k</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">ni</span>
+            <span class="n">pr</span><span class="p">,</span> <span class="n">pi</span> <span class="o">=</span> <span class="n">nr</span><span class="p">,</span> <span class="n">ni</span>
+
+        <span class="c1"># l = -nz .. nz via conjugate symmetry</span>
+        <span class="n">cz</span><span class="p">,</span> <span class="n">sz</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">tz</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">tz</span><span class="p">)</span>
+        <span class="n">ez_re</span><span class="p">[</span><span class="n">nz</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="n">ez_im</span><span class="p">[</span><span class="n">nz</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">pr</span><span class="p">,</span> <span class="n">pi</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">nz</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">nr</span> <span class="o">=</span> <span class="n">pr</span> <span class="o">*</span> <span class="n">cz</span> <span class="o">-</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">sz</span>
+            <span class="n">ni</span> <span class="o">=</span> <span class="n">pr</span> <span class="o">*</span> <span class="n">sz</span> <span class="o">+</span> <span class="n">pi</span> <span class="o">*</span> <span class="n">cz</span>
+            <span class="n">ez_re</span><span class="p">[</span><span class="n">nz</span> <span class="o">+</span> <span class="n">l</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">nr</span>
+            <span class="n">ez_im</span><span class="p">[</span><span class="n">nz</span> <span class="o">+</span> <span class="n">l</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">ni</span>
+            <span class="n">ez_re</span><span class="p">[</span><span class="n">nz</span> <span class="o">-</span> <span class="n">l</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">nr</span>
+            <span class="n">ez_im</span><span class="p">[</span><span class="n">nz</span> <span class="o">-</span> <span class="n">l</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">ni</span>
+            <span class="n">pr</span><span class="p">,</span> <span class="n">pi</span> <span class="o">=</span> <span class="n">nr</span><span class="p">,</span> <span class="n">ni</span>
+
+    <span class="k">return</span> <span class="n">ex_re</span><span class="p">,</span> <span class="n">ex_im</span><span class="p">,</span> <span class="n">ey_re</span><span class="p">,</span> <span class="n">ey_im</span><span class="p">,</span> <span class="n">ez_re</span><span class="p">,</span> <span class="n">ez_im</span>
+
+
+<span class="nd">@njit</span><span class="p">(</span><span class="n">fastmath</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_ewald_recip_total</span><span class="p">(</span>
+    <span class="n">positions</span><span class="p">,</span>
+    <span class="n">charges</span><span class="p">,</span>
+    <span class="n">recip_cell</span><span class="p">,</span>
+    <span class="n">nx</span><span class="p">,</span>
+    <span class="n">ny</span><span class="p">,</span>
+    <span class="n">nz</span><span class="p">,</span>
+    <span class="n">hk_h</span><span class="p">,</span>
+    <span class="n">hk_k</span><span class="p">,</span>
+    <span class="n">hk_offsets</span><span class="p">,</span>
+    <span class="n">l_indices</span><span class="p">,</span>
+    <span class="n">weights</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Evaluates the total reciprocal-space Ewald energy over a cached half-space sphere.</span>
+
+<span class="sd">    Exploiting inversion symmetry :math:`\vert S(-\mathbf{k}) \vert^2 = \vert S(\mathbf{k}) \vert^2`,</span>
+<span class="sd">    evaluates:</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        E_{\mathrm{recip}} = \frac{4\pi}{V} \sum_{\mathbf{k} \in \mathcal{H}_+}</span>
+<span class="sd">        \frac{\exp\!\left(-\frac{k^2}{4\alpha^2}\right)}{k^2}</span>
+<span class="sd">        \left\vert \sum_{j=1}^{N} q_j e^{i \mathbf{k} \cdot \mathbf{r}_j} \right\vert^2</span>
+
+<span class="sd">    using separable phase tables from :func:`_build_phase_tables` and CSR-grouped</span>
+<span class="sd">    ``(h, k)`` pencils.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    positions : np.ndarray</span>
+<span class="sd">        Contiguous ``(N, 3)`` array of charged particle positions.</span>
+<span class="sd">    charges : np.ndarray</span>
+<span class="sd">        Contiguous ``(N,)`` array of non-zero particle charges.</span>
+<span class="sd">    recip_cell : np.ndarray</span>
+<span class="sd">        The ``(3, 3)`` reciprocal lattice matrix.</span>
+<span class="sd">    nx, ny, nz : int</span>
+<span class="sd">        Maximum Miller index bounds along each reciprocal lattice axis.</span>
+<span class="sd">    hk_h : np.ndarray</span>
+<span class="sd">        1D array of :math:`h` indices for each non-empty ``(h, k)`` pencil.</span>
+<span class="sd">    hk_k : np.ndarray</span>
+<span class="sd">        1D array of shifted :math:`k + n_y` indices for each non-empty ``(h, k)`` pencil.</span>
+<span class="sd">    hk_offsets : np.ndarray</span>
+<span class="sd">        CSR offset array mapping each ``(h, k)`` pencil to its slice in ``l_indices`` and ``weights``.</span>
+<span class="sd">    l_indices : np.ndarray</span>
+<span class="sd">        1D array of shifted :math:`l + n_z` indices for all valid half-space :math:`\mathbf{k}`-vectors.</span>
+<span class="sd">    weights : np.ndarray</span>
+<span class="sd">        Precomputed scalar weights :math:`\frac{4\pi}{V} \frac{\exp(-k^2 / 4\alpha^2)}{k^2}`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        Total reciprocal-space Ewald energy in internal Coulomb units.</span>
+<span class="sd">    """</span>
+    <span class="n">n_atoms</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">charges</span><span class="p">)</span>
+    <span class="n">ex_re</span><span class="p">,</span> <span class="n">ex_im</span><span class="p">,</span> <span class="n">ey_re</span><span class="p">,</span> <span class="n">ey_im</span><span class="p">,</span> <span class="n">ez_re</span><span class="p">,</span> <span class="n">ez_im</span> <span class="o">=</span> <span class="n">_build_phase_tables</span><span class="p">(</span>
+        <span class="n">positions</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="n">recip_cell</span><span class="p">,</span> <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">,</span> <span class="n">nz</span>
+    <span class="p">)</span>
+
+    <span class="n">u_recip</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">n_hk</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">hk_h</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="n">n_hk</span><span class="p">):</span>
+        <span class="n">h_idx</span> <span class="o">=</span> <span class="n">hk_h</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+        <span class="n">k_idx</span> <span class="o">=</span> <span class="n">hk_k</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">hk_offsets</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">hk_offsets</span><span class="p">[</span><span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">qxy_re</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">qxy_im</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+            <span class="n">xr</span> <span class="o">=</span> <span class="n">ex_re</span><span class="p">[</span><span class="n">h_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+            <span class="n">xi</span> <span class="o">=</span> <span class="n">ex_im</span><span class="p">[</span><span class="n">h_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+            <span class="n">yr</span> <span class="o">=</span> <span class="n">ey_re</span><span class="p">[</span><span class="n">k_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+            <span class="n">yi</span> <span class="o">=</span> <span class="n">ey_im</span><span class="p">[</span><span class="n">k_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+            <span class="n">qxy_re</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span> <span class="o">*</span> <span class="n">yr</span> <span class="o">-</span> <span class="n">xi</span> <span class="o">*</span> <span class="n">yi</span>
+            <span class="n">qxy_im</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span> <span class="o">*</span> <span class="n">yi</span> <span class="o">+</span> <span class="n">xi</span> <span class="o">*</span> <span class="n">yr</span>
+
+        <span class="n">pencil_sum</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
+            <span class="n">l_idx</span> <span class="o">=</span> <span class="n">l_indices</span><span class="p">[</span><span class="n">m</span><span class="p">]</span>
+            <span class="n">sr</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="n">si</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+                <span class="n">ar</span> <span class="o">=</span> <span class="n">qxy_re</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                <span class="n">ai</span> <span class="o">=</span> <span class="n">qxy_im</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                <span class="n">br</span> <span class="o">=</span> <span class="n">ez_re</span><span class="p">[</span><span class="n">l_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                <span class="n">bi</span> <span class="o">=</span> <span class="n">ez_im</span><span class="p">[</span><span class="n">l_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                <span class="n">sr</span> <span class="o">+=</span> <span class="n">ar</span> <span class="o">*</span> <span class="n">br</span> <span class="o">-</span> <span class="n">ai</span> <span class="o">*</span> <span class="n">bi</span>
+                <span class="n">si</span> <span class="o">+=</span> <span class="n">ar</span> <span class="o">*</span> <span class="n">bi</span> <span class="o">+</span> <span class="n">ai</span> <span class="o">*</span> <span class="n">br</span>
+            <span class="n">pencil_sum</span> <span class="o">+=</span> <span class="n">weights</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">sr</span> <span class="o">*</span> <span class="n">sr</span> <span class="o">+</span> <span class="n">si</span> <span class="o">*</span> <span class="n">si</span><span class="p">)</span>
+
+        <span class="n">u_recip</span> <span class="o">+=</span> <span class="n">pencil_sum</span>
+
+    <span class="k">return</span> <span class="n">u_recip</span>
+
+
+<span class="nd">@njit</span><span class="p">(</span><span class="n">fastmath</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_compute_ewald_recip_atomic</span><span class="p">(</span>
+    <span class="n">positions</span><span class="p">,</span>
+    <span class="n">charges</span><span class="p">,</span>
+    <span class="n">recip_cell</span><span class="p">,</span>
+    <span class="n">nx</span><span class="p">,</span>
+    <span class="n">ny</span><span class="p">,</span>
+    <span class="n">nz</span><span class="p">,</span>
+    <span class="n">hk_h</span><span class="p">,</span>
+    <span class="n">hk_k</span><span class="p">,</span>
+    <span class="n">hk_offsets</span><span class="p">,</span>
+    <span class="n">l_indices</span><span class="p">,</span>
+    <span class="n">weights</span><span class="p">,</span>
+    <span class="n">n_chunks</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Evaluates total and per-atom reciprocal-space Ewald energies without data races.</span>
+
+<span class="sd">    Decomposes the reciprocal-space sum exactly across charged atoms via:</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        E_{\mathrm{recip}, j} = \sum_{\mathbf{k} \in \mathcal{H}_+} w(\mathbf{k}) \,</span>
+<span class="sd">        \mathrm{Re}\!\left[ q_j e^{i \mathbf{k} \cdot \mathbf{r}_j} S^{*}(\mathbf{k}) \right]</span>
+
+<span class="sd">    Uses strided ``(h, k)`` pencil assignment across ``n_chunks`` parallel workers so</span>
+<span class="sd">    equatorial and polar pencils load-balance evenly without calling ``get_thread_id()``,</span>
+<span class="sd">    preserving Numba disk caching.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    positions : np.ndarray</span>
+<span class="sd">        Contiguous ``(N, 3)`` array of charged particle positions.</span>
+<span class="sd">    charges : np.ndarray</span>
+<span class="sd">        Contiguous ``(N,)`` array of non-zero particle charges.</span>
+<span class="sd">    recip_cell : np.ndarray</span>
+<span class="sd">        The ``(3, 3)`` reciprocal lattice matrix.</span>
+<span class="sd">    nx, ny, nz : int</span>
+<span class="sd">        Maximum Miller index bounds along each reciprocal lattice axis.</span>
+<span class="sd">    hk_h : np.ndarray</span>
+<span class="sd">        1D array of :math:`h` indices for each non-empty ``(h, k)`` pencil.</span>
+<span class="sd">    hk_k : np.ndarray</span>
+<span class="sd">        1D array of shifted :math:`k + n_y` indices for each non-empty ``(h, k)`` pencil.</span>
+<span class="sd">    hk_offsets : np.ndarray</span>
+<span class="sd">        CSR offset array mapping each ``(h, k)`` pencil to its slice in ``l_indices`` and ``weights``.</span>
+<span class="sd">    l_indices : np.ndarray</span>
+<span class="sd">        1D array of shifted :math:`l + n_z` indices for all valid half-space :math:`\mathbf{k}`-vectors.</span>
+<span class="sd">    weights : np.ndarray</span>
+<span class="sd">        Precomputed scalar weights :math:`\frac{4\pi}{V} \frac{\exp(-k^2 / 4\alpha^2)}{k^2}`.</span>
+<span class="sd">    n_chunks : int</span>
+<span class="sd">        Number of parallel partitions (typically ``numba.get_num_threads()``).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[float, np.ndarray]</span>
+<span class="sd">        Total reciprocal-space energy and per-atom reciprocal energies for the charged</span>
+<span class="sd">        subset, both in internal Coulomb units.</span>
+<span class="sd">    """</span>
+    <span class="n">n_atoms</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">charges</span><span class="p">)</span>
+    <span class="n">ex_re</span><span class="p">,</span> <span class="n">ex_im</span><span class="p">,</span> <span class="n">ey_re</span><span class="p">,</span> <span class="n">ey_im</span><span class="p">,</span> <span class="n">ez_re</span><span class="p">,</span> <span class="n">ez_im</span> <span class="o">=</span> <span class="n">_build_phase_tables</span><span class="p">(</span>
+        <span class="n">positions</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="n">recip_cell</span><span class="p">,</span> <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">,</span> <span class="n">nz</span>
+    <span class="p">)</span>
+
+    <span class="n">local_energies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_chunks</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">u_recip</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">n_hk</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">hk_h</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="n">n_chunks</span><span class="p">):</span>
+        <span class="n">qxy_re</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">qxy_im</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">chunk_sum</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="c1"># Strided assignment balances long equatorial and short polar pencils</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">n_hk</span><span class="p">,</span> <span class="n">n_chunks</span><span class="p">):</span>
+            <span class="n">h_idx</span> <span class="o">=</span> <span class="n">hk_h</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+            <span class="n">k_idx</span> <span class="o">=</span> <span class="n">hk_k</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">hk_offsets</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+            <span class="n">end</span> <span class="o">=</span> <span class="n">hk_offsets</span><span class="p">[</span><span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+                <span class="n">xr</span> <span class="o">=</span> <span class="n">ex_re</span><span class="p">[</span><span class="n">h_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                <span class="n">xi</span> <span class="o">=</span> <span class="n">ex_im</span><span class="p">[</span><span class="n">h_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                <span class="n">yr</span> <span class="o">=</span> <span class="n">ey_re</span><span class="p">[</span><span class="n">k_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                <span class="n">yi</span> <span class="o">=</span> <span class="n">ey_im</span><span class="p">[</span><span class="n">k_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                <span class="n">qxy_re</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span> <span class="o">*</span> <span class="n">yr</span> <span class="o">-</span> <span class="n">xi</span> <span class="o">*</span> <span class="n">yi</span>
+                <span class="n">qxy_im</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">xr</span> <span class="o">*</span> <span class="n">yi</span> <span class="o">+</span> <span class="n">xi</span> <span class="o">*</span> <span class="n">yr</span>
+
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
+                <span class="n">l_idx</span> <span class="o">=</span> <span class="n">l_indices</span><span class="p">[</span><span class="n">m</span><span class="p">]</span>
+                <span class="n">sr</span> <span class="o">=</span> <span class="mf">0.0</span>
+                <span class="n">si</span> <span class="o">=</span> <span class="mf">0.0</span>
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+                    <span class="n">ar</span> <span class="o">=</span> <span class="n">qxy_re</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                    <span class="n">ai</span> <span class="o">=</span> <span class="n">qxy_im</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                    <span class="n">br</span> <span class="o">=</span> <span class="n">ez_re</span><span class="p">[</span><span class="n">l_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                    <span class="n">bi</span> <span class="o">=</span> <span class="n">ez_im</span><span class="p">[</span><span class="n">l_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                    <span class="n">sr</span> <span class="o">+=</span> <span class="n">ar</span> <span class="o">*</span> <span class="n">br</span> <span class="o">-</span> <span class="n">ai</span> <span class="o">*</span> <span class="n">bi</span>
+                    <span class="n">si</span> <span class="o">+=</span> <span class="n">ar</span> <span class="o">*</span> <span class="n">bi</span> <span class="o">+</span> <span class="n">ai</span> <span class="o">*</span> <span class="n">br</span>
+
+                <span class="n">w</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[</span><span class="n">m</span><span class="p">]</span>
+                <span class="n">chunk_sum</span> <span class="o">+=</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">sr</span> <span class="o">*</span> <span class="n">sr</span> <span class="o">+</span> <span class="n">si</span> <span class="o">*</span> <span class="n">si</span><span class="p">)</span>
+                <span class="n">wsr</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">sr</span>
+                <span class="n">wsi</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">si</span>
+
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+                    <span class="n">ar</span> <span class="o">=</span> <span class="n">qxy_re</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                    <span class="n">ai</span> <span class="o">=</span> <span class="n">qxy_im</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                    <span class="n">br</span> <span class="o">=</span> <span class="n">ez_re</span><span class="p">[</span><span class="n">l_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                    <span class="n">bi</span> <span class="o">=</span> <span class="n">ez_im</span><span class="p">[</span><span class="n">l_idx</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                    <span class="n">cr</span> <span class="o">=</span> <span class="n">ar</span> <span class="o">*</span> <span class="n">br</span> <span class="o">-</span> <span class="n">ai</span> <span class="o">*</span> <span class="n">bi</span>
+                    <span class="n">ci</span> <span class="o">=</span> <span class="n">ar</span> <span class="o">*</span> <span class="n">bi</span> <span class="o">+</span> <span class="n">ai</span> <span class="o">*</span> <span class="n">br</span>
+                    <span class="n">local_energies</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">cr</span> <span class="o">*</span> <span class="n">wsr</span> <span class="o">+</span> <span class="n">ci</span> <span class="o">*</span> <span class="n">wsi</span>
+
+        <span class="n">u_recip</span> <span class="o">+=</span> <span class="n">chunk_sum</span>
+
+    <span class="n">atomic_recip</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_chunks</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">):</span>
+            <span class="n">atomic_recip</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">local_energies</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">u_recip</span><span class="p">,</span> <span class="n">atomic_recip</span>
+
+
+<div class="viewcode-block" id="Ewald">
+<a class="viewcode-back" href="../../../calculator_description/ewald.html#flames.calculators.ewald.Ewald">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Ewald</span><span class="p">(</span><span class="n">Calculator</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Custom Ewald calculator for periodic Coulomb interactions, optimized with Vesin and Numba.</span>
+
+<span class="sd">    The Ewald summation method resolves the conditionally convergent periodic Coulomb series</span>
+<span class="sd">    by partitioning it into rapidly converging short- and long-range sums via a screening</span>
+<span class="sd">    parameter :math:`\alpha`:</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        \frac{1}{r} = \frac{\mathrm{erfc}(\alpha r)}{r} + \frac{\mathrm{erf}(\alpha r)}{r}</span>
+
+<span class="sd">    Separating the total electrostatic energy into real-space, reciprocal-space, self-energy,</span>
+<span class="sd">    and neutralizing background plasma terms gives:</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        E_{\mathrm{electrostatic}} = E_{\mathrm{real}} + E_{\mathrm{recip}} + E_{\mathrm{self}} + E_{\mathrm{bg}}</span>
+
+<span class="sd">    The real-space sum uses a cached Vesin neighbor list, while the reciprocal-space sum</span>
+<span class="sd">    uses a cached half-space spherical :math:`\mathbf{k}`-vector plan and separable complex</span>
+<span class="sd">    exponentials in Numba.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cutoff : float, optional</span>
+<span class="sd">        Cutoff distance for the real-space Ewald sum in Angstroms.</span>
+<span class="sd">        Default is ``12.0``.</span>
+<span class="sd">    precision : float, optional</span>
+<span class="sd">        Desired Ewald summation precision, controlling :math:`\alpha` and :math:`k_{\max}`.</span>
+<span class="sd">        Default is ``1e-6``.</span>
+<span class="sd">    parallel_pair_threshold : int, optional</span>
+<span class="sd">        Minimum number of real-space pairs required before dispatching to the</span>
+<span class="sd">        multi-threaded real-space Numba kernel.</span>
+<span class="sd">        Default is ``10000``.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cutoff"</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">))</span>  <span class="c1"># type: ignore</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">precision</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"precision"</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">))</span>  <span class="c1"># type: ignore</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parallel_pair_threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parallel_pair_threshold"</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">implemented_properties</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"energies"</span><span class="p">,</span> <span class="s2">"electrostatic_energy"</span><span class="p">]</span>
+
+        <span class="c1"># Cache cell-dependent parameters and k-space plan until the cell changes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cached_cell</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">))</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">grid_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">recip_cell</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">volume</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="c1"># Precomputed half-space spherical k-space plan (CSR pencil layout)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_hk_h</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_hk_k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_hk_offsets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_l_indices</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_k_weights</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="c1"># Initialize Vesin once; cell and positions are updated during calculate()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">neighbor_calculator</span> <span class="o">=</span> <span class="n">NeighborList</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">full_list</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_tune_ewald_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cell</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Tune Ewald reciprocal-space parameters and precompute the spherical half-space plan.</span>
+
+<span class="sd">        Computes the cell volume, reciprocal lattice matrix :math:`\mathbf{B} = 2\pi(\mathbf{A}^{-1})^{\top}`,</span>
+<span class="sd">        exact Miller index bounds valid for both orthorhombic and triclinic cells,</span>
+
+<span class="sd">        .. math::</span>
+
+<span class="sd">            n_i = \left\lceil \frac{k_{\max} \Vert \mathbf{a}_i \Vert}{2\pi} \right\rceil</span>
+
+<span class="sd">        and caches all reciprocal lattice vectors inside the half-sphere</span>
+<span class="sd">        :math:`0 &lt; \vert\mathbf{k}\vert^2 \le k_{\max}^2` along with their Gaussian weights</span>
+<span class="sd">        in a CSR-like ``(h, k)`` pencil layout.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        cell : np.ndarray</span>
+<span class="sd">            The ``(3, 3)`` simulation cell matrix with lattice vectors as rows.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">volume</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">cell</span><span class="p">)))</span>
+        <span class="n">k_max</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">))</span>
+        <span class="n">k_max_sq</span> <span class="o">=</span> <span class="n">k_max</span> <span class="o">*</span> <span class="n">k_max</span>
+
+        <span class="n">recip_cell</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">cell_lengths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">nx</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">k_max</span> <span class="o">*</span> <span class="n">cell_lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span>
+        <span class="n">ny</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">k_max</span> <span class="o">*</span> <span class="n">cell_lengths</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span>
+        <span class="n">nz</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">k_max</span> <span class="o">*</span> <span class="n">cell_lengths</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span>
+
+        <span class="n">inv_4alpha2</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">4.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">)</span>
+        <span class="c1"># Half-space prefactor: 2 * (2 * pi / V) = 4 * pi / V</span>
+        <span class="n">prefactor</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">volume</span>
+
+        <span class="n">hk_h</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">hk_k</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">hk_offsets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">l_indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">weights</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># Half-space: (h &gt; 0) or (h == 0 and k &gt; 0) or (h == 0 and k == 0 and l &gt; 0)</span>
+        <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">k_start</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">h</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">ny</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k_start</span><span class="p">,</span> <span class="n">ny</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="n">l_start</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="p">(</span><span class="n">h</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="k">else</span> <span class="o">-</span><span class="n">nz</span>
+                <span class="n">kx_hk</span> <span class="o">=</span> <span class="n">h</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">k</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+                <span class="n">ky_hk</span> <span class="o">=</span> <span class="n">h</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">k</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+                <span class="n">kz_hk</span> <span class="o">=</span> <span class="n">h</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">k</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+
+                <span class="n">l_pencil</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="n">w_pencil</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">l_start</span><span class="p">,</span> <span class="n">nz</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+                    <span class="n">kx</span> <span class="o">=</span> <span class="n">kx_hk</span> <span class="o">+</span> <span class="n">l</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+                    <span class="n">ky</span> <span class="o">=</span> <span class="n">ky_hk</span> <span class="o">+</span> <span class="n">l</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+                    <span class="n">kz</span> <span class="o">=</span> <span class="n">kz_hk</span> <span class="o">+</span> <span class="n">l</span> <span class="o">*</span> <span class="n">recip_cell</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+                    <span class="n">k_sq</span> <span class="o">=</span> <span class="n">kx</span> <span class="o">*</span> <span class="n">kx</span> <span class="o">+</span> <span class="n">ky</span> <span class="o">*</span> <span class="n">ky</span> <span class="o">+</span> <span class="n">kz</span> <span class="o">*</span> <span class="n">kz</span>
+                    <span class="k">if</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">k_sq</span> <span class="o">&lt;=</span> <span class="n">k_max_sq</span><span class="p">:</span>
+                        <span class="n">l_pencil</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">l</span> <span class="o">+</span> <span class="n">nz</span><span class="p">)</span>
+                        <span class="n">w_pencil</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">prefactor</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k_sq</span> <span class="o">*</span> <span class="n">inv_4alpha2</span><span class="p">)</span> <span class="o">/</span> <span class="n">k_sq</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">l_pencil</span><span class="p">:</span>
+                    <span class="n">hk_h</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+                    <span class="n">hk_k</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="n">ny</span><span class="p">)</span>
+                    <span class="n">l_indices</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">l_pencil</span><span class="p">)</span>
+                    <span class="n">weights</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">w_pencil</span><span class="p">)</span>
+                    <span class="n">hk_offsets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">l_indices</span><span class="p">))</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">recip_cell</span> <span class="o">=</span> <span class="n">recip_cell</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">grid_limits</span> <span class="o">=</span> <span class="p">(</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">,</span> <span class="n">nz</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_hk_h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">hk_h</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_hk_k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">hk_k</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_hk_offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">hk_offsets</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_l_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">l_indices</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_k_weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cached_cell</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<div class="viewcode-block" id="Ewald.calculate">
+<a class="viewcode-back" href="../../../calculator_description/ewald.html#flames.calculators.ewald.Ewald.calculate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">properties</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">system_changes</span><span class="o">=</span><span class="n">all_changes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Compute the periodic electrostatic energy and optional per-atom energies via Ewald summation.</span>
+
+<span class="sd">        Evaluates the real-space, reciprocal-space, self-energy, and neutralizing background</span>
+<span class="sd">        plasma corrections,</span>
+
+<span class="sd">        .. math::</span>
+
+<span class="sd">            E_{\mathrm{self}} = -\frac{\alpha}{\sqrt{\pi}} \sum_{i=1}^{N} q_i^2,</span>
+<span class="sd">            \qquad</span>
+<span class="sd">            E_{\mathrm{bg}} = -\frac{\pi}{2 \alpha^2 V} \left( \sum_{i=1}^{N} q_i \right)^2</span>
+
+<span class="sd">        and converts the total energy from atomic Coulomb units (:math:`e^2 / \text{\AA}`)</span>
+<span class="sd">        to electronvolts (eV).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        atoms : ase.Atoms, optional</span>
+<span class="sd">            Atomic structure on which to evaluate the electrostatic energy.</span>
+<span class="sd">        properties : list of str, optional</span>
+<span class="sd">            Properties to calculate. Defaults to ``self.implemented_properties``.</span>
+<span class="sd">        system_changes : list of str, optional</span>
+<span class="sd">            Changes made to the ``atoms`` object since the last calculation.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">properties</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">properties</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">implemented_properties</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">calculate</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">properties</span><span class="p">,</span> <span class="n">system_changes</span><span class="p">)</span>
+
+        <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="o">.</span><span class="n">positions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+        <span class="n">cell</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+        <span class="n">charges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="o">.</span><span class="n">get_initial_charges</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>  <span class="c1"># type: ignore</span>
+        <span class="p">)</span>
+        <span class="n">need_atomic</span> <span class="o">=</span> <span class="s2">"energies"</span> <span class="ow">in</span> <span class="n">properties</span>
+
+        <span class="n">nz_mask</span> <span class="o">=</span> <span class="n">charges</span> <span class="o">!=</span> <span class="mf">0.0</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">nz_mask</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="s2">"electrostatic_energy"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">if</span> <span class="n">need_atomic</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="s2">"energies"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">charges</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="c1"># Recalculate Ewald parameters and k-space plan only if the cell changes</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cached_cell</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span>
+            <span class="n">cell</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cached_cell</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span>
+        <span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_tune_ewald_parameters</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+
+        <span class="c1"># 1. Real Space: Vesin (C++) + Numba</span>
+        <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">distances</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">neighbor_calculator</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span>
+            <span class="n">points</span><span class="o">=</span><span class="n">positions</span><span class="p">,</span>
+            <span class="n">box</span><span class="o">=</span><span class="n">cell</span><span class="p">,</span>
+            <span class="n">periodic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">quantities</span><span class="o">=</span><span class="s2">"ijd"</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">use_parallel</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">distances</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parallel_pair_threshold</span>
+        <span class="n">n_chunks</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">())</span>
+
+        <span class="n">atomic_coul</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">need_atomic</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">use_parallel</span><span class="p">:</span>
+                <span class="n">u_real</span><span class="p">,</span> <span class="n">atomic_coul</span> <span class="o">=</span> <span class="n">_compute_ewald_real_atomic_parallel</span><span class="p">(</span>
+                    <span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="n">n_chunks</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">u_real</span><span class="p">,</span> <span class="n">atomic_coul</span> <span class="o">=</span> <span class="n">_compute_ewald_real_atomic_serial</span><span class="p">(</span>
+                    <span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span>
+                <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">use_parallel</span><span class="p">:</span>
+                <span class="n">u_real</span> <span class="o">=</span> <span class="n">_compute_ewald_real_total_parallel</span><span class="p">(</span>
+                    <span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">u_real</span> <span class="o">=</span> <span class="n">_compute_ewald_real_total_serial</span><span class="p">(</span>
+                    <span class="n">distances</span><span class="p">,</span> <span class="n">i_idx</span><span class="p">,</span> <span class="n">j_idx</span><span class="p">,</span> <span class="n">charges</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span>
+                <span class="p">)</span>
+
+        <span class="c1"># 2. Reciprocal Space, Self Energy, and Neutralizing Background Correction</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">nz_mask</span><span class="p">):</span>
+            <span class="n">pos_q</span><span class="p">,</span> <span class="n">q_nz</span> <span class="o">=</span> <span class="n">positions</span><span class="p">,</span> <span class="n">charges</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">pos_q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="n">nz_mask</span><span class="p">])</span>
+            <span class="n">q_nz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">charges</span><span class="p">[</span><span class="n">nz_mask</span><span class="p">])</span>
+
+        <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">,</span> <span class="n">nz</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid_limits</span>
+        <span class="n">self_prefactor</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span>
+        <span class="n">bg_prefactor</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">volume</span><span class="p">))</span>  <span class="c1"># type: ignore</span>
+        <span class="n">q_net</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">q_nz</span><span class="p">))</span>
+        <span class="n">u_bg</span> <span class="o">=</span> <span class="n">bg_prefactor</span> <span class="o">*</span> <span class="p">(</span><span class="n">q_net</span> <span class="o">*</span> <span class="n">q_net</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">need_atomic</span><span class="p">:</span>
+            <span class="n">u_recip</span><span class="p">,</span> <span class="n">atomic_recip</span> <span class="o">=</span> <span class="n">_compute_ewald_recip_atomic</span><span class="p">(</span>
+                <span class="n">pos_q</span><span class="p">,</span>
+                <span class="n">q_nz</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">recip_cell</span><span class="p">,</span>
+                <span class="n">nx</span><span class="p">,</span>
+                <span class="n">ny</span><span class="p">,</span>
+                <span class="n">nz</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_hk_h</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_hk_k</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_hk_offsets</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_l_indices</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_k_weights</span><span class="p">,</span>
+                <span class="n">n_chunks</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">atomic_self</span> <span class="o">=</span> <span class="n">self_prefactor</span> <span class="o">*</span> <span class="p">(</span><span class="n">q_nz</span> <span class="o">*</span> <span class="n">q_nz</span><span class="p">)</span>
+            <span class="n">atomic_bg</span> <span class="o">=</span> <span class="p">(</span><span class="n">bg_prefactor</span> <span class="o">*</span> <span class="n">q_net</span><span class="p">)</span> <span class="o">*</span> <span class="n">q_nz</span>
+            <span class="n">u_self</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">atomic_self</span><span class="p">))</span>
+            <span class="k">assert</span> <span class="n">atomic_coul</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="n">atomic_coul</span><span class="p">[</span><span class="n">nz_mask</span><span class="p">]</span> <span class="o">+=</span> <span class="n">atomic_recip</span> <span class="o">+</span> <span class="n">atomic_self</span> <span class="o">+</span> <span class="n">atomic_bg</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="s2">"energies"</span><span class="p">]</span> <span class="o">=</span> <span class="n">atomic_coul</span> <span class="o">*</span> <span class="n">_EV_A_PER_E2</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">u_recip</span> <span class="o">=</span> <span class="n">_compute_ewald_recip_total</span><span class="p">(</span>
+                <span class="n">pos_q</span><span class="p">,</span>
+                <span class="n">q_nz</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">recip_cell</span><span class="p">,</span>
+                <span class="n">nx</span><span class="p">,</span>
+                <span class="n">ny</span><span class="p">,</span>
+                <span class="n">nz</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_hk_h</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_hk_k</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_hk_offsets</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_l_indices</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_k_weights</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">u_self</span> <span class="o">=</span> <span class="n">self_prefactor</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">q_nz</span><span class="p">,</span> <span class="n">q_nz</span><span class="p">))</span>
+
+        <span class="n">total_energy_ev</span> <span class="o">=</span> <span class="p">(</span><span class="n">u_real</span> <span class="o">+</span> <span class="n">u_recip</span> <span class="o">+</span> <span class="n">u_self</span> <span class="o">+</span> <span class="n">u_bg</span><span class="p">)</span> <span class="o">*</span> <span class="n">_EV_A_PER_E2</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="o">=</span> <span class="n">total_energy_ev</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">[</span><span class="s2">"electrostatic_energy"</span><span class="p">]</span> <span class="o">=</span> <span class="n">total_energy_ev</span></div>
+</div>
+
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Felipe Lopes de Oliveira
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/lipelopesoliveira/flames" aria-label="GitHub">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../../_static/documentation_options.js?v=1dd76d02"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    </body>
+</html>

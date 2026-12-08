@@ -239,8 +239,16 @@
 <li class="toctree-l1"><a class="reference internal" href="../../input_description/widom.html">Widom Class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../input_description/tmmc.html">TMMC Class</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Calculator Description</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../calculator_description/lennard_jones.html">Lennard-Jones Calculator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../calculator_description/ewald.html">Ewald Calculator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../calculator_description/nonbonded.html">Non-Bonded Calculator</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://raw.githubusercontent.com/lipelopesoliveira/flames/main/LICENSE">License</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/lipelopesoliveira/flames">GitHub Repository</a></li>
 </ul>
@@ -285,8 +293,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_supercell</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">calculator</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ase.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trajectory</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ase.io.trajectory</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrajectoryReader</span><span class="p">,</span> <span class="n">TrajectoryWriter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ase.io.trajectory</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrajectoryWriter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">LBFGS</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.adsorbate</span><span class="w"> </span><span class="kn">import</span> <span class="n">Adsorbate</span>
@@ -419,6 +426,7 @@
         <span class="n">framework_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">adsorbate_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">vdw_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.6</span><span class="p">,</span>
+        <span class="n">overlap_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">max_deltaE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.555</span><span class="p">,</span>
         <span class="n">save_frequency</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
         <span class="n">save_rejected</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
@@ -452,20 +460,11 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">out_file</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">devnull</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span>  <span class="c1"># noqa: SIM115</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span> <span class="o">=</span> <span class="n">Trajectory</span><span class="p">(</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="s2">"Movies"</span><span class="p">,</span> <span class="s2">"Trajectory.traj"</span><span class="p">),</span>
-            <span class="s2">"a"</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="s2">"Movies"</span><span class="p">,</span> <span class="s2">"Trajectory.traj"</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">BaseLogger</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">out_file</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">save_rejected</span> <span class="o">=</span> <span class="n">save_rejected</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_rejected</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">rejected_trajectory</span> <span class="o">=</span> <span class="n">Trajectory</span><span class="p">(</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="s2">"Movies"</span><span class="p">,</span> <span class="s2">"Trajectory_rejected.traj"</span><span class="p">),</span>
-                <span class="s2">"a"</span><span class="p">,</span>
-            <span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">save_every</span> <span class="o">=</span> <span class="n">save_frequency</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">debug</span> <span class="o">=</span> <span class="n">debug</span>
@@ -516,6 +515,9 @@
 
         <span class="c1"># Replace any NaN value by 1.5 on self.vdw to avoid potential problems</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">vdw</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vdw</span><span class="p">)]</span> <span class="o">=</span> <span class="mf">1.5</span>
+
+        <span class="c1"># Allowed overlap distance subtracted from the sum of vdW radii</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">overlap_tolerance</span> <span class="o">=</span> <span class="n">overlap_tolerance</span>
 
         <span class="c1"># Use an max deltaE to avoid errors on the calculator</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">max_deltaE</span> <span class="o">=</span> <span class="n">max_deltaE</span>
@@ -569,7 +571,7 @@
 
         <span class="k">return</span> <span class="n">conv_factors</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_save_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">actual_iteration</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_save_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">actual_iteration</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">atoms</span><span class="p">:</span> <span class="n">ase</span><span class="o">.</span><span class="n">Atoms</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Save the trajectory of the simulation to a trajectory file if</span>
 <span class="sd">        the current iteration is a multiple of the save frequency.</span>
@@ -585,7 +587,10 @@
             <span class="k">if</span> <span class="s2">"labels"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="o">.</span><span class="n">arrays</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"labels"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="o">.</span><span class="n">get_array</span><span class="p">(</span><span class="s2">"labels"</span><span class="p">)</span>
 
-            <span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+            <span class="n">atoms</span> <span class="o">=</span> <span class="n">atoms</span> <span class="k">if</span> <span class="n">atoms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span>
+
+            <span class="k">with</span> <span class="n">TrajectoryWriter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">traj</span><span class="p">:</span>
+                <span class="n">traj</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_save_rejected</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">atoms_trial</span><span class="p">:</span> <span class="n">ase</span><span class="o">.</span><span class="n">Atoms</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -597,7 +602,24 @@
 <span class="sd">            The trial configuration that was rejected.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_rejected</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">rejected_trajectory</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">atoms_trial</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+            <span class="k">with</span> <span class="n">TrajectoryWriter</span><span class="p">(</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="s2">"Movies"</span><span class="p">,</span> <span class="s2">"Trajectory_rejected.traj"</span><span class="p">),</span> <span class="s2">"a"</span>
+            <span class="p">)</span> <span class="k">as</span> <span class="n">traj</span><span class="p">:</span>
+                <span class="n">traj</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">atoms_trial</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_save_warning</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">atoms_trial</span><span class="p">:</span> <span class="n">ase</span><span class="o">.</span><span class="n">Atoms</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Helper to conditionally write the warning configuration to the trajectory.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        atoms_trial : ase.Atoms</span>
+<span class="sd">            The trial configuration that was rejected.</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="n">TrajectoryWriter</span><span class="p">(</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="s2">"Movies"</span><span class="p">,</span> <span class="s2">"Trajectory_warning.traj"</span><span class="p">),</span> <span class="s2">"a"</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">traj</span><span class="p">:</span>
+            <span class="n">traj</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">atoms_trial</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_get_ideal_supercell</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -894,7 +916,7 @@
             <span class="n">constant_volume</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">scalar_pressure</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
             <span class="n">max_steps</span><span class="o">=</span><span class="n">max_steps</span><span class="p">,</span>
-            <span class="n">trajectory</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
+            <span class="n">trajectory_filename</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
             <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">symm_tol</span><span class="o">=</span><span class="n">symm_tol</span><span class="p">,</span>
             <span class="n">out_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">out_file</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
@@ -950,7 +972,7 @@
                 <span class="n">constant_volume</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                 <span class="n">scalar_pressure</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">P</span><span class="p">,</span>
                 <span class="n">max_steps</span><span class="o">=</span><span class="n">max_steps</span><span class="p">,</span>
-                <span class="n">trajectory</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Adsorbate_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">_Optimization.traj"</span><span class="p">,</span>
+                <span class="n">trajectory_filename</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Adsorbate_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">_Optimization.traj"</span><span class="p">,</span>
                 <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                 <span class="n">symm_tol</span><span class="o">=</span><span class="mf">1e3</span><span class="p">,</span>
                 <span class="n">out_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">out_file</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
@@ -978,7 +1000,7 @@
         <span class="n">movie_interval</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
         <span class="n">calculator</span><span class="p">:</span> <span class="n">calculator</span><span class="o">.</span><span class="n">Calculator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">update_state</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-        <span class="n">trajectory_file</span><span class="p">:</span> <span class="n">TrajectoryReader</span> <span class="o">|</span> <span class="n">TrajectoryWriter</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">trajectory_file</span><span class="p">:</span> <span class="n">TrajectoryWriter</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">set_momenta</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ase</span><span class="o">.</span><span class="n">Atoms</span><span class="p">:</span>
@@ -1008,7 +1030,7 @@
 <span class="sd">            If True, updates the current state of the simulation with the final state after MD.</span>
 <span class="sd">            If False, returns the final state without updating. This difference is important for using</span>
 <span class="sd">            the same method in the GCMC simulations when a MD step is used as a move. Default is True.</span>
-<span class="sd">        trajectory_file : str or None, optional</span>
+<span class="sd">        trajectory_file : TrajectoryWriter, str or None, optional</span>
 <span class="sd">            If provided, saves the trajectory to the specified file instead of the default trajectory.</span>
 <span class="sd">        set_momenta : bool, optional</span>
 <span class="sd">            Whether to set the atomic momenta to a Maxwell-Boltzmann distribution of the simulation temperature.</span>
@@ -1085,7 +1107,7 @@
             <span class="n">out_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">out_file</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
             <span class="n">output_interval</span><span class="o">=</span><span class="n">output_interval</span><span class="p">,</span>
             <span class="n">movie_interval</span><span class="o">=</span><span class="n">movie_interval</span><span class="p">,</span>
-            <span class="n">trajectory_file</span><span class="o">=</span><span class="n">trajectory_file</span> <span class="k">if</span> <span class="n">trajectory_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span><span class="p">,</span>
+            <span class="n">trajectory_file</span><span class="o">=</span><span class="n">trajectory_file</span> <span class="k">if</span> <span class="n">trajectory_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">trajectory</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
             <span class="n">set_momenta</span><span class="o">=</span><span class="n">set_momenta</span><span class="p">,</span>
             <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
         <span class="p">)</span>
