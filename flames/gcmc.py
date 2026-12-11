@@ -445,7 +445,7 @@ class GCMC(BaseSimulator):
                 atoms=atoms_trial,
                 group1_indices=np.arange(len(temp_system)),
                 group2_indices=np.arange(len(temp_system), len(atoms_trial)),
-                vdw_radii=self.vdw,
+                vdw_radii=self.vdw_radii,
                 overlap_tolerance=self.overlap_tolerance,
             )
 
@@ -531,7 +531,7 @@ class GCMC(BaseSimulator):
         )
 
         for i, ads in enumerate(self.adsorbates):
-            uptake_arr[:, i]
+            uptake = uptake_arr[:, i]
 
             average, avg_uncertainty = pymser.calc_equilibrated_average(
                 uptake, eq_results["t0"], uncertainty, int(eq_results["ac_time"])
@@ -1007,7 +1007,7 @@ class GCMC(BaseSimulator):
             atoms=atoms_trial,
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1031,7 +1031,7 @@ class GCMC(BaseSimulator):
         if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
             self.current_system = atoms_trial
             self.current_total_energy = e_new
-            self.n_adsorbates[self.adsorbates[adsorbate].name] += 1
+            self.n_adsorbates[self.adsorbates[ads].name] += 1
             return True
 
         self._save_rejected(atoms_trial)
@@ -1144,7 +1144,7 @@ class GCMC(BaseSimulator):
             atoms=temp,
             group1_indices=np.arange(len(atoms_trial)),
             group2_indices=np.arange(len(atoms_trial), stop=len(temp)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1221,7 +1221,7 @@ class GCMC(BaseSimulator):
                 [np.arange(0, ads_indices[0]), np.arange(ads_indices[-1] + 1, len(atoms_trial))]  # type: ignore
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1293,7 +1293,7 @@ class GCMC(BaseSimulator):
                 [np.arange(0, ads_indices[0]), np.arange(ads_indices[-1] + 1, len(atoms_trial))]  # type: ignore
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1395,7 +1395,7 @@ class GCMC(BaseSimulator):
             atoms=atoms_trial,
             group1_indices=np.arange(len(atoms_trial) - len(to_insert)),
             group2_indices=np.arange(len(atoms_trial) - len(to_insert), len(atoms_trial)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
