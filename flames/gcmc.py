@@ -1700,10 +1700,10 @@ class GCMC(BaseSimulator):
                 adsorbate_name=ads_name,
             )
 
-    def run(self, N) -> None:
+    def run(self, N: int) -> None:
         """Run the Grand Canonical Monte Carlo simulation for N iterations."""
 
-        if not isinstance(N, int) or isinstance(N, bool) or N <= 0:
+        if N <= 0:
             raise ValueError("Number of iterations N must be a positive integer.")
 
         self.logger.print_run_header()
