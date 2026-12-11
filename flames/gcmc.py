@@ -1011,7 +1011,7 @@ class GCMC(BaseSimulator):
             framework=self.current_system,
             molecule=adsorbate_structure,
             rnd_generator=self.rnd_generator,
-            cavity_grid=self.cavity_grid
+            cavity_grid=self.cavity_grid,
         )
 
         overlaped = check_overlap_vesin(
