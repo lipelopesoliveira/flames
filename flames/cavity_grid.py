@@ -276,9 +276,7 @@ class CavityGrid:
     ) -> None:
         # Validate inputs before allocating any grid memory
         if framework.cell.rank != 3:
-            raise ValueError(
-                "`framework` must have a 3D unit cell with non-zero volume."
-            )
+            raise ValueError("`framework` must have a 3D unit cell with non-zero volume.")
         if spacing <= 0.0:
             raise ValueError("`spacing` must be strictly positive.")
         if probe_radius < 0.0:
@@ -326,10 +324,8 @@ class CavityGrid:
         self.accessible_mask: BoolArray = self._compute_accessibility_mask()
 
         # Extract compact flat indices (4 bytes/voxel in int32 vs 24 bytes in float64)
-        idx_dtype = (
-            np.int32 if self.total_voxels <= np.iinfo(np.int32).max else np.int64
-        )
-        self.accessible_indices: FlatIndexArray = np.flatnonzero(self.accessible_mask).astype(idx_dtype) # type: ignore
+        idx_dtype = np.int32 if self.total_voxels <= np.iinfo(np.int32).max else np.int64
+        self.accessible_indices: FlatIndexArray = np.flatnonzero(self.accessible_mask).astype(idx_dtype)  # type: ignore
 
     def _compute_accessibility_mask(self) -> BoolArray:
         """Prepare atomic inputs and run the Numba sphere-stamping kernel.
@@ -364,9 +360,7 @@ class CavityGrid:
             frac_atoms, cutoffs, self.n_bins, self._gram, self._inv_cell_col_norms
         )
 
-    def _flat_indices_to_cartesian(
-        self, flat_indices: NDArray[np.integer]
-    ) -> Float64Array:
+    def _flat_indices_to_cartesian(self, flat_indices: NDArray[np.integer]) -> Float64Array:
         """Convert 1D C-order flat voxel indices into Cartesian voxel centers.
 
         A voxel at integer indices :math:`(i_x, i_y, i_z)` has flat C-order index
@@ -481,7 +475,7 @@ class CavityGrid:
         # If the input was a single point, return a scalar boolean; otherwise return a 1D boolean array
         if pos.ndim == 1:
             return bool(self.accessible_mask[idx[0], idx[1], idx[2]])
-        
+
         return self.accessible_mask[idx[..., 0], idx[..., 1], idx[..., 2]]
 
     def get_random_accessible_voxel(
@@ -513,7 +507,7 @@ class CavityGrid:
         jitter : bool, default=True
             If ``True``, samples a continuous position uniformly inside the
             selected voxel.
-            If ``False``, returns the exact voxel center. False should 
+            If ``False``, returns the exact voxel center. False should
             only be used for debugging or visualization, as it breaks microscopic
             reversibility when combined with continuous translation moves.
 
@@ -530,9 +524,7 @@ class CavityGrid:
         """
         n_acc = self.accessible_indices.size
         if n_acc == 0:
-            raise RuntimeError(
-                "No accessible voxels available. Try reducing `probe_radius`."
-            )
+            raise RuntimeError("No accessible voxels available. Try reducing `probe_radius`.")
 
         # Pick one accessible voxel uniformly in O(1) time
         flat_idx: int = int(self.accessible_indices[rnd_generator.integers(0, n_acc)])

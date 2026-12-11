@@ -4,13 +4,12 @@ import os
 
 import ase
 import numpy as np
-from numpy.typing import NDArray
-
 from ase import units
 from ase.build import make_supercell
 from ase.calculators import calculator
 from ase.io.trajectory import TrajectoryWriter
 from ase.optimize import LBFGS
+from numpy.typing import NDArray
 
 from flames.adsorbate import Adsorbate
 from flames.ase_utils import (
@@ -22,16 +21,15 @@ from flames.ase_utils import (
     nVT_Langevin,
     nVT_NoseHoover,
 )
+from flames.cavity_grid import CavityGrid
 from flames.logger import BaseLogger
 from flames.md import run_md_simulation
 from flames.utilities import (
     calculate_unit_cells,
+    get_atomic_radii,
     get_density,
     get_perpendicular_lengths,
-    get_atomic_radii
 )
-
-from flames.cavity_grid import CavityGrid
 
 
 class BaseSimulator:
@@ -232,7 +230,7 @@ class BaseSimulator:
 
         # Set the vdw radii for the atoms in the framework and adsorbate, scaled by the vdw_factor
         vdw_radii = vdw_radii.copy()
-        
+
         # Replace any NaN value by 1.5 to avoid potential problems
         vdw_radii[np.isnan(vdw_radii)] = 1.5
 
@@ -249,8 +247,8 @@ class BaseSimulator:
             min_ads_radius = min(
                 np.array(
                     [get_atomic_radii(ads.structure, vdw_radii * 0.75) for ads in self.adsorbates]
-                    ).flatten()
-                )
+                ).flatten()
+            )
 
             self.cavity_grid = CavityGrid(
                 self.current_system,
@@ -322,7 +320,7 @@ class BaseSimulator:
             The atoms to save to the trajectory. If None, the current system is used.
         """
 
-        # Workaround to save the labels in Trajectory.info since ASE's 
+        # Workaround to save the labels in Trajectory.info since ASE's
         # Trajectory does not support custom arrays
         if "labels" in self.current_system.arrays:
             self.current_system.info["labels"] = self.current_system.get_array("labels")

@@ -206,7 +206,6 @@ Shortest distances:
         for i, j in list(itertools.combinations(atomic_numbers, 2)):
             header += f"  {ase.Atom(i).symbol:2} - {ase.Atom(j).symbol:2}: {self.sim.vdw_radii[i] + self.sim.vdw_radii[j] - self.sim.overlap_tolerance:.3f} Å\n"
 
-
         if self.sim.cavity_grid:
             header += f"""
 ===========================================================================
@@ -218,7 +217,7 @@ Cavity Cavity-bias insertion grid parameters:
     Blocked voxels: {len(self.sim.cavity_grid.non_accessible_voxels)} ({1 - self.sim.cavity_grid.porosity_fraction:.2%})
 
 ===========================================================================
-"""     
+"""
         self._print(header)
 
     def print_restart_info(self) -> None:

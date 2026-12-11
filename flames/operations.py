@@ -3,8 +3,8 @@ from __future__ import annotations
 import math
 
 import ase
-import numpy as np
 import numba as nb
+import numpy as np
 from scipy.spatial.transform import Rotation
 from vesin import NeighborList
 
@@ -78,6 +78,7 @@ def _overlap_small_group(
             if d0 * d0 + d1 * d1 + d2 * d2 < rs * rs:
                 return True
     return False
+
 
 def randon_unit_vector_sphere_marsaglia(rnd_generator: np.random.Generator) -> np.ndarray:
     """
@@ -298,7 +299,7 @@ def random_mol_insertion(
     framework: ase.Atoms,
     molecule: ase.Atoms,
     rnd_generator: np.random.Generator,
-    cavity_grid: CavityGrid | None = None
+    cavity_grid: CavityGrid | None = None,
 ) -> ase.Atoms:
     """
     Generates a random position within the unit cell defined by the lattice vectors.
@@ -325,8 +326,8 @@ def random_mol_insertion(
     tmp_molecule.set_positions(tmp_molecule.get_positions() - tmp_molecule.get_center_of_mass())
 
     if cavity_grid is not None:
-        random_pos = tmp_molecule.get_positions() 
-        
+        random_pos = tmp_molecule.get_positions()
+
         # Translate the molecule to the center of a random accessible voxel in the cavity grid
         random_pos += cavity_grid.get_random_accessible_voxel(rnd_generator, jitter=True)
 
@@ -336,9 +337,7 @@ def random_mol_insertion(
         )
 
     # Generate a random position within the unit cell and set the molecule's positions
-    tmp_molecule.set_positions(
-        random_pos
-    )
+    tmp_molecule.set_positions(random_pos)
 
     # Generate a random rotation for the molecule
     tmp_molecule.set_positions(
@@ -496,7 +495,7 @@ def check_overlap_vesin(
     concatenated = np.concatenate([group1_indices, group2_indices])
     subset_indices, inverse = np.unique(concatenated, return_inverse=True)
     positions = atoms.positions[subset_indices]
-    
+
     # 3. Create boolean masks to track which atoms belong to which group
     group1_len = len(group1_indices)
     is_group1 = np.zeros(len(subset_indices), dtype=bool)

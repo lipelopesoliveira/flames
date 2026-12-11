@@ -4,9 +4,9 @@ import warnings
 
 import ase
 import numpy as np
-from numpy.typing import NDArray
 from ase import Atoms, units
 from ase.cell import Cell
+from numpy.typing import NDArray
 
 from flames.exceptions import InsertionDeletionError, MoveKeyError
 
@@ -386,7 +386,10 @@ def read_cif(file_name: str, partial_charges_tag: str = "_atom_site_charge") -> 
 
     return struc
 
-def get_atomic_radii(atoms: ase.Atoms, vdw_radii: list[float] | NDArray[np.float64]) -> NDArray[np.float64]:
+
+def get_atomic_radii(
+    atoms: ase.Atoms, vdw_radii: list[float] | NDArray[np.float64]
+) -> NDArray[np.float64]:
     """Compute scaled van der Waals radii for all atoms in an ASE Atoms object.
 
     If an element lacks a tabulated van der Waals radius (NaN in ASE), this
@@ -404,14 +407,14 @@ def get_atomic_radii(atoms: ase.Atoms, vdw_radii: list[float] | NDArray[np.float
     np.ndarray
         1D array of shape ``(N_atoms,)`` containing the scaled radii in Angstroms.
     """
-    numbers = atoms.get_atomic_numbers() # type: ignore
+    numbers = atoms.get_atomic_numbers()  # type: ignore
     radii = np.array(vdw_radii[numbers], dtype=np.float64)
 
     # Raise an error if there is any NaN in the radii array, indicating missing van der Waals radii
     if np.isnan(radii).any():
-        missing_elements = np.unique(atoms.get_chemical_symbols()[np.isnan(radii)]) # type: ignore
+        missing_elements = np.unique(atoms.get_chemical_symbols()[np.isnan(radii)])  # type: ignore
         raise ValueError(
-            f"Missing van der Waals radii for elements: {', '.join(missing_elements)}. " # type: ignore
+            f"Missing van der Waals radii for elements: {', '.join(missing_elements)}. "  # type: ignore
             "Please provide a valid vdw_scale or handle missing values."
         )
 

@@ -23,9 +23,9 @@ from flames.logger import GCMCLogger
 from flames.operations import (
     check_overlap_vesin,
     random_mol_insertion,
+    random_rotation,
     random_rotation_limited,
     random_translation,
-    random_rotation
 )
 
 
@@ -223,12 +223,8 @@ class GCMC(BaseSimulator):
         self.start_time = datetime.datetime.now()
         self.save_snapshots = save_snapshots
 
-        self._tag_to_adsorbate: dict[int, Adsorbate] = {
-            ads.tag: ads for ads in self.adsorbates
-        }
-        self._adsorbate_names: tuple[str, ...] = tuple(
-            ads.name for ads in self.adsorbates
-        )
+        self._tag_to_adsorbate: dict[int, Adsorbate] = {ads.tag: ads for ads in self.adsorbates}
+        self._adsorbate_names: tuple[str, ...] = tuple(ads.name for ads in self.adsorbates)
         self._inv_kJ_mol: float = 1.0 / (units.kJ / units.mol)
 
         # Parameters for calculating the Peng-Robinson equation of state
@@ -757,7 +753,7 @@ class GCMC(BaseSimulator):
         """
 
         acc = min(1.0, math.exp(-self.beta * deltaE))
-        
+
         rnd_number = self.rnd_generator.random()
 
         if self.debug:
@@ -851,7 +847,6 @@ class GCMC(BaseSimulator):
 
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
-
 
     def _nvemd_acceptance(self, deltaU: float, deltaK: float) -> bool:
         """
@@ -1272,7 +1267,7 @@ class GCMC(BaseSimulator):
             True if the rotation was accepted, False otherwise.
         """
 
-        ads = self._tag_to_adsorbate[adsorbate_tag]  
+        ads = self._tag_to_adsorbate[adsorbate_tag]
         if self.n_adsorbates[ads.name] == 0:
             return False
 
@@ -1380,12 +1375,11 @@ class GCMC(BaseSimulator):
 
         # Generate a random rotation for the molecule
         to_insert.set_positions(
-            random_rotation(to_insert.get_positions(),
-                            self.current_system.cell.array,
-                            self.rnd_generator
-                            )
+            random_rotation(
+                to_insert.get_positions(), self.current_system.cell.array, self.rnd_generator
+            )
         )
-        
+
         to_insert.set_positions(to_insert.get_positions() - to_insert.get_center_of_mass() + cm_position)  # type: ignore
 
         to_delete = atoms_trial[ads1_indices[0] : ads1_indices[-1] + 1]  # type: ignore
@@ -1414,9 +1408,9 @@ class GCMC(BaseSimulator):
         # ΔE (A -> B) = (E_new - E_old) - E_B + E_A
         deltaE = (
             e_trial  # E_new
-            - self.current_total_energy # E_old
-            - self.adsorbate_energy[ads2_name] # E_B
-            + to_delete_energy # E_A
+            - self.current_total_energy  # E_old
+            - self.adsorbate_energy[ads2_name]  # E_B
+            + to_delete_energy  # E_A
         )
 
         if deltaE < -self.max_deltaE:

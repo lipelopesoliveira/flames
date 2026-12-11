@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import datetime
 import json
-import os
 import math
+import os
+
 import ase
 import numpy as np
-from numpy.typing import NDArray
 from ase import units
 from ase.calculators import calculator
 from ase.io import write
+from numpy.typing import NDArray
 from tqdm import tqdm
 
 from flames import VERSION
@@ -256,7 +257,7 @@ class Widom(BaseSimulator):
         return (
             self.beta
             * mean_boltz
-            * (units.J / (units.mol * self.framework_density * 1e3)) # 1e3 converts kg/m3 to g/cm3
+            * (units.J / (units.mol * self.framework_density * 1e3))  # 1e3 converts kg/m3 to g/cm3
             * phi
         )
 
@@ -276,14 +277,14 @@ class Widom(BaseSimulator):
 
         if len(self._int_energy_list) <= self._n_splits:
             return 0.0
-        
+
         phi = self.cavity_grid.porosity_fraction if self.cavity_grid is not None else 1.0
         block_means = self._block_sum_boltz / self._block_counts
 
         kH_blocks = (
             self.beta
             * block_means
-            * (units.J / (units.mol * self.framework_density * 1e3)) # 1e3 converts kg/m3 to g/cm3
+            * (units.J / (units.mol * self.framework_density * 1e3))  # 1e3 converts kg/m3 to g/cm3
             * phi
         )
         return float(kH_blocks.std())
@@ -302,7 +303,7 @@ class Widom(BaseSimulator):
 
         if sum_boltz == 0.0:
             return 0.0
-        
+
         sum_e_boltz = float(self._block_sum_e_boltz.sum())
 
         return ((sum_e_boltz / sum_boltz) - units.kB * self.T) / (units.kJ / units.mol)
@@ -322,10 +323,10 @@ class Widom(BaseSimulator):
 
         if len(self._int_energy_list) <= self._n_splits or np.any(self._block_sum_boltz == 0.0):
             return 0.0
-        
-        dH_blocks = (
-            (self._block_sum_e_boltz / self._block_sum_boltz) - units.kB * self.T
-        ) / (units.kJ / units.mol)
+
+        dH_blocks = ((self._block_sum_e_boltz / self._block_sum_boltz) - units.kB * self.T) / (
+            units.kJ / units.mol
+        )
         return float(dH_blocks.std())
 
     def _save_rejected_if_enabled(self, atoms_trial: ase.Atoms) -> None:
@@ -386,7 +387,6 @@ class Widom(BaseSimulator):
         self.kH_std_dv = self._compute_kH_std()
         self.dH_std_dv = self._compute_dH_std()
 
-
     def save_results(self, file_name: str = "Widom_Results.json") -> None:
         """
         Save a json file with the main results of the simulation.
@@ -400,9 +400,8 @@ class Widom(BaseSimulator):
         results = {
             "code_version": VERSION,
             "random_seed": self.random_seed,
-            "enlapsed_time_hours": (
-                datetime.datetime.now() - self.start_time
-                ).total_seconds() / 3600,
+            "enlapsed_time_hours": (datetime.datetime.now() - self.start_time).total_seconds()
+            / 3600,
             "total_insertions": len(self._int_energy_list),
             "temperature_K": self.T,
             "henry_coefficient_mol_kg-1_Pa-1": self.kH,
@@ -428,7 +427,9 @@ class Widom(BaseSimulator):
         energy_file_path = os.path.join(self.out_folder, f"int_energy_{self.P:.5f}.npy")
         if not os.path.exists(energy_file_path):
             print(f"No saved state found at {energy_file_path}. Starting a new simulation.")
-            self.logger.warnings.append(f"No saved state found at {energy_file_path}. Starting a new simulation.")
+            self.logger.warnings.append(
+                f"No saved state found at {energy_file_path}. Starting a new simulation."
+            )
             return
 
         loaded = np.load(energy_file_path)
@@ -468,7 +469,10 @@ class Widom(BaseSimulator):
         """
 
         atoms_trial = random_mol_insertion(
-            self.framework, self.adsorbates[0].structure, self.rnd_generator, cavity_grid=self.cavity_grid
+            self.framework,
+            self.adsorbates[0].structure,
+            self.rnd_generator,
+            cavity_grid=self.cavity_grid,
         )
 
         overlaped = check_overlap_vesin(
@@ -546,7 +550,6 @@ class Widom(BaseSimulator):
                     (datetime.datetime.now() - step_time_start).total_seconds(),
                 ],
             )
-
 
     def run(self, N: int) -> None:
 
