@@ -170,6 +170,8 @@ class GCMC(BaseSimulator):
         adsorbate_calculator: calculator.Calculator | None = None,
         vdw_factor: float = 0.6,
         overlap_tolerance: float = 0.0,
+        cavity_bias: bool = False,
+        grid_spacing: float = 0.25,
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
         max_translation: float = 1.5,
@@ -203,6 +205,8 @@ class GCMC(BaseSimulator):
             vdw_radii=vdw_radii,
             vdw_factor=vdw_factor,
             overlap_tolerance=overlap_tolerance,
+            cavity_bias=cavity_bias,
+            grid_spacing=grid_spacing,
             framework_energy=framework_energy,
             adsorbate_energy=adsorbate_energy,
             max_deltaE=max_deltaE,
@@ -439,7 +443,9 @@ class GCMC(BaseSimulator):
         inserted_adsorbates = 0
         while inserted_adsorbates < n_adsorbates and n_attempts < max_attempts:
             n_attempts += 1
-            atoms_trial = random_mol_insertion(temp_system, adsorbate.structure, self.rnd_generator)
+            atoms_trial = random_mol_insertion(
+                temp_system, adsorbate.structure, self.rnd_generator, cavity_grid=self.cavity_grid
+            )
 
             overlaped = check_overlap_vesin(
                 atoms=atoms_trial,
@@ -687,7 +693,9 @@ class GCMC(BaseSimulator):
         ads = self._tag_to_adsorbate[adsorbate_tag]
         n_ads = self.n_adsorbates[ads.name]
 
-        pre_factor = self.V * self.beta * self.fugacity * ads.mol_fraction / (n_ads + 1)
+        phi = self.cavity_grid.porosity_fraction if self.cavity_grid is not None else 1.0
+
+        pre_factor = self.V * phi * self.beta * self.fugacity * ads.mol_fraction / (n_ads + 1)
         acc = min(1.0, pre_factor * math.exp(-self.beta * deltaE))
         rnd_number = self.rnd_generator.random()
 
@@ -721,7 +729,9 @@ class GCMC(BaseSimulator):
         ads = self._tag_to_adsorbate[adsorbate_tag]
         n_ads = self.n_adsorbates[ads.name]
 
-        pre_factor = n_ads / (self.V * self.beta * self.fugacity * ads.mol_fraction)
+        phi = self.cavity_grid.porosity_fraction if self.cavity_grid is not None else 1.0
+
+        pre_factor = n_ads / (self.V * phi * self.beta * self.fugacity * ads.mol_fraction)
         acc = min(1.0, pre_factor * math.exp(-self.beta * deltaE))
         rnd_number = self.rnd_generator.random()
 
@@ -1001,6 +1011,7 @@ class GCMC(BaseSimulator):
             framework=self.current_system,
             molecule=adsorbate_structure,
             rnd_generator=self.rnd_generator,
+            cavity_grid=self.cavity_grid
         )
 
         overlaped = check_overlap_vesin(
