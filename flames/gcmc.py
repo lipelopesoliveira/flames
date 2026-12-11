@@ -1463,6 +1463,7 @@ class GCMC(BaseSimulator):
             update_state=False,
             movie_interval=1,
             trajectory_file=os.path.join(self.out_folder, "nvemd_temp.traj"),
+            set_momenta=False,
             **kwargs,
         )
 

@@ -20,6 +20,7 @@
 - Fixed bugs in the `try_identity_swap`:
   - The molecule to insert was not being rotated, leading to incorrect configurations during identity swap moves.
   - The Delta energy calculation was incorrectly computed, resulting in inaccurate acceptance probabilities for identity swap moves.
+  - Fixed a small bug in the `try_nve` method where the `MaxwellBoltzmannDistribution` was being executed twice.
 
 ### Documentation 📖
 
