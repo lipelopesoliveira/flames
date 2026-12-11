@@ -1,5 +1,37 @@
 # Changelog
 
+## v[0.5.1] - 2026-08-01
+
+### New Features 🎉
+
+- Introduced the `CavityGrid` class for efficient voxel-based accessibility checks in porous frameworks. This class allows for the discretization of the simulation space into a 3D grid of voxels, enabling rapid determination of accessible regions for adsorbate insertion.
+- Added options to control the frequency of saving the simulation results in disk (`save_every`) and for printing the simulation progress to the output file (`print_every`).
+
+### Enhanced ✨
+
+- Refactored the `GCMC` and `Widom` classes to utilize the `CavityGrid` for insertion moves, improving performance by avoiding unnecessary overlap checks in inaccessible regions.
+- Refactored energy recording and statistics updates, generating massive performance improvements and preventing performance degradation during the simulation.
+- Added properties for interaction energy and Boltzmann factors, enhancing data accessibility.
+- Implemented error handling for energy file loading and state management.
+- Improved documentation and type annotations for better code clarity and maintainability.
+
+### Fixed 🐛
+
+- Fixed bugs in the `try_identity_swap`:
+  - The molecule to insert was not being rotated, leading to incorrect configurations during identity swap moves.
+  - The Delta energy calculation was incorrectly computed, resulting in inaccurate acceptance probabilities for identity swap moves.
+
+### Documentation 📖
+
+- Updated the online documentation to include detailed explanations of the new `CavityGrid` class and its integration with the `GCMC` and `Widom` classes. Added examples demonstrating how to use the `CavityGrid` for efficient accessibility checks in porous frameworks.
+
+### Modified 🛠
+
+- Refactored the `GCMC` and `Widom` classes to improve code readability and maintainability. This includes reorganizing methods, improving variable naming, and enhancing the overall structure of the classes to facilitate future development and debugging.
+
+### Removed 🗑️
+
+
 ## v[0.5.0] - Unreleased
 
 ### New Features 🎉

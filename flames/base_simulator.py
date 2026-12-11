@@ -4,6 +4,8 @@ import os
 
 import ase
 import numpy as np
+from numpy.typing import NDArray
+
 from ase import units
 from ase.build import make_supercell
 from ase.calculators import calculator
@@ -26,7 +28,10 @@ from flames.utilities import (
     calculate_unit_cells,
     get_density,
     get_perpendicular_lengths,
+    get_atomic_radii
 )
+
+from flames.cavity_grid import CavityGrid
 
 
 class BaseSimulator:
@@ -133,14 +138,17 @@ class BaseSimulator:
         temperature: float,
         pressure: float,
         device: str,
-        vdw_radii: np.ndarray,
+        vdw_radii: NDArray[np.float64],
+        vdw_factor: float = 0.6,
+        overlap_tolerance: float = 0.0,
+        cavity_bias: bool = False,
+        grid_spacing: float = 0.25,
         adsorbate_calculator: calculator.Calculator | None = None,
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
-        vdw_factor: float = 0.6,
-        overlap_tolerance: float = 0.0,
         max_deltaE: float = 1.555,
-        save_frequency: int = 100,
+        save_every: int = 100,
+        print_every: int = 100,
         save_rejected: bool = False,
         output_to_file: bool = True,
         output_folder: str | None = None,
@@ -178,7 +186,8 @@ class BaseSimulator:
 
         self.save_rejected = save_rejected
 
-        self.save_every = save_frequency
+        self.save_every = save_every
+        self.print_every = print_every
         self.debug = debug
 
         # -- General definitions for framework and adsorbate --
@@ -221,18 +230,37 @@ class BaseSimulator:
             self._get_ideal_supercell() if self.automatic_supercell else np.array([1, 1, 1])
         )
 
-        self.vdw: np.ndarray = (
-            np.array(vdw_radii) * vdw_factor
-        )  # Adjust van der Waals radii to avoid overlap
+        # Set the vdw radii for the atoms in the framework and adsorbate, scaled by the vdw_factor
+        vdw_radii = vdw_radii.copy()
+        
+        # Replace any NaN value by 1.5 to avoid potential problems
+        vdw_radii[np.isnan(vdw_radii)] = 1.5
 
-        # Replace any NaN value by 1.5 on self.vdw to avoid potential problems
-        self.vdw[np.isnan(self.vdw)] = 1.5
+        # Scale the vdw radii by the vdw_factor
+        self.vdw_radii = vdw_radii * vdw_factor
 
         # Allowed overlap distance subtracted from the sum of vdW radii
         self.overlap_tolerance = overlap_tolerance
 
         # Use an max deltaE to avoid errors on the calculator
         self.max_deltaE = max_deltaE
+
+        if cavity_bias:
+            min_ads_radius = min(
+                np.array(
+                    [get_atomic_radii(ads.structure, vdw_radii * 0.75) for ads in self.adsorbates]
+                    ).flatten()
+                )
+
+            self.cavity_grid = CavityGrid(
+                self.current_system,
+                probe_radius=min_ads_radius,
+                spacing=grid_spacing,
+                vdw_radii=vdw_radii * 0.75,
+            )
+
+        else:
+            self.cavity_grid = None
 
     @property
     def conv_factors(self) -> dict[str, dict[str, float]]:
@@ -283,26 +311,26 @@ class BaseSimulator:
 
         return conv_factors
 
-    def _save_trajectory(self, actual_iteration: int, atoms: ase.Atoms | None = None) -> None:
+    def _save_trajectory(self, atoms: ase.Atoms | None = None) -> None:
         """
         Save the trajectory of the simulation to a trajectory file if
         the current iteration is a multiple of the save frequency.
 
         Parameters
-                ----------
-                actual_iteration : int
-                    The current iteration number of the simulation.
+        ----------
+        atoms : ase.Atoms | None
+            The atoms to save to the trajectory. If None, the current system is used.
         """
 
-        if actual_iteration % self.save_every == 0:
-            # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not support custom arrays
-            if "labels" in self.current_system.arrays:
-                self.current_system.info["labels"] = self.current_system.get_array("labels")
+        # Workaround to save the labels in Trajectory.info since ASE's 
+        # Trajectory does not support custom arrays
+        if "labels" in self.current_system.arrays:
+            self.current_system.info["labels"] = self.current_system.get_array("labels")
 
-            atoms = atoms if atoms is not None else self.current_system
+        atoms = atoms if atoms is not None else self.current_system
 
-            with TrajectoryWriter(self.trajectory, mode="a") as traj:
-                traj.write(atoms)  # type: ignore
+        with TrajectoryWriter(self.trajectory, mode="a") as traj:
+            traj.write(atoms)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
         """

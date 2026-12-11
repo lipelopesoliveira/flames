@@ -3,14 +3,10 @@ from __future__ import annotations
 import warnings
 
 import ase
-import gemmi
 import numpy as np
+from numpy.typing import NDArray
 from ase import Atoms, units
 from ase.cell import Cell
-from pymatgen.core import Structure
-from pymatgen.transformations.advanced_transformations import (
-    CubicSupercellTransformation,
-)
 
 from flames.exceptions import InsertionDeletionError, MoveKeyError
 
@@ -194,6 +190,11 @@ def make_cubic(
     Returns
     """
 
+    from pymatgen.core import Structure
+    from pymatgen.transformations.advanced_transformations import (
+        CubicSupercellTransformation,
+    )
+
     pmg_structure = Structure.Structure.from_ase_atoms(structure)
 
     cubic_dict = CubicSupercellTransformation(
@@ -334,6 +335,8 @@ def read_cif(file_name: str, partial_charges_tag: str = "_atom_site_charge") -> 
         List of strings containing containg the N atom partial charges.
     """
 
+    import gemmi
+
     # Read data from CIF file
     cif = gemmi.cif.read_file(file_name).sole_block()
     a = float(cif.find_value("_cell_length_a").split("(")[0])
@@ -382,3 +385,34 @@ def read_cif(file_name: str, partial_charges_tag: str = "_atom_site_charge") -> 
     struc.arrays["labels"] = np.array(atom_site_label, dtype=object)
 
     return struc
+
+def get_atomic_radii(atoms: ase.Atoms, vdw_radii: list[float] | NDArray[np.float64]) -> NDArray[np.float64]:
+    """Compute scaled van der Waals radii for all atoms in an ASE Atoms object.
+
+    If an element lacks a tabulated van der Waals radius (NaN in ASE), this
+    function falls back to its covalent radius.
+
+    Parameters
+    ----------
+    atoms : ase.Atoms
+        The atomic structure whose radii are to be retrieved.
+    vdw_radii : list[float] | Float64Array
+        The van der Waals radii for each element in the atomic structure.
+
+    Returns
+    -------
+    np.ndarray
+        1D array of shape ``(N_atoms,)`` containing the scaled radii in Angstroms.
+    """
+    numbers = atoms.get_atomic_numbers() # type: ignore
+    radii = np.array(vdw_radii[numbers], dtype=np.float64)
+
+    # Raise an error if there is any NaN in the radii array, indicating missing van der Waals radii
+    if np.isnan(radii).any():
+        missing_elements = np.unique(atoms.get_chemical_symbols()[np.isnan(radii)]) # type: ignore
+        raise ValueError(
+            f"Missing van der Waals radii for elements: {', '.join(missing_elements)}. " # type: ignore
+            "Please provide a valid vdw_scale or handle missing values."
+        )
+
+    return radii

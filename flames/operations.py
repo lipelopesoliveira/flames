@@ -4,11 +4,80 @@ import math
 
 import ase
 import numpy as np
+import numba as nb
 from scipy.spatial.transform import Rotation
 from vesin import NeighborList
 
 from flames.ase_utils import unwrap_positions
+from flames.cavity_grid import CavityGrid
 
+
+@nb.njit(fastmath=True, cache=True)
+def _overlap_small_group(
+    pos1: np.ndarray,
+    r1: np.ndarray,
+    pos2: np.ndarray,
+    r2: np.ndarray,
+    cell: np.ndarray,
+    inv_cell: np.ndarray,
+) -> bool:
+    """
+    Checks for van der Waals overlap between two groups of atoms under the
+    minimum-image convention (MIC).
+    Designed as a Numba-accelerated fast path when group 2 is small and all
+    unit-cell widths exceed twice the maximum interaction cutoff.
+    Parameters
+    ----------
+    pos1 : np.ndarray
+        Cartesian coordinates of shape ``(N1, 3)`` for the first group.
+    r1 : np.ndarray
+        van der Waals radii of shape ``(N1,)`` for the first group.
+    pos2 : np.ndarray
+        Cartesian coordinates of shape ``(N2, 3)`` for the second group.
+    r2 : np.ndarray
+        van der Waals radii of shape ``(N2,)`` for the second group.
+    cell : np.ndarray
+        3x3 unit-cell matrix where each row is a lattice vector.
+    inv_cell : np.ndarray
+        Inverse of the 3x3 unit-cell matrix.
+    Returns
+    -------
+    bool
+        True if any atom in group 2 overlaps with an atom in group 1,
+        False otherwise.
+    """
+    # Unpack cell and inverse-cell entries into scalars for register reuse
+    c00, c01, c02 = cell[0, 0], cell[0, 1], cell[0, 2]
+    c10, c11, c12 = cell[1, 0], cell[1, 1], cell[1, 2]
+    c20, c21, c22 = cell[2, 0], cell[2, 1], cell[2, 2]
+    ic00, ic01, ic02 = inv_cell[0, 0], inv_cell[0, 1], inv_cell[0, 2]
+    ic10, ic11, ic12 = inv_cell[1, 0], inv_cell[1, 1], inv_cell[1, 2]
+    ic20, ic21, ic22 = inv_cell[2, 0], inv_cell[2, 1], inv_cell[2, 2]
+    for a in range(pos2.shape[0]):
+        p2_0 = pos2[a, 0]
+        p2_1 = pos2[a, 1]
+        p2_2 = pos2[a, 2]
+        r2_a = r2[a]
+        for j in range(pos1.shape[0]):
+            # 1. Compute Cartesian displacement and convert to fractional coordinates
+            d0 = pos1[j, 0] - p2_0
+            d1 = pos1[j, 1] - p2_1
+            d2 = pos1[j, 2] - p2_2
+            s0 = d0 * ic00 + d1 * ic10 + d2 * ic20
+            s1 = d0 * ic01 + d1 * ic11 + d2 * ic21
+            s2 = d0 * ic02 + d1 * ic12 + d2 * ic22
+            # 2. Apply minimum-image convention and convert back to Cartesian
+            s0 -= round(s0)
+            s1 -= round(s1)
+            s2 -= round(s2)
+            d0 = s0 * c00 + s1 * c10 + s2 * c20
+            d1 = s0 * c01 + s1 * c11 + s2 * c21
+            d2 = s0 * c02 + s1 * c12 + s2 * c22
+            # 3. Compare squared distance against squared radii sum
+            rs = r1[j] + r2_a
+            if d0 * d0 + d1 * d1 + d2 * d2 < rs * rs:
+                return True
+    return False
 
 def randon_unit_vector_sphere_marsaglia(rnd_generator: np.random.Generator) -> np.ndarray:
     """
@@ -226,17 +295,22 @@ def random_position_cell(
 
 
 def random_mol_insertion(
-    framework: ase.Atoms, molecule: ase.Atoms, rnd_generator: np.random.Generator
+    framework: ase.Atoms,
+    molecule: ase.Atoms,
+    rnd_generator: np.random.Generator,
+    cavity_grid: CavityGrid | None = None
 ) -> ase.Atoms:
     """
     Generates a random position within the unit cell defined by the lattice vectors.
 
     Parameters:
     ----------
-    original_positions (np.ndarray):
-        The original positions of the atoms or molecules to be translated as a 3D vector.
-    lattice_vectors (np.ndarray):
-        A 3x3 matrix where each row is a lattice vector defining the unit cell.
+    framework (ase.Atoms):
+        The framework into which the molecule will be inserted.
+    molecule (ase.Atoms):
+        The molecule to be inserted.
+    cavity_grid (CavityGrid | None):
+        The cavity grid to use for biasing the insertion. If None, a random position within the unit cell is used.
     rnd_generator (np.random.Generator):
         A random number generator instance for reproducibility.
 
@@ -250,9 +324,20 @@ def random_mol_insertion(
     # Center the molecule at the origin before translation
     tmp_molecule.set_positions(tmp_molecule.get_positions() - tmp_molecule.get_center_of_mass())
 
+    if cavity_grid is not None:
+        random_pos = tmp_molecule.get_positions() 
+        
+        # Translate the molecule to the center of a random accessible voxel in the cavity grid
+        random_pos += cavity_grid.get_random_accessible_voxel(rnd_generator, jitter=True)
+
+    else:
+        random_pos = random_position_cell(
+            tmp_molecule.get_positions(), framework.cell.array, rnd_generator
+        )
+
     # Generate a random position within the unit cell and set the molecule's positions
     tmp_molecule.set_positions(
-        random_position_cell(tmp_molecule.get_positions(), framework.cell.array, rnd_generator)
+        random_pos
     )
 
     # Generate a random rotation for the molecule
@@ -388,11 +473,30 @@ def check_overlap_vesin(
     radii2 = vdw_radii[numbers[group2_indices]]
     max_cutoff = float(radii1.max() + radii2.max()) + 1e-4  # Buffer for floating point safety
 
+    # Fast path for a small moved/inserted group (one molecule): direct minimum-image
+    # distances to the other atoms, valid when all cell widths exceed 2 x the largest
+    # radii sum (then at most one periodic image can be within range).
+    cell = np.asarray(atoms.cell.array, dtype=float)
+    if len(group2_indices) <= 64 and np.all(atoms.pbc) and abs(np.linalg.det(cell)) > 0:
+        inv_cell = np.linalg.inv(cell)
+        widths = 1.0 / np.linalg.norm(inv_cell, axis=0)
+        if np.all(widths > 2.0 * max_cutoff):
+            return bool(
+                _overlap_small_group(
+                    np.ascontiguousarray(atoms.positions[group1_indices]),
+                    radii1.astype(float),
+                    np.ascontiguousarray(atoms.positions[group2_indices]),
+                    radii2.astype(float),
+                    cell,
+                    inv_cell,
+                )
+            )
+
     # 2. Extract unique atoms so vesin only processes the relevant subset
     concatenated = np.concatenate([group1_indices, group2_indices])
     subset_indices, inverse = np.unique(concatenated, return_inverse=True)
     positions = atoms.positions[subset_indices]
-
+    
     # 3. Create boolean masks to track which atoms belong to which group
     group1_len = len(group1_indices)
     is_group1 = np.zeros(len(subset_indices), dtype=bool)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import math
 import os
 import warnings
 
@@ -24,6 +25,7 @@ from flames.operations import (
     random_mol_insertion,
     random_rotation_limited,
     random_translation,
+    random_rotation
 )
 
 
@@ -173,7 +175,9 @@ class GCMC(BaseSimulator):
         max_translation: float = 1.5,
         max_rotation: float = np.radians(90),
         max_deltaE: float = 1.555,
-        save_frequency: int = 100,
+        save_every: int = 100,
+        print_every: int = 100,
+        save_snapshots: bool = True,
         save_rejected: bool = False,
         output_to_file: bool = True,
         output_folder: str | None = None,
@@ -202,7 +206,8 @@ class GCMC(BaseSimulator):
             framework_energy=framework_energy,
             adsorbate_energy=adsorbate_energy,
             max_deltaE=max_deltaE,
-            save_frequency=save_frequency,
+            save_every=save_every,
+            print_every=print_every,
             save_rejected=save_rejected,
             output_to_file=output_to_file,
             output_folder=output_folder,
@@ -215,15 +220,23 @@ class GCMC(BaseSimulator):
         )
 
         self.logger: GCMCLogger = GCMCLogger(simulation=self, output_file=self.out_file)
-
         self.start_time = datetime.datetime.now()
+        self.save_snapshots = save_snapshots
 
-        # Parameters for calculateing the Peng-Robinson equation of state
-        self.excess_nmol = {adsorbate.name: 0.0 for adsorbate in self.adsorbates}
+        self._tag_to_adsorbate: dict[int, Adsorbate] = {
+            ads.tag: ads for ads in self.adsorbates
+        }
+        self._adsorbate_names: tuple[str, ...] = tuple(
+            ads.name for ads in self.adsorbates
+        )
+        self._inv_kJ_mol: float = 1.0 / (units.kJ / units.mol)
+
+        # Parameters for calculating the Peng-Robinson equation of state
+        self.excess_nmol = {name: 0.0 for name in self._adsorbate_names}
 
         # Parameters for storing the main results during the simulation.
         # Simulation starts with zero adsorbates and the framework energy as the total energy.
-        self.n_adsorbates: dict[str, int] = {adsorbate.name: 0 for adsorbate in self.adsorbates}
+        self.n_adsorbates: dict[str, int] = {name: 0 for name in self._adsorbate_names}
         self.uptake_list: list[list[int]] = [[0] * len(self.adsorbates)]
         self.total_energy_list: list[float] = [self.framework_energy]
         self.total_ads_list: list[float] = [0.0]
@@ -245,7 +258,6 @@ class GCMC(BaseSimulator):
 
         self.n_movements: dict[str, list[int]] = {move: [] for move in self.movements}
 
-        # Base iteration for restarting the simulation. This is for tracking the iteration count only
         self._base_iteration: int = 0
 
         # Dictionary to store the equilibrated results by pyMSER
@@ -314,7 +326,7 @@ class GCMC(BaseSimulator):
         self.total_ads_list = total_ads_restart
 
         # Set the base iteration to the length of the uptake list
-        self.base_iteration = len(self.uptake_list)
+        self.base_iteration = max(0, len(self.uptake_list) - 1)
 
         self.logger.print_restart_info()
 
@@ -505,7 +517,9 @@ class GCMC(BaseSimulator):
 
         # Equilibration uses the total uptake for determining the equilibration point.
         # The total uptake is only equilibrated if all components are equilibrated.
-        total_uptake = np.array(self.uptake_list).sum(axis=-1)
+
+        uptake_arr = np.asarray(self.uptake_list, dtype=np.int64)
+        total_uptake = uptake_arr.sum(axis=-1)
 
         eq_results = pymser.equilibrate(
             total_uptake[equilibration_steps:],
@@ -521,7 +535,7 @@ class GCMC(BaseSimulator):
         )
 
         for i, ads in enumerate(self.adsorbates):
-            uptake = np.array(self.uptake_list)[:, i]
+            uptake_arr[:, i]
 
             average, avg_uncertainty = pymser.calc_equilibrated_average(
                 uptake, eq_results["t0"], uncertainty, int(eq_results["ac_time"])
@@ -660,7 +674,7 @@ class GCMC(BaseSimulator):
         with open(os.path.join(self.out_folder, file_name), "w") as f:
             json.dump(results, f, indent=4)
 
-    def _insertion_acceptance(self, deltaE, adsorbate_tag) -> bool:
+    def _insertion_acceptance(self, deltaE: float, adsorbate_tag: int) -> bool:
         """
         Calculate the acceptance probability for insertion of an adsorbate molecule as
 
@@ -674,17 +688,11 @@ class GCMC(BaseSimulator):
             Tag identifying the adsorbate molecule.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
+        ads = self._tag_to_adsorbate[adsorbate_tag]
+        n_ads = self.n_adsorbates[ads.name]
 
-        ads_name = self.adsorbate_by_tag(adsorbate_tag).name
-
-        n_ads = self.n_adsorbates[ads_name] if ads_name else 0
-        mol_fraction = self.adsorbate_by_tag(adsorbate_tag).mol_fraction
-
-        pre_factor = self.V * self.beta * self.fugacity * mol_fraction / (n_ads + 1)
-
-        acc = min(1, pre_factor * exp_value)
-
+        pre_factor = self.V * self.beta * self.fugacity * ads.mol_fraction / (n_ads + 1)
+        acc = min(1.0, pre_factor * math.exp(-self.beta * deltaE))
         rnd_number = self.rnd_generator.random()
 
         if self.debug:
@@ -694,13 +702,13 @@ class GCMC(BaseSimulator):
                 prefactor=pre_factor,
                 acc=acc,
                 rnd_number=rnd_number,
-                adsorbate_name=ads_name,
+                adsorbate_name=ads.name,
             )
 
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
 
-    def _deletion_acceptance(self, deltaE, adsorbate_tag) -> bool:
+    def _deletion_acceptance(self, deltaE: float, adsorbate_tag: int) -> bool:
         """
         Calculate the acceptance probability for deletion of an adsorbate molecule as
 
@@ -714,16 +722,11 @@ class GCMC(BaseSimulator):
             Tag identifying the adsorbate molecule.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
+        ads = self._tag_to_adsorbate[adsorbate_tag]
+        n_ads = self.n_adsorbates[ads.name]
 
-        ads_name = self.adsorbate_by_tag(adsorbate_tag).name
-        n_ads = self.n_adsorbates[ads_name]
-        mol_fraction = self.adsorbate_by_tag(adsorbate_tag).mol_fraction
-
-        pre_factor = n_ads / (self.V * self.beta * self.fugacity * mol_fraction)
-
-        acc = min(1, pre_factor * exp_value)
-
+        pre_factor = n_ads / (self.V * self.beta * self.fugacity * ads.mol_fraction)
+        acc = min(1.0, pre_factor * math.exp(-self.beta * deltaE))
         rnd_number = self.rnd_generator.random()
 
         if self.debug:
@@ -733,13 +736,13 @@ class GCMC(BaseSimulator):
                 prefactor=pre_factor,
                 acc=acc,
                 rnd_number=rnd_number,
-                adsorbate_name=ads_name,
+                adsorbate_name=ads.name,
             )
 
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
 
-    def _reinsertion_acceptance(self, deltaE, adsorbate_tag) -> bool:
+    def _reinsertion_acceptance(self, deltaE: float, adsorbate_tag: int) -> bool:
         """
         Calculate the acceptance probability for reinsertion of an adsorbate molecule as
 
@@ -753,11 +756,8 @@ class GCMC(BaseSimulator):
             Tag identifying the adsorbate molecule.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
-        acc = min(1, exp_value)
-
-        ads_name = self.adsorbate_by_tag(adsorbate_tag).name
-
+        acc = min(1.0, math.exp(-self.beta * deltaE))
+        
         rnd_number = self.rnd_generator.random()
 
         if self.debug:
@@ -767,7 +767,7 @@ class GCMC(BaseSimulator):
                 prefactor=1,
                 acc=acc,
                 rnd_number=rnd_number,
-                adsorbate_name=ads_name,
+                adsorbate_name=self._tag_to_adsorbate[adsorbate_tag].name,
             )
 
         # Apply Metropolis acceptance/rejection rule
@@ -836,11 +836,7 @@ class GCMC(BaseSimulator):
             Tag identifying the adsorbate molecule. Default is None.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
-        acc = min(1, exp_value)
-
-        ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
-
+        acc = min(1.0, math.exp(-self.beta * deltaE))
         rnd_number = self.rnd_generator.random()
 
         if self.debug:
@@ -850,11 +846,12 @@ class GCMC(BaseSimulator):
                 prefactor=1,
                 acc=acc,
                 rnd_number=rnd_number,
-                adsorbate_name=ads_name,
+                adsorbate_name=self._tag_to_adsorbate[adsorbate_tag].name,
             )
 
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
+
 
     def _nvemd_acceptance(self, deltaU: float, deltaK: float) -> bool:
         """
@@ -955,33 +952,30 @@ class GCMC(BaseSimulator):
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
 
-    def _save_state(self, actual_iteration: int) -> None:
+    def _save_state(self) -> None:
         """
-        Save the current state of the simulation to a file if
-        the current iteration is a multiple of the save frequency.
+        Save the acumylated state of the simulation to disk.
 
-        Parameters
-        ----------
-        actual_iteration : int
-            The current iteration number of the simulation.
+        This method saves:
+        - The current uptake array to a .npy file.
+        - The current total energy array to a .npy file.
+        - The current total adsorbates array to a .npy file.
         """
 
-        if actual_iteration % self.save_every == 0:
+        np.save(
+            os.path.join(self.out_folder, f"uptake_{self.P:.5f}.npy"),
+            np.array(self.uptake_list),
+        )
 
-            np.save(
-                os.path.join(self.out_folder, f"uptake_{self.P:.5f}.npy"),
-                np.array(self.uptake_list),
-            )
+        np.save(
+            os.path.join(self.out_folder, f"total_energy_{self.P:.5f}.npy"),
+            np.array(self.total_energy_list),
+        )
 
-            np.save(
-                os.path.join(self.out_folder, f"total_energy_{self.P:.5f}.npy"),
-                np.array(self.total_energy_list),
-            )
-
-            np.save(
-                os.path.join(self.out_folder, f"total_ads_{self.P:.5f}.npy"),
-                np.array(self.total_ads_list),
-            )
+        np.save(
+            os.path.join(self.out_folder, f"total_ads_{self.P:.5f}.npy"),
+            np.array(self.total_ads_list),
+        )
 
     def try_insertion(self, adsorbate_tag: int) -> bool:
         """
@@ -1001,16 +995,12 @@ class GCMC(BaseSimulator):
             True if the insertion was accepted, False otherwise.
         """
 
-        # Get the adsorbate index based on the provided tag
-        adsorbate = next(
-            (i for i, ads in enumerate(self.adsorbates) if ads.tag == adsorbate_tag), None
-        )
-
-        if adsorbate is None:
+        ads = self._tag_to_adsorbate.get(adsorbate_tag)
+        if ads is None:
             raise ValueError(f"Adsorbate with tag {adsorbate_tag} not found.")
 
         # Get the structure to be safe in case adsorbate has several conformers or structures
-        adsorbate_structure = self.adsorbates[adsorbate].structure
+        adsorbate_structure = ads.structure
 
         atoms_trial = random_mol_insertion(
             framework=self.current_system,
@@ -1041,7 +1031,6 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
-            return False
 
         # Apply the acceptance criteria for insertion
         if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
@@ -1070,9 +1059,8 @@ class GCMC(BaseSimulator):
         bool
             True if the deletion was accepted, False otherwise.
         """
-        ads_tags = list(set(self.current_system.get_tags()))
-
-        if adsorbate_tag not in ads_tags:
+        ads = self._tag_to_adsorbate[adsorbate_tag]
+        if self.n_adsorbates[ads.name] == 0:
             return False
 
         # Randomly select an adsorbate molecule to delete
@@ -1106,7 +1094,7 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
-            return False
+
         # Apply the acceptance criteria for deletion
         if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
@@ -1138,9 +1126,8 @@ class GCMC(BaseSimulator):
             True if the reinsertion was accepted, False otherwise.
         """
 
-        ads_tags = list(set(self.current_system.get_tags()))
-
-        if adsorbate_tag not in ads_tags:
+        ads = self._tag_to_adsorbate[adsorbate_tag]
+        if self.n_adsorbates[ads.name] == 0:
             return False
 
         # Randomly select an adsorbate molecule to reinsertion
@@ -1180,7 +1167,6 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
-            return False
 
         # Apply the acceptance criteria for deletion
         if self._reinsertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
@@ -1209,6 +1195,9 @@ class GCMC(BaseSimulator):
         bool
             True if the translation was accepted, False otherwise.
         """
+        ads = self._tag_to_adsorbate[adsorbate_tag]
+        if self.n_adsorbates[ads.name] == 0:
+            return False
 
         ads_tags = list(set(self.current_system.get_tags()))
 
@@ -1255,7 +1244,6 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
-            return False
 
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Translation", adsorbate_tag=adsorbate_tag
@@ -1284,9 +1272,8 @@ class GCMC(BaseSimulator):
             True if the rotation was accepted, False otherwise.
         """
 
-        ads_tags = list(set(self.current_system.get_tags()))
-
-        if adsorbate_tag not in ads_tags:
+        ads = self._tag_to_adsorbate[adsorbate_tag]  
+        if self.n_adsorbates[ads.name] == 0:
             return False
 
         atoms_trial = self.current_system.copy()
@@ -1329,7 +1316,6 @@ class GCMC(BaseSimulator):
             )
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
-            return False
 
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Rotation", adsorbate_tag=adsorbate_tag
@@ -1345,7 +1331,7 @@ class GCMC(BaseSimulator):
         """
         Try to swap the identity of an adsorbate A for B in the system.
         This method randomly selects an adsorbate type B, and replaces
-        a randomly selected adsorbate A with B, placint it at the same
+        a randomly selected adsorbate A with B, placing it at the same
         center of mass position.
 
         Parameters
@@ -1375,10 +1361,8 @@ class GCMC(BaseSimulator):
         ads1_name = next(ads.name for ads in self.adsorbates if ads.tag == adsorbate1_tag)
         ads2_name = next(ads.name for ads in self.adsorbates if ads.tag == adsorbate2_tag)
 
-        # Check if both adsorbate tags are present in the system
-        ads_tags = list(set(self.current_system.get_tags()))
-
-        if adsorbate1_tag not in ads_tags:
+        # Check if the first adsorbate tags are present in the system
+        if self.n_adsorbates[ads1_name] == 0:
             return False
 
         ads1_indices = self.rnd_generator.choice(
@@ -1393,6 +1377,15 @@ class GCMC(BaseSimulator):
         to_insert = next(
             ads.structure.copy() for ads in self.adsorbates if ads.tag == adsorbate2_tag
         )
+
+        # Generate a random rotation for the molecule
+        to_insert.set_positions(
+            random_rotation(to_insert.get_positions(),
+                            self.current_system.cell.array,
+                            self.rnd_generator
+                            )
+        )
+        
         to_insert.set_positions(to_insert.get_positions() - to_insert.get_center_of_mass() + cm_position)  # type: ignore
 
         to_delete = atoms_trial[ads1_indices[0] : ads1_indices[-1] + 1]  # type: ignore
@@ -1418,11 +1411,12 @@ class GCMC(BaseSimulator):
         atoms_trial.calc = self.calculator  # type: ignore
         e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
+        # ΔE (A -> B) = (E_new - E_old) - E_B + E_A
         deltaE = (
-            e_trial
-            - self.current_total_energy
-            - to_delete_energy
-            + self.adsorbate_energy[ads1_name]
+            e_trial  # E_new
+            - self.current_total_energy # E_old
+            - self.adsorbate_energy[ads2_name] # E_B
+            + to_delete_energy # E_A
         )
 
         if deltaE < -self.max_deltaE:
@@ -1432,7 +1426,6 @@ class GCMC(BaseSimulator):
 
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
-            return False
 
         if self._swap_acceptance(deltaE=deltaE, adsorbate_tags=[adsorbate1_tag, adsorbate2_tag]):
             self.current_system = atoms_trial
@@ -1684,41 +1677,49 @@ class GCMC(BaseSimulator):
         """
 
         actual_iteration = iteration + self.base_iteration
-
         step_time_start = datetime.datetime.now()
 
         # Randomly select a move based on the move weights
         ads_tag, move = self._pick_random_move()
-
-        ads_name = next(ads.name for ads in self.adsorbates if ads.tag == ads_tag)
+        ads_name = self._tag_to_adsorbate[ads_tag].name
 
         accepted = self.movements[move](adsorbate_tag=ads_tag)
         self.n_movements[move].append(1 if accepted else 0)
 
-        self.uptake_list.append(list(self.n_adsorbates.values()))
+        # Store the simulation data for every step
+        self.uptake_list.append([self.n_adsorbates[name] for name in self._adsorbate_names])
         self.total_energy_list.append(self.current_total_energy)
         self.total_ads_list.append(self.get_total_ads_energy())
 
-        average_ads_energy = self.get_average_ads_energy()
+        # Only save arrays (and optional trajectory frame) on save_every
+        if actual_iteration % self.save_every == 0:
+            self._save_state()
+            if self.save_snapshots:
+                self._save_trajectory(self.current_system)
 
-        self.logger.print_step_info(
-            step=actual_iteration,
-            average_ads_energy=average_ads_energy,
-            step_time=(datetime.datetime.now() - step_time_start).total_seconds(),
-            adsorbate_name=ads_name,
-        )
-
-        # Save the current state and trajectory
-        self._save_trajectory(actual_iteration)
-        self._save_state(actual_iteration)
+        # Only compute logging metrics and print on print_every
+        if actual_iteration % self.print_every == 0:
+            self.logger.print_step_info(
+                step=actual_iteration,
+                average_ads_energy=self.get_average_ads_energy(),
+                step_time=(datetime.datetime.now() - step_time_start).total_seconds(),
+                adsorbate_name=ads_name,
+            )
 
     def run(self, N) -> None:
         """Run the Grand Canonical Monte Carlo simulation for N iterations."""
 
-        assert type(N) == int, "Number of iterations N must be an integer."
-        assert N > 0, "Number of iterations N must be a positive integer."
+        if not isinstance(N, int) or isinstance(N, bool) or N <= 0:
+            raise ValueError("Number of iterations N must be a positive integer.")
 
         self.logger.print_run_header()
 
         for iteration in tqdm(range(1, N + 1), disable=(self.out_file is None), desc="GCMC Step"):
             self.step(iteration)
+
+        # Guarantee final arrays and trajectory stay synchronized for restart()
+        final_iteration = N + self.base_iteration
+        if final_iteration % self.save_every != 0:
+            self._save_state()
+            if self.save_snapshots:
+                self._save_trajectory(self.current_system)
