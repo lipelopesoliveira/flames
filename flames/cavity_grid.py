@@ -56,21 +56,15 @@ from numpy.typing import ArrayLike, NDArray
 
 from flames.utilities import get_atomic_radii
 
-# Type aliases for clarity and static type checking with mypy
-Float64Array = NDArray[np.float64]
-Int64Array = NDArray[np.int64]
-FlatIndexArray = NDArray[np.int32] | NDArray[np.int64]
-BoolArray = NDArray[np.bool_]
-
 
 @njit(cache=True)
 def _stamp_exclusion_spheres(
-    frac_atoms: Float64Array,
-    cutoffs: Float64Array,
-    n_bins: Int64Array,
-    gram: Float64Array,
-    inv_col_norms: Float64Array,
-) -> BoolArray:
+    frac_atoms: NDArray[np.float64],
+    cutoffs: NDArray[np.float64],
+    n_bins: NDArray[np.int64],
+    gram: NDArray[np.float64],
+    inv_col_norms: NDArray[np.float64],
+) -> NDArray[np.bool_]:
     """Stamp periodic exclusion spheres via analytical z-chord solving.
 
     Theoretical Background
@@ -270,7 +264,7 @@ class CavityGrid:
     def __init__(
         self,
         framework: ase.Atoms,
-        vdw_radii: list[float] | Float64Array,
+        vdw_radii: list[float] | NDArray[np.float64],
         probe_radius: float = 1.2,
         spacing: float = 0.1,
     ) -> None:
@@ -292,22 +286,22 @@ class CavityGrid:
         #  - _inv_cell (H^-1): maps Cartesian -> fractional coordinates
         #  - _inv_cell_col_norms: ||(H^-1)_{:, d}|| = 1 / perpendicular_height_d
         #  - _gram (G = H @ H.T): metric tensor for fractional squared distances
-        self.cell_matrix: Float64Array = np.ascontiguousarray(
+        self.cell_matrix: NDArray[np.float64] = np.ascontiguousarray(
             self.framework.cell.array, dtype=np.float64
         )
-        self._inv_cell: Float64Array = np.linalg.inv(self.cell_matrix)  # type: ignore
-        self._inv_cell_col_norms: Float64Array = np.linalg.norm(self._inv_cell, axis=0)
-        self._gram: Float64Array = np.ascontiguousarray(
+        self._inv_cell: NDArray[np.float64] = np.linalg.inv(self.cell_matrix)  # type: ignore
+        self._inv_cell_col_norms: NDArray[np.float64] = np.linalg.norm(self._inv_cell, axis=0)
+        self._gram: NDArray[np.float64] = np.ascontiguousarray(
             self.cell_matrix @ self.cell_matrix.T, dtype=np.float64
         )
 
         self.probe_radius: float = float(probe_radius)
         self.spacing: float = float(spacing)
-        self.vdw_radii: Float64Array = get_atomic_radii(self.framework, vdw_radii=vdw_radii)  # type: ignore
+        self.vdw_radii: NDArray[np.float64] = get_atomic_radii(self.framework, vdw_radii=vdw_radii)  # type: ignore
 
         # Determine uniform grid resolution along each lattice vector
-        cell_lengths: Float64Array = np.linalg.norm(self.cell_matrix, axis=1)
-        self.n_bins: Int64Array = np.maximum(
+        cell_lengths: NDArray[np.float64] = np.linalg.norm(self.cell_matrix, axis=1)
+        self.n_bins: NDArray[np.int64] = np.maximum(
             np.ceil(cell_lengths / self.spacing).astype(np.int64), 1
         )
         self._nx: int = int(self.n_bins[0])
@@ -317,17 +311,17 @@ class CavityGrid:
         self._inv_ny: float = 1.0 / self._ny
         self._inv_nz: float = 1.0 / self._nz
 
-        self.voxel_vectors: Float64Array = self.cell_matrix / self.n_bins[:, None]
+        self.voxel_vectors: NDArray[np.float64] = self.cell_matrix / self.n_bins[:, None]
         self.total_voxels: int = self._nx * self._ny * self._nz
 
         # Stamp exclusion spheres onto the 3D grid via compiled Numba kernel
-        self.accessible_mask: BoolArray = self._compute_accessibility_mask()
+        self.accessible_mask: NDArray[np.bool_] = self._compute_accessibility_mask()
 
         # Extract compact flat indices (4 bytes/voxel in int32 vs 24 bytes in float64)
         idx_dtype = np.int32 if self.total_voxels <= np.iinfo(np.int32).max else np.int64
-        self.accessible_indices: FlatIndexArray = np.flatnonzero(self.accessible_mask).astype(idx_dtype)  # type: ignore
+        self.accessible_indices: NDArray[np.int32] | NDArray[np.int64] = np.flatnonzero(self.accessible_mask).astype(idx_dtype)  # type: ignore
 
-    def _compute_accessibility_mask(self) -> BoolArray:
+    def _compute_accessibility_mask(self) -> NDArray[np.bool_]:
         """Prepare atomic inputs and run the Numba sphere-stamping kernel.
 
         Returns
@@ -344,7 +338,7 @@ class CavityGrid:
             return np.ones((self._nx, self._ny, self._nz), dtype=bool)
 
         atom_radii = self.vdw_radii
-        cutoffs: Float64Array = np.ascontiguousarray(
+        cutoffs: NDArray[np.float64] = np.ascontiguousarray(
             atom_radii + self.probe_radius, dtype=np.float64
         )
         if np.any(cutoffs < 0.0):
@@ -352,7 +346,7 @@ class CavityGrid:
                 "Effective exclusion radii (atom_radius + probe_radius) must be non-negative."
             )
 
-        frac_atoms: Float64Array = np.ascontiguousarray(
+        frac_atoms: NDArray[np.float64] = np.ascontiguousarray(
             self.framework.get_scaled_positions(wrap=True), dtype=np.float64
         )
 
@@ -360,7 +354,7 @@ class CavityGrid:
             frac_atoms, cutoffs, self.n_bins, self._gram, self._inv_cell_col_norms
         )
 
-    def _flat_indices_to_cartesian(self, flat_indices: NDArray[np.integer]) -> Float64Array:
+    def _flat_indices_to_cartesian(self, flat_indices: NDArray[np.integer]) -> NDArray[np.float64]:
         """Convert 1D C-order flat voxel indices into Cartesian voxel centers.
 
         A voxel at integer indices :math:`(i_x, i_y, i_z)` has flat C-order index
@@ -413,7 +407,7 @@ class CavityGrid:
         return self.accessible_indices.size / self.total_voxels
 
     @property
-    def accessible_voxels(self) -> Float64Array:
+    def accessible_voxels(self) -> NDArray[np.float64]:
         """ndarray of float64, shape (K, 3) : Cartesian centers of accessible voxels.
 
         Computed lazily from ``accessible_indices`` so Monte Carlo runs do not
@@ -422,14 +416,14 @@ class CavityGrid:
         return self._flat_indices_to_cartesian(self.accessible_indices)
 
     @property
-    def non_accessible_voxels(self) -> Float64Array:
+    def non_accessible_voxels(self) -> NDArray[np.float64]:
         """ndarray of float64, shape (M - K, 3) : Cartesian centers of blocked voxels.
 
         Computed lazily on access (primarily intended for visualization or debugging).
         """
         return self._flat_indices_to_cartesian(np.flatnonzero(~self.accessible_mask))
 
-    def is_accessible(self, position: ArrayLike) -> bool | BoolArray:
+    def is_accessible(self, position: ArrayLike) -> bool | NDArray[np.bool_]:
         """Check in :math:`O(1)` time whether Cartesian point(s) lie in accessible voxels.
 
         Theoretical Background
@@ -461,7 +455,7 @@ class CavityGrid:
         ValueError
             If ``position`` does not have shape ``(3,)`` or ``(N, 3)``.
         """
-        pos: Float64Array = np.asarray(position, dtype=np.float64)
+        pos: NDArray[np.float64] = np.asarray(position, dtype=np.float64)
         if pos.shape[-1] != 3 or pos.ndim not in (1, 2):
             raise ValueError("`position` must have shape (3,) or (N, 3).")
 
@@ -482,7 +476,7 @@ class CavityGrid:
         self,
         rnd_generator: np.random.Generator,
         jitter: bool = True,
-    ) -> Float64Array:
+    ) -> NDArray[np.float64]:
         """Draw a uniform random position from the accessible subspace in :math:`O(1)` time.
 
         Theoretical Background

@@ -145,7 +145,7 @@ gcmc = GCMC(
     vdw_factor=0.6,
     adsorbate_energy=-467.837350,
     max_deltaE=1.555,
-    save_frequency=100,
+    save_every=100,
     save_rejected=False,
     output_to_file=True,
     fugacity_coeff=1.0,
@@ -191,7 +191,7 @@ tmmc = TMMC(
     vdw_radii=vdw_radii,
     adsorbate_energy=-467.837350,
     vdw_factor=0.5,
-    save_frequency=1,
+    print_every=1,
     automatic_supercell=False,
     output_folder=outputFolder,
 )

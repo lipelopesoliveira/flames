@@ -110,7 +110,8 @@ class TMMC(BaseSimulator):
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
         max_deltaE: float = 1.555,
-        save_frequency: int = 100,
+        save_every: int = 100,
+        print_every: int = 100,
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
@@ -136,7 +137,8 @@ class TMMC(BaseSimulator):
             framework_energy=framework_energy,
             adsorbate_energy=adsorbate_energy,
             max_deltaE=max_deltaE,
-            save_frequency=save_frequency,
+            save_every=save_every,
+            print_every=print_every,
             save_rejected=False,
             output_to_file=output_to_file,
             output_folder=output_folder,
@@ -168,7 +170,6 @@ class TMMC(BaseSimulator):
 
         # Base iteration for restarting the simulation. This is for tracking the iteration count only
         self._base_iteration: int = 0
-        self.save_frequency: int = save_frequency
 
         # Pre-computed fugacity-independent Boltzmann weights for insertion and deletion moves
         self.insertion_weights: dict[int, list[np.ndarray]] = {}
@@ -274,7 +275,7 @@ class TMMC(BaseSimulator):
         """
         Save the simulation trajectory and generated energies.
         """
-        if iteration % self.save_frequency == 0:
+        if iteration % self.save_every == 0:
 
             macrostate_str = self.get_macrostate_str()
 
@@ -332,7 +333,7 @@ class TMMC(BaseSimulator):
             atoms=atoms_trial,
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
         if overlaped:

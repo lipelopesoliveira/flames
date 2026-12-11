@@ -243,6 +243,8 @@ class BaseSimulator:
         # Use an max deltaE to avoid errors on the calculator
         self.max_deltaE = max_deltaE
 
+        self.cavity_grid: CavityGrid | None = None
+
         if cavity_bias:
             min_ads_radius = min(
                 np.array(
@@ -256,9 +258,6 @@ class BaseSimulator:
                 spacing=grid_spacing,
                 vdw_radii=vdw_radii * 0.75,
             )
-
-        else:
-            self.cavity_grid = None
 
     @property
     def conv_factors(self) -> dict[str, dict[str, float]]:

@@ -1031,7 +1031,7 @@ class GCMC(BaseSimulator):
         if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
             self.current_system = atoms_trial
             self.current_total_energy = e_new
-            self.n_adsorbates[self.adsorbates[ads].name] += 1
+            self.n_adsorbates[ads.name] += 1
             return True
 
         self._save_rejected(atoms_trial)
