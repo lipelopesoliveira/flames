@@ -1,6 +1,7 @@
-#!/usr/bin/env python
-
 import os
+import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Hide UserWarning and RuntimeWarning messages
 import warnings
@@ -50,7 +51,7 @@ print(
 )
 
 gcmc = GCMC(
-    model=model,
+    calculator=model,
     framework_atoms=framework,
     adsorbates=adsorbate,
     temperature=Temperature,
@@ -58,7 +59,7 @@ gcmc = GCMC(
     device=device,
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
-    save_frequency=1,
+    save_every=1,
     debug=True,
     output_to_file=True,
     random_seed=42,

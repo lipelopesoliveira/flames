@@ -1,6 +1,7 @@
-#!/usr/bin/env python
-
 import os
+import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Hide UserWarning and RuntimeWarning messages
 import warnings
@@ -45,15 +46,15 @@ adsorbate = Adsorbate(
 
 Temperature = 298.0  # in Kelvin
 pressure = 100_000  # in Pa = 1 bar
-MCSteps = 3_000
-MDSteps = 3_000
+MCSteps = 3_00
+MDSteps = 3_00
 
 print(
     f"Running GCMC simulation for pressure: {pressure:.2f} Pa at temperature: {Temperature:.2f} K"
 )
 
 gcmc = GCMC(
-    model=model,
+    calculator=model,
     framework_atoms=framework,
     adsorbates=adsorbate,
     temperature=Temperature,
@@ -61,7 +62,7 @@ gcmc = GCMC(
     device=device,
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
-    save_frequency=1,
+    save_every=1,
     debug=False,
     output_to_file=True,
     cutoff_radius=6.0,

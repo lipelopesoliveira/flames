@@ -1,15 +1,17 @@
 #!/usr/bin/env python
+import os
+import sys
 
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 import json
 
 import ase
-from ase.constraints import FixBondLengths
 from ase.data import vdw_radii
 from mace.calculators import mace_mp
 from numba import get_num_threads, set_num_threads
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.lennard_jones import LennardJones
 from flames.gcmc import GCMC
 from flames.utilities import read_cif
 
@@ -21,7 +23,7 @@ print(get_num_threads())
 with open("DREIDING.json", "r") as f:
     lj_params = json.loads(f.read())
 
-calc1 = CustomLennardJones(lj_params, vdw_cutoff=12.8, shifted=True)
+calc1 = LennardJones(lj_params, vdw_cutoff=12.8, shifted=True)
 
 calc2 = mace_mp(
     model="medium-0b2",
@@ -48,8 +50,8 @@ adsorbate = Adsorbate(
 )
 
 # Constraints for the adsorbate molecule !! Currently it is not working !!
-c = FixBondLengths([[0, 1], [0, 2], [0, 3], [0, 4]])
-adsorbate.structure.set_constraint(c)  # type: ignore
+# c = FixBondLengths([[0, 1], [0, 2], [0, 3], [0, 4]])
+# adsorbate.structure.set_constraint(c)  # type: ignore
 
 Temperature = 198.0  # in Kelvin
 pressure = 1_000_000  # in Pa = 1 bar
@@ -61,7 +63,7 @@ print(
 )
 
 gcmc = GCMC(
-    model=calc1,
+    calculator=calc1,
     framework_atoms=framework,
     adsorbates=adsorbate,
     temperature=Temperature,
@@ -69,7 +71,7 @@ gcmc = GCMC(
     device="cpu",
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
-    save_frequency=1,
+    save_every=1,
     debug=False,
     output_to_file=True,
     cutoff_radius=8.0,

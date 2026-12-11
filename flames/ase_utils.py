@@ -37,7 +37,7 @@ def crystalOptimization(
     constant_volume: bool = False,
     scalar_pressure: float = 0.0,
     max_steps: int = 1000,
-    trajectory: bool | str = "opt.traj",
+    trajectory_filename: bool | str = "opt.traj",
     verbose: bool = True,
     symm_tol=1e-3,
 ) -> tuple[dict, Atoms]:
@@ -78,7 +78,7 @@ def crystalOptimization(
         The pressure to use during the optimization. Default is 0.0 GPa.
     max_steps: int
         The maximum number of steps to run the optimization for. Default is 1000.
-    trajectory: str
+    trajectory_filename: str
         The name of the trajectory file to write the optimization steps to.
     verbose: bool
         If True, print the optimization steps to the console during the optimization.
@@ -164,8 +164,9 @@ def crystalOptimization(
 
     opt.attach(custom_ase_log, interval=1)
 
-    traj = Trajectory(trajectory, "w", atoms)
-    if trajectory:
+    traj = Trajectory(trajectory_filename, "w", atoms)
+
+    if trajectory_filename:
         opt.attach(traj)
 
     headers = [
@@ -188,7 +189,7 @@ def crystalOptimization(
 
     converged = opt.run(fmax=fmax, steps=max_steps)
 
-    if trajectory:
+    if trajectory_filename:
         traj.close()
 
     print(

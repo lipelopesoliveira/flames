@@ -85,7 +85,8 @@ ASE version: {ase.__version__}
 Current directory: {os.getcwd()}
 Random Seed: {self.sim.random_seed}
 
-Model: {self.sim.model.name}
+Calculator: {self.sim.calculator.name}
+Adsorbate Calculator: {self.sim.adsorbate_calculator.name}
 Running on device: {self.sim.device}
 
 ===========================================================================
@@ -99,8 +100,8 @@ Beta (1/kT):            {self.sim.beta:.3f} eV^-1
 Simulation Parameters:
 Temperature: {self.sim.T} K
 Pressure: {self.sim.P / 1e5:.5f} bar
-Fugacity: {self.sim.fugacity / units.J:.3f} Pa
-Fugacity: {self.sim.fugacity:.5e} eV/m^3
+Fugacity: {self.sim.fugacity / units.Pascal:.3f} Pa
+Fugacity: {self.sim.fugacity:.5e} eV/Å^3
 (1/kB.T) * V * f = {self.sim.V * self.sim.beta * self.sim.fugacity} [-]
 
 ===========================================================================
@@ -110,7 +111,7 @@ Framework: {self.sim.framework.get_chemical_formula()}
 Framework: {self.sim.n_atoms_framework} atoms,
 Framework mass: {np.sum(self.sim.framework.get_masses())} g/mol, {self.sim.framework_mass} kg
 Framework energy: {self.sim.framework_energy} eV
-Framework volume: {self.sim.V} m^3
+Framework volume: {self.sim.V} Å^3
 Framework density: {self.sim.framework_density * 1e3} kg/m^3, {self.sim.framework_density} g/cm^3
 Framework cell:
     {self.sim.cell[0, 0]:12.7f} {self.sim.cell[0, 1]:12.7f} {self.sim.cell[0, 2]:12.7f}
@@ -203,8 +204,20 @@ Shortest distances:
 """
 
         for i, j in list(itertools.combinations(atomic_numbers, 2)):
-            header += f"  {ase.Atom(i).symbol:2} - {ase.Atom(j).symbol:2}: {self.sim.vdw[i] + self.sim.vdw[j]:.3f} Å\n"
+            header += f"  {ase.Atom(i).symbol:2} - {ase.Atom(j).symbol:2}: {self.sim.vdw_radii[i] + self.sim.vdw_radii[j] - self.sim.overlap_tolerance:.3f} Å\n"
 
+        if self.sim.cavity_grid:
+            header += f"""
+===========================================================================
+
+Cavity Cavity-bias insertion grid parameters:
+
+    Total number of voxels: {np.prod(self.sim.cavity_grid.n_bins)}
+    Accessible voxels: {len(self.sim.cavity_grid.accessible_voxels)} ({self.sim.cavity_grid.porosity_fraction:.2%})
+    Blocked voxels: {len(self.sim.cavity_grid.non_accessible_voxels)} ({1 - self.sim.cavity_grid.porosity_fraction:.2%})
+
+===========================================================================
+"""
         self._print(header)
 
     def print_restart_info(self) -> None:
@@ -506,7 +519,7 @@ Starting GCMC simulation
 
     def print_gcmc_step_info(self, step, average_ads_energy, step_time, adsorbate_name) -> None:
 
-        line_str = "{:^11}|{:^13}|{:>9.2f} |{:>13.4f} |{:>11.4f} |{:7.2f} |{:7.2f} |{:7.2f} |{:7.2f} |{:7.2f} |{:7.2f} |{:9.2f}"
+        line_str = "{:^11}|{:^14}|{:>9.2f} |{:>13.4f} |{:>11.4f} |{:7.2f} |{:7.2f} |{:7.2f} |{:7.2f} |{:7.2f} |{:7.2f} |{:9.2f}"
 
         self._print(
             line_str.format(
@@ -633,7 +646,7 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
 -------------------------------------------------------------------------------------------"""
         self._print(header)
 
-    def print_iteration_info(self, iteration_data: list) -> None:
+    def print_iteration_info(self, iteration_data: list[float]) -> None:
         """Prints a single log line for a Widom iteration."""
         line_str = "{:^10} | {:>14.6e} | {:>13.2f} | {:>19.3e} | {:12.2f} | {:8.2f}"
         self._print(line_str.format(*iteration_data))
@@ -646,12 +659,16 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
 
         warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
 
+        non_ovlp_ins = len([e for e in self.sim.int_energy_list if e < self.sim.MAX_ENERGY_ERROR])
+
         self._print(f"""
-===========================================================================
+==========================================================================
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Finishing Widom simulation
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+    Number of non-overlapping Widom insertions: {non_ovlp_ins} ({non_ovlp_ins / len(self.sim.int_energy_list) * 100:.2f}%)
 
     Average properties of the system:
     ------------------------------------------------------------------------------

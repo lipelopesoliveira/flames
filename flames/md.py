@@ -7,7 +7,7 @@ from typing import Any, TextIO
 
 from ase import Atoms, units
 from ase.calculators.calculator import Calculator
-from ase.io.trajectory import Trajectory, TrajectoryReader, TrajectoryWriter
+from ase.io.trajectory import Trajectory, TrajectoryWriter
 from ase.md import MDLogger
 from ase.md.langevin import Langevin
 from ase.md.md import MolecularDynamics
@@ -26,7 +26,7 @@ from flames.mtknpt import MTKNPT
 
 def run_md_simulation(
     atoms: Atoms,
-    model: Calculator,
+    calculator: Calculator,
     ensemble: str,
     thermostat: str,
     temperature: float,
@@ -37,7 +37,7 @@ def run_md_simulation(
     movie_interval: int = 1,
     out_folder: str = ".",
     out_file: TextIO = sys.stdout,
-    trajectory_file: TrajectoryWriter | TrajectoryReader | None = None,
+    trajectory_file: TrajectoryWriter | None = None,
     set_momenta: bool = True,
     **kwargs,
 ) -> Atoms:
@@ -51,7 +51,7 @@ def run_md_simulation(
     ----------
     atoms : ase.Atoms
         The atomic structure to simulate.
-    model : Calculator
+    calculator : Calculator
         The ASE calculator to attach to the atoms.
     ensemble : str
         The ensemble to use: "NVT" or "NPT".
@@ -223,7 +223,7 @@ def run_md_simulation(
     # 3. Delegate to the core execution engine
     return _md_core(
         atoms=atoms,
-        model=model,
+        calculator=calculator,
         dyn_class=dyn_class,
         dyn_params=dyn_params,
         ensemble=ensemble,
@@ -240,7 +240,7 @@ def run_md_simulation(
 
 def _md_core(
     atoms: Atoms,
-    model: Calculator,
+    calculator: Calculator,
     dyn_class: type[MolecularDynamics],
     dyn_params: dict[str, Any],
     ensemble: str,
@@ -251,13 +251,13 @@ def _md_core(
     out_folder: str,
     out_file: TextIO,
     set_momenta: bool,
-    trajectory_file: Trajectory | None = None,  # type: ignore
+    trajectory_file: Trajectory | str | None = None,  # type: ignore
 ) -> Atoms:
     """
     Internal engine that runs the ASE molecular dynamics process,
     managing file paths, loggers, momenta initialization, and terminal outputs.
     """
-    atoms.calc = model
+    atoms.calc = calculator
 
     # Determine next available trajectory index
     existing_md_traj = [
@@ -265,15 +265,21 @@ def _md_core(
     ]
     run_idx = len(existing_md_traj)
 
-    traj_filename = os.path.join(out_folder, f"{method_label}_{temperature:.2f}K_{run_idx}.traj")
     log_filename = os.path.join(out_folder, f"{method_label}_{temperature:.2f}K_{run_idx}.log")
 
     # Hook up trajectories
-    if "trajectory" not in dyn_params:
-        dyn_params["trajectory"] = (
-            trajectory_file
-            if trajectory_file is not None
-            else Trajectory(filename=traj_filename, mode="a")
+    if isinstance(trajectory_file, str):
+        dyn_params["trajectory"] = Trajectory(filename=trajectory_file, mode="a")
+    elif isinstance(trajectory_file, TrajectoryWriter):
+        dyn_params["trajectory"] = trajectory_file
+    elif trajectory_file is None:
+        traj_filename = os.path.join(
+            out_folder, f"{method_label}_{temperature:.2f}K_{run_idx}.traj"
+        )
+        dyn_params["trajectory"] = Trajectory(filename=traj_filename, mode="a")
+    else:
+        raise TypeError(
+            f"trajectory_file must be a string path, a TrajectoryWriter object, or None, not {type(trajectory_file)}."
         )
 
     # Set initial momenta

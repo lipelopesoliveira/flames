@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """
 This script runs a hybrid TMMC-MD simulation using the FLAMES package. It performs a series of GCMC simulations followed by MD simulations for a range of molecule counts in sequence, and then runs TMMC on the resulting trajectories.
 The script takes command-line arguments for external pressure, external temperature, and the maximum number of molecules to simulate. It uses a custom MACE model for energy calculations and saves the results in specified output folders
@@ -141,7 +140,7 @@ for NMolecules in range(args.MaxMolecules + 1):
     previous_state = os.path.exists(f"Trajectory_{NMolecules - 1:04d}.traj")
 
     gcmc = GCMC(
-        model=model,
+        calculator=model,
         framework_atoms=framework,
         adsorbates=adsorbate,
         temperature=args.ExternalTemperature,
@@ -151,7 +150,7 @@ for NMolecules in range(args.MaxMolecules + 1):
         vdw_factor=0.6,
         adsorbate_energy=-467.837350,
         max_deltaE=1.555,
-        save_frequency=100,
+        save_every=100,
         save_rejected=False,
         output_to_file=True,
         fugacity_coeff=1.0,
@@ -198,7 +197,8 @@ for NMolecules in range(args.MaxMolecules + 1):
         vdw_radii=vdw_radii,
         adsorbate_energy=-467.837350,
         vdw_factor=0.5,
-        save_frequency=1,
+        save_every=1,
+        print_every=1,
         automatic_supercell=False,
         output_folder=outputFolder,
     )

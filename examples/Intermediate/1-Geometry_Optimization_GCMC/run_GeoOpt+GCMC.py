@@ -1,7 +1,7 @@
-#!/usr/bin/env python
-
 import os
 import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 # Hide UserWarning and RuntimeWarning messages
 import warnings
@@ -52,7 +52,7 @@ resultsDict, frameworkOpt = crystalOptimization(
     constant_volume=False,
     scalar_pressure=0.0,
     max_steps=1000,
-    trajectory="FrameworkOpt.traj",
+    trajectory_filename="FrameworkOpt.traj",
     verbose=False,
 )
 
@@ -74,7 +74,7 @@ resultsDict, adsorbateOpt = crystalOptimization(
     constant_volume=False,
     scalar_pressure=0.0,
     max_steps=1000,
-    trajectory="AdsorbateOpt.traj",
+    trajectory_filename="AdsorbateOpt.traj",
     verbose=False,
 )
 
@@ -98,7 +98,7 @@ print(
 )
 
 gcmc = GCMC(
-    model=model,
+    calculator=model,
     framework_atoms=frameworkOpt,
     adsorbates=adsorbate_opt,
     temperature=Temperature,
@@ -106,7 +106,7 @@ gcmc = GCMC(
     device=device,
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
-    save_frequency=1,
+    save_every=1,
     debug=False,
     output_to_file=True,
     cutoff_radius=6.0,

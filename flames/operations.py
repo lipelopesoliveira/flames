@@ -3,11 +3,81 @@ from __future__ import annotations
 import math
 
 import ase
+import numba as nb
 import numpy as np
 from scipy.spatial.transform import Rotation
 from vesin import NeighborList
 
 from flames.ase_utils import unwrap_positions
+from flames.cavity_grid import CavityGrid
+
+
+@nb.njit(fastmath=True, cache=True)
+def _overlap_small_group(
+    pos1: np.ndarray,
+    r1: np.ndarray,
+    pos2: np.ndarray,
+    r2: np.ndarray,
+    cell: np.ndarray,
+    inv_cell: np.ndarray,
+) -> bool:
+    """
+    Checks for van der Waals overlap between two groups of atoms under the
+    minimum-image convention (MIC).
+    Designed as a Numba-accelerated fast path when group 2 is small and all
+    unit-cell widths exceed twice the maximum interaction cutoff.
+    Parameters
+    ----------
+    pos1 : np.ndarray
+        Cartesian coordinates of shape ``(N1, 3)`` for the first group.
+    r1 : np.ndarray
+        van der Waals radii of shape ``(N1,)`` for the first group.
+    pos2 : np.ndarray
+        Cartesian coordinates of shape ``(N2, 3)`` for the second group.
+    r2 : np.ndarray
+        van der Waals radii of shape ``(N2,)`` for the second group.
+    cell : np.ndarray
+        3x3 unit-cell matrix where each row is a lattice vector.
+    inv_cell : np.ndarray
+        Inverse of the 3x3 unit-cell matrix.
+    Returns
+    -------
+    bool
+        True if any atom in group 2 overlaps with an atom in group 1,
+        False otherwise.
+    """
+    # Unpack cell and inverse-cell entries into scalars for register reuse
+    c00, c01, c02 = cell[0, 0], cell[0, 1], cell[0, 2]
+    c10, c11, c12 = cell[1, 0], cell[1, 1], cell[1, 2]
+    c20, c21, c22 = cell[2, 0], cell[2, 1], cell[2, 2]
+    ic00, ic01, ic02 = inv_cell[0, 0], inv_cell[0, 1], inv_cell[0, 2]
+    ic10, ic11, ic12 = inv_cell[1, 0], inv_cell[1, 1], inv_cell[1, 2]
+    ic20, ic21, ic22 = inv_cell[2, 0], inv_cell[2, 1], inv_cell[2, 2]
+    for a in range(pos2.shape[0]):
+        p2_0 = pos2[a, 0]
+        p2_1 = pos2[a, 1]
+        p2_2 = pos2[a, 2]
+        r2_a = r2[a]
+        for j in range(pos1.shape[0]):
+            # 1. Compute Cartesian displacement and convert to fractional coordinates
+            d0 = pos1[j, 0] - p2_0
+            d1 = pos1[j, 1] - p2_1
+            d2 = pos1[j, 2] - p2_2
+            s0 = d0 * ic00 + d1 * ic10 + d2 * ic20
+            s1 = d0 * ic01 + d1 * ic11 + d2 * ic21
+            s2 = d0 * ic02 + d1 * ic12 + d2 * ic22
+            # 2. Apply minimum-image convention and convert back to Cartesian
+            s0 -= round(s0)
+            s1 -= round(s1)
+            s2 -= round(s2)
+            d0 = s0 * c00 + s1 * c10 + s2 * c20
+            d1 = s0 * c01 + s1 * c11 + s2 * c21
+            d2 = s0 * c02 + s1 * c12 + s2 * c22
+            # 3. Compare squared distance against squared radii sum
+            rs = r1[j] + r2_a
+            if d0 * d0 + d1 * d1 + d2 * d2 < rs * rs:
+                return True
+    return False
 
 
 def randon_unit_vector_sphere_marsaglia(rnd_generator: np.random.Generator) -> np.ndarray:
@@ -75,24 +145,23 @@ def random_rotation(
         np.ndarray:
             A 3D vector or array of vectors representing the rotated position(s).
     """
-    # 1. Unwap the molecule positions to perform the rotation correctly
+    # Unwap the molecule positions to perform the rotation correctly
     unrwap_pos = unwrap_positions(positions=original_position, cell=cell)
 
-    # 2. Calculate the geometric center (centroid) of the points.
+    # Calculate the geometric center (centroid) of the points.
     center = np.mean(unrwap_pos, axis=0)
 
-    # 3. Translate the points so their center is at the origin (0, 0, 0).
+    # Translate the points so their center is at the origin (0, 0, 0).
     # Rotation is always performed around the origin.
     centered_points = np.array(unrwap_pos) - center
 
-    # 4. Generate a uniform random rotation in 3D space.
-    #    Pass the provided generator to the 'random_state' parameter.
+    # Generate a uniform random rotation in 3D space using the random generator.
     random_rot = Rotation.random(rng=rnd_generator)
 
-    # 5. Apply the random rotation to the centered points.
+    # Apply the random rotation to the centered points.
     rotated_centered_points = random_rot.apply(centered_points)
 
-    # 6. Translate the rotated points back to their original center.
+    # Translate the rotated points back to their original center.
     rotated_points = rotated_centered_points + center
 
     return rotated_points
@@ -133,13 +202,13 @@ def random_rotation_limited(
     # Center coordinates at origin
     centered_points = np.array(unrwap_pos) - center
 
-    # --- Generate random axis uniformly on the unit sphere ---
+    # Generate random axis uniformly on the unit sphere
     axis = randon_unit_vector_sphere_marsaglia(rnd_generator)
 
-    # --- Generate random angle in [-theta_max, theta_max] ---
+    # Generate random angle in [-theta_max, theta_max]
     angle = rnd_generator.uniform(-theta_max, theta_max)
 
-    # --- Create rotation object from quaternion representation ---
+    # Create rotation object from quaternion representation
     q = np.array([np.cos(angle / 2), *np.sin(angle / 2) * axis])
 
     rot = Rotation.from_quat(q, scalar_first=True)
@@ -177,15 +246,15 @@ def random_translation(
         np.ndarray:
             A 3D vector or array of vectors representing the translated position(s).
     """
-    # 1. Generate random translation vectors on the interval [-0.5, 0.5].
+    # Generate random translation vectors on the interval [-0.5, 0.5].
     translation_vectors = rnd_generator.uniform(
         -max_translation / 2, max_translation / 2, size=(1, 3)
     )
 
-    # 2. Unrap the atomic positions
+    # Unrap the atomic positions
     unwrap_pos = unwrap_positions(positions=original_position, cell=cell)
 
-    # 2. Apply the translation to the original positions.
+    # Apply the translation to the original positions.
     translated_positions = unwrap_pos + translation_vectors
 
     return translated_positions
@@ -214,15 +283,10 @@ def random_position_cell(
         np.ndarray:
             A 3D random position inside the unit cell.
     """
-
+    # Unwrap the atomic positions to perform the translation correctly
     unwrap_pos = unwrap_positions(positions=original_position, cell=lattice_vectors)
 
-    # Ensure original_position is a numpy array at the origin
-    # Note: This line might not be necessary depending on your use case.
-    # It centers the input `original_position` array before applying the translation.
-    original_position = np.array(unwrap_pos) - np.average(unwrap_pos, axis=0)
-
-    # 2. Use the 'rnd_generator' to generate random numbers
+    # Use the 'rnd_generator' to generate random numbers
     random_fractions = rnd_generator.random(3)
 
     # Convert fractional coordinates to a Cartesian vector
@@ -232,17 +296,22 @@ def random_position_cell(
 
 
 def random_mol_insertion(
-    framework: ase.Atoms, molecule: ase.Atoms, rnd_generator: np.random.Generator
+    framework: ase.Atoms,
+    molecule: ase.Atoms,
+    rnd_generator: np.random.Generator,
+    cavity_grid: CavityGrid | None = None,
 ) -> ase.Atoms:
     """
     Generates a random position within the unit cell defined by the lattice vectors.
 
     Parameters:
     ----------
-    original_positions (np.ndarray):
-        The original positions of the atoms or molecules to be translated as a 3D vector.
-    lattice_vectors (np.ndarray):
-        A 3x3 matrix where each row is a lattice vector defining the unit cell.
+    framework (ase.Atoms):
+        The framework into which the molecule will be inserted.
+    molecule (ase.Atoms):
+        The molecule to be inserted.
+    cavity_grid (CavityGrid | None):
+        The cavity grid to use for biasing the insertion. If None, a random position within the unit cell is used.
     rnd_generator (np.random.Generator):
         A random number generator instance for reproducibility.
 
@@ -253,17 +322,30 @@ def random_mol_insertion(
 
     tmp_molecule = molecule.copy()
 
-    tmp_molecule.set_positions(
-        random_rotation(molecule.get_positions(), framework.cell.array, rnd_generator)
-    )
+    # Center the molecule at the origin before translation
+    tmp_molecule.set_positions(tmp_molecule.get_positions() - tmp_molecule.get_center_of_mass())
 
+    if cavity_grid is not None:
+        random_pos = tmp_molecule.get_positions()
+
+        # Translate the molecule to the center of a random accessible voxel in the cavity grid
+        random_pos += cavity_grid.get_random_accessible_voxel(rnd_generator, jitter=True)
+
+    else:
+        random_pos = random_position_cell(
+            tmp_molecule.get_positions(), framework.cell.array, rnd_generator
+        )
+
+    # Generate a random position within the unit cell and set the molecule's positions
+    tmp_molecule.set_positions(random_pos)
+
+    # Generate a random rotation for the molecule
     tmp_molecule.set_positions(
-        random_position_cell(tmp_molecule.get_positions(), framework.cell.array, rnd_generator)
+        random_rotation(tmp_molecule.get_positions(), framework.cell.array, rnd_generator)
     )
 
     new_framework = framework.copy()
     new_framework += tmp_molecule
-    new_framework.wrap()
 
     return new_framework
 
@@ -352,7 +434,11 @@ def check_overlap(
 
 
 def check_overlap_vesin(
-    atoms: ase.Atoms, group1_indices: np.ndarray, group2_indices: np.ndarray, vdw_radii: np.ndarray
+    atoms: ase.Atoms,
+    group1_indices: np.ndarray,
+    group2_indices: np.ndarray,
+    vdw_radii: np.ndarray,
+    overlap_tolerance: float = 0.0,
 ) -> bool:
     """
     Checks for van der Waals overlap between two groups using the vesin library.
@@ -369,6 +455,8 @@ def check_overlap_vesin(
             A list or array of indices for atoms in the second group.
         vdw_radii (array_like):
             A n array mapping atomic numbers to van der Waals radii.
+        overlap_tolerance (float, optional):
+            Allowed overlap distance subtracted from the sum of vdW radii. Defaults to 0.0.
 
     Returns:
         has_overlap (bool):
@@ -383,6 +471,25 @@ def check_overlap_vesin(
     radii1 = vdw_radii[numbers[group1_indices]]
     radii2 = vdw_radii[numbers[group2_indices]]
     max_cutoff = float(radii1.max() + radii2.max()) + 1e-4  # Buffer for floating point safety
+
+    # Fast path for a small moved/inserted group (one molecule): direct minimum-image
+    # distances to the other atoms, valid when all cell widths exceed 2 x the largest
+    # radii sum (then at most one periodic image can be within range).
+    cell = np.asarray(atoms.cell.array, dtype=float)
+    if len(group2_indices) <= 64 and np.all(atoms.pbc) and abs(np.linalg.det(cell)) > 0:
+        inv_cell = np.linalg.inv(cell)
+        widths = 1.0 / np.linalg.norm(inv_cell, axis=0)
+        if np.all(widths > 2.0 * max_cutoff):
+            return bool(
+                _overlap_small_group(
+                    np.ascontiguousarray(atoms.positions[group1_indices]),
+                    radii1.astype(float),
+                    np.ascontiguousarray(atoms.positions[group2_indices]),
+                    radii2.astype(float),
+                    cell,
+                    inv_cell,
+                )
+            )
 
     # 2. Extract unique atoms so vesin only processes the relevant subset
     concatenated = np.concatenate([group1_indices, group2_indices])
@@ -414,8 +521,10 @@ def check_overlap_vesin(
 
     i_valid, j_valid, d_valid = i[valid_pairs], j[valid_pairs], d[valid_pairs]
 
-    # 6. Verify specific overlap against precise radii sums
+    # 6. Verify specific overlap against precise radii sums minus tolerance
     subset_numbers = numbers[subset_indices]
-    r_sum = vdw_radii[subset_numbers[i_valid]] + vdw_radii[subset_numbers[j_valid]]
+    r_threshold = (
+        vdw_radii[subset_numbers[i_valid]] + vdw_radii[subset_numbers[j_valid]] - overlap_tolerance
+    )
 
-    return bool(np.any(d_valid < r_sum))
+    return bool(np.any(d_valid < r_threshold))

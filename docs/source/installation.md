@@ -33,15 +33,7 @@ Requirements
 Installation
 ------------
 
-### Option 1: Using pip
-
-The easiest way to install ``FLAMES`` is using ``pip``. To do so, run the following command:
-
-```bash
-pip install flames
-```
-
-### Option 2: Manually importing the module
+### Option 1: Manually importing the module (recommended)
 
 It is possible to just download the package and manually import ``flames`` it using the ``sys`` module, as exemplified below:
 
@@ -56,6 +48,14 @@ import flames
 ```
 
 Just remember to change the ``{PATH_TO_FLAMES}`` to the directory where you download the FLAMES package.
+
+### Option 2: Using pip 
+
+Currently, the FLAMES package is not available on PyPI. However, you can install it directly from the GitHub repository using pip:
+
+```bash
+pip install git+https://github.com/lipelopesoliveira/flames.git
+```
 
 ### Option 3: Installing from source
 
