@@ -70,8 +70,10 @@ class BiasModel(Calculator):
     """Host-guest energy of every guest from the CBMC grids (no guest-guest): the model the bias
     describes exactly, so Pi(N) is Poisson with lambda = beta V f <exp(-beta U)>."""
 
-    implemented_properties = ["energy", "forces"]
-    cbmc = None
+    def __init__(self) -> None:
+        super().__init__()
+        self.implemented_properties = ["energy", "forces"]
+        self.cbmc = None
 
     def calculate(self, atoms=None, properties=("energy",), system_changes=all_changes):
         super().calculate(atoms, properties, system_changes)

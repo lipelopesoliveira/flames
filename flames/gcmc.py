@@ -748,7 +748,6 @@ class GCMC(BaseSimulator):
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
 
         n_ads = self.n_adsorbates[ads_name] if ads_name else 0
-        self.adsorbate_by_tag(adsorbate_tag).mol_fraction
 
         pre_factor = self.V * self.beta * self.fugacities[ads_name] / (n_ads + 1)
 
