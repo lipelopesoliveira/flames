@@ -56,6 +56,7 @@
 
 - Remove `max_overlap_tries` parameter and related methods from the `TMMC` class, as it can bias the sampling of the simulation. When there is an overlap during an insertion (real or virtual), the insertion is simply rejected and a large energy value is returned to the simulation.
 - Remove the wrap of the atoms in the unit cell after the insertion move in the `operations.insert_molecule` method. This saves a few milliseconds in the insertion process and does not affect the simulation since the atoms are unwrapped before rotation movements.
+- `BaseSimulator.nvt` and `BaseSimulator.npt` methods are deprecated. Use the `BaseSimulator.md` method with the appropriate ensemble instead.
 
 ## v[0.4.9] - 2026-07-23
 

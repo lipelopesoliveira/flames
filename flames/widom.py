@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import math
 import os
 
 import ase
@@ -9,6 +10,7 @@ import numpy as np
 from ase import units
 from ase.calculators import calculator
 from ase.io import write
+from numpy.typing import NDArray
 from tqdm import tqdm
 
 from flames import VERSION
@@ -16,7 +18,6 @@ from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
 from flames.logger import WidomLogger
 from flames.operations import check_overlap_vesin, random_mol_insertion
-from flames.utilities import random_n_splits
 
 
 class Widom(BaseSimulator):
@@ -117,13 +118,13 @@ class Widom(BaseSimulator):
         adsorbate_atoms: Adsorbate,
         temperature: float,
         calculator: calculator.Calculator,
-        vdw_radii: np.ndarray,
-        adsorbate_calculator: calculator.Calculator | None = None,
-        framework_energy: float | None = None,
-        adsorbate_energy: float | None = None,
+        vdw_radii: NDArray[np.float64],
         vdw_factor: float = 0.6,
         overlap_tolerance: float = 0.0,
+        adsorbate_calculator: calculator.Calculator | None = None,
         max_deltaE: float = 1.555,
+        save_every: int = 100,
+        print_every: int = 1,
         device: str = "cpu",
         save_snapshots: bool = True,
         save_rejected: bool = False,
@@ -147,12 +148,12 @@ class Widom(BaseSimulator):
             temperature=temperature,
             pressure=0.0,
             device=device,
-            framework_energy=framework_energy,
-            adsorbate_energy=adsorbate_energy,
             vdw_radii=vdw_radii,
             vdw_factor=vdw_factor,
             overlap_tolerance=overlap_tolerance,
             max_deltaE=max_deltaE,
+            save_every=save_every,
+            print_every=print_every,
             save_rejected=save_rejected,
             output_to_file=output_to_file,
             output_folder=output_folder,
@@ -173,27 +174,21 @@ class Widom(BaseSimulator):
         self.minimum_energy: float = 0
         self.base_iteration = 0
         self.n_adsorbates = {adsorbate_atoms.name: 0}
-        self.int_energy_list = np.zeros(1, dtype=float)
 
-        self.boltz_fac = np.exp(-self.beta * self.int_energy_list)
+        self._n_splits: int = 5
+        self._int_energy_list: list[float] = []
+        self._block_counts: NDArray[np.int64] = np.zeros(self._n_splits, dtype=np.int64)
+        self._block_sum_boltz: NDArray[np.float64] = np.zeros(self._n_splits, dtype=np.float64)
+        self._block_sum_e_boltz: NDArray[np.float64] = np.zeros(self._n_splits, dtype=np.float64)
 
-        self.kH = self._compute_kH()
+        self.kH: float = 0.0
+        self.kH_std_dv: float = 0.0
+        self.dH: float = 0.0
+        self.dH_std_dv: float = 0.0
 
-        self.kH_std_dv = 0.0
-
-        # Compute the enthalpy of adsorption (ΔH^0)
-        self.dH = self._compute_dH()
-
-        self.dH_std_dv = 0.0
-
-        self.MAX_ENERGY_ERROR = 1e5
+        self.MAX_ENERGY_ERROR = 1e10
         self.save_snapshots = save_snapshots
         self.save_only_adsorbate = save_only_adsorbate
-
-    def __post_init__(self) -> None:
-        """
-        Post-initialization to set up the Widom simulation.
-        """
 
         # Check if there is only on adsorbate molecule
         if len(self.adsorbates) != 1:
@@ -201,49 +196,86 @@ class Widom(BaseSimulator):
                 "Widom insertion method currently supports only one adsorbate molecule."
             )
 
+    @property
+    def int_energy_list(self) -> NDArray[np.float64]:
+        """
+        Get the list of interaction energies for the current simulation.
+
+        Returns
+        -------
+            np.ndarray: The list of interaction energies for the current simulation.
+        """
+        return np.array(self._int_energy_list)
+
+    @property
+    def boltz_fac(self) -> NDArray[np.float64]:
+        """
+        Get the Boltzmann factors for the current interaction energy list.
+
+        Returns
+        -------
+            np.ndarray: The Boltzmann factors for the current interaction energy list.
+        """
+        return np.exp(-self.beta * self.int_energy_list)
+
+    def _record_energy(self, deltaE: float) -> None:
+        """Record a single insertion energy and update O(1) running block sums."""
+        b = len(self._int_energy_list) % self._n_splits
+        self._int_energy_list.append(deltaE)
+
+        w = math.exp(-self.beta * deltaE)
+        self._block_counts[b] += 1
+        self._block_sum_boltz[b] += w
+        self._block_sum_e_boltz[b] += deltaE * w
+
     def _compute_kH(self) -> float:
         """
         Compute the Henry coefficient (kH) using the Boltzmann factors.
 
         kH = β <exp(-β ΔE)> / ρ [mol kg-1 Pa-1]
 
+        where ρ is the framework density in kg/m3.
+
         Returns
         -------
             float: The Henry coefficient in mol kg-1 Pa-1
         """
+        n = len(self._int_energy_list)
+        if n == 0:
+            return 0.0
 
+        mean_boltz = float(self._block_sum_boltz.sum()) / n
         return (
-            self.beta * self.boltz_fac.mean() * units.J / (units.mol * self.framework_density * 1e3)
+            self.beta
+            * mean_boltz
+            * (units.J / (units.mol * self.framework_density * 1e3))  # 1e3 converts kg/m3 to g/cm3
         )
 
-    def _compute_kH_std(self, n: int = 5) -> float:
+    def _compute_kH_std(self) -> float:
         """
         Compute the standard deviation of the Henry coefficient (kH) using the Boltzmann factors.
 
         kH = β <exp(-β ΔE)> / ρ [mol kg-1 Pa-1]
 
-        Parameters
-        ----------
-        n : int, optional
-            Number of splits for cross-validation to estimate the standard deviation (default is 5).
+        It uses _n_splits to compute the standard deviation of the Henry coefficient.
+
 
         Returns
         -------
             float: The standard deviation of the Henry coefficient in mol kg-1 Pa-1
         """
 
-        # Calculate standard deviation using cross-validation
-        if len(self.int_energy_list) <= n:
+        if len(self._int_energy_list) <= self._n_splits:
             return 0.0
 
-        cv_boltz_fac = random_n_splits(self.boltz_fac, n, self.rnd_generator)
+        block_means = self._block_sum_boltz / self._block_counts
 
-        return (
+        kH_blocks = (
             self.beta
-            * cv_boltz_fac.mean(axis=-1)
-            * (units.J / units.mol)
-            / (self.framework_density * 1e3)
-        ).std()
+            * block_means
+            * (units.J / (units.mol * self.framework_density * 1e3))  # 1e3 converts kg/m3 to g/cm3
+        )
+        return float(kH_blocks.std())
 
     def _compute_dH(self) -> float:
         """
@@ -255,40 +287,35 @@ class Widom(BaseSimulator):
         -------
             float: The ΔH^0 energy in kJ/mol
         """
-        return (
-            (self.int_energy_list * self.boltz_fac).mean() / self.boltz_fac.mean()
-            - units.kB * self.T
-        ) / (units.kJ / units.mol)
+        sum_boltz = float(self._block_sum_boltz.sum())
 
-    def _compute_dH_std(self, n: int = 5) -> float:
+        if sum_boltz == 0.0:
+            return 0.0
+
+        sum_e_boltz = float(self._block_sum_e_boltz.sum())
+
+        return ((sum_e_boltz / sum_boltz) - units.kB * self.T) / (units.kJ / units.mol)
+
+    def _compute_dH_std(self) -> float:
         """
         Compute the standard deviation of the enthalpy of adsorption (ΔH^0) using the integral energy list and Boltzmann factors.
 
         ΔH^0 = < ΔE * exp(-β ΔE) > / <exp(-β ΔE)> - kB.T # [kJ/mol]
 
-        Parameters
-        ----------
-        n : int, optional
-            Number of splits for cross-validation to estimate the standard deviation (default is 5).
+        It uses _n_splits to compute the standard deviation of the enthalpy of adsorption.
 
         Returns
         -------
             float: The standard deviation of ΔH^0 energy in kJ/mol
         """
 
-        if len(self.int_energy_list) <= n:
+        if len(self._int_energy_list) <= self._n_splits or np.any(self._block_sum_boltz == 0.0):
             return 0.0
 
-        cv_int_energy_list = random_n_splits(self.int_energy_list, n, self.rnd_generator)
-        cv_boltz_fac = np.exp(-self.beta * cv_int_energy_list)
-
-        return (
-            (
-                (cv_int_energy_list * cv_boltz_fac).mean(axis=-1) / cv_boltz_fac.mean(axis=-1)
-                - units.kB * self.T
-            )
-            / (units.kJ / units.mol)
-        ).std()
+        dH_blocks = ((self._block_sum_e_boltz / self._block_sum_boltz) - units.kB * self.T) / (
+            units.kJ / units.mol
+        )
+        return float(dH_blocks.std())
 
     def _save_rejected_if_enabled(self, atoms_trial: ase.Atoms) -> None:
         """
@@ -337,26 +364,16 @@ class Widom(BaseSimulator):
                 format="cif",
             )
 
-    def update_statistics(self, deltaE: float) -> None:
+    def update_statistics(self) -> None:
         """
         Update the statistics of the Widom insertion method after a new insertion.
-
-        Parameters
-        ----------
-        deltaE : float
-            The change in energy associated with the latest insertion.
         """
-
-        self.int_energy_list = np.append(self.int_energy_list, deltaE)
-
-        self.boltz_fac = np.exp(-self.beta * self.int_energy_list)
-
         self.kH = self._compute_kH()
         self.dH = self._compute_dH()
 
         # Calculate standard deviation using cross-validation
-        self.kH_std_dv = self._compute_kH_std(5)
-        self.dH_std_dv = self._compute_dH_std(5)
+        self.kH_std_dv = self._compute_kH_std()
+        self.dH_std_dv = self._compute_dH_std()
 
     def save_results(self, file_name: str = "Widom_Results.json") -> None:
         """
@@ -373,7 +390,7 @@ class Widom(BaseSimulator):
             "random_seed": self.random_seed,
             "enlapsed_time_hours": (datetime.datetime.now() - self.start_time).total_seconds()
             / 3600,
-            "total_insertions": len(self.int_energy_list),
+            "total_insertions": len(self._int_energy_list),
             "temperature_K": self.T,
             "henry_coefficient_mol_kg-1_Pa-1": self.kH,
             "henry_coefficient_std_mol_kg-1_Pa-1": self.kH_std_dv,
@@ -394,21 +411,34 @@ class Widom(BaseSimulator):
 
         print("Restarting simulation...")
 
-        self.int_energy_list = np.load(
-            os.path.join(self.out_folder, f"int_energy_{self.P:.5f}.npy")
-        )
+        # Check if the energy file exists
+        energy_file_path = os.path.join(self.out_folder, f"int_energy_{self.P:.5f}.npy")
+        if not os.path.exists(energy_file_path):
+            print(f"No saved state found at {energy_file_path}. Starting a new simulation.")
+            self.logger.warnings.append(
+                f"No saved state found at {energy_file_path}. Starting a new simulation."
+            )
+            return
 
-        self.boltz_fac = np.exp(-self.beta * self.int_energy_list)
+        loaded = np.load(energy_file_path)
 
-        # Set the base iteration to the length of the uptake list
-        self.base_iteration = len(self.int_energy_list)
+        self._int_energy_list = loaded.tolist()
+        self.base_iteration = len(self._int_energy_list)
 
-        self.dH = self._compute_dH()
-        self.dH_std_dv = self._compute_dH_std(5)
+        # Rebuild the 5 round-robin block accumulators in one pass
+        self._block_counts.fill(0)
+        self._block_sum_boltz.fill(0.0)
+        self._block_sum_e_boltz.fill(0.0)
 
-        self.kH = self._compute_kH()
-        self.kH_std_dv = self._compute_kH_std(5)
+        for b in range(self._n_splits):
+            chunk = loaded[b :: self._n_splits]
+            if chunk.size > 0:
+                w = np.exp(-self.beta * chunk)
+                self._block_counts[b] = chunk.size
+                self._block_sum_boltz[b] = float(w.sum())
+                self._block_sum_e_boltz[b] = float(np.dot(chunk, w))
 
+        self.update_statistics()
         self.logger.print_restart_info()
 
     def try_insertion(self) -> tuple[float, ase.Atoms]:
@@ -426,11 +456,10 @@ class Widom(BaseSimulator):
             The trial configuration after the insertion attempt.
         """
 
-        # Ensure atoms_trial is always defined so it can be returned in failure cases
-        atoms_trial = self.framework.copy()
-
         atoms_trial = random_mol_insertion(
-            self.framework, self.adsorbates[0].structure, self.rnd_generator
+            self.framework,
+            self.adsorbates[0].structure,
+            self.rnd_generator,
         )
 
         overlaped = check_overlap_vesin(
@@ -440,7 +469,7 @@ class Widom(BaseSimulator):
                 self.n_atoms_framework,
                 self.n_atoms_framework + next(iter(self.n_adsorbate_atoms.values())),
             ),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -479,33 +508,35 @@ class Widom(BaseSimulator):
 
         deltaE, atoms_trial = self.try_insertion()
 
+        self._record_energy(deltaE)
+
         self._save_minimum_configuration(deltaE, atoms_trial)  # type: ignore
 
-        if self.save_snapshots:
+        # Only save energy list (and optional snapshot) on save_every
+        if actual_iteration % self.save_every == 0:
+            self._save_state()
+            if self.save_snapshots:
+                self._save_trajectory(
+                    atoms=(
+                        atoms_trial[self.n_atoms_framework :]
+                        if self.save_only_adsorbate
+                        else atoms_trial
+                    ),
+                )
 
-            self._save_trajectory(
-                actual_iteration=0,
-                atoms=(
-                    atoms_trial[self.n_atoms_framework :]
-                    if self.save_only_adsorbate
-                    else atoms_trial
-                ),
-            )  # type: ignore
-
-        # Append int_energy_list
-        self.update_statistics(deltaE)  # type: ignore
-        self._save_state()
-
-        self.logger.print_iteration_info(
-            [
-                actual_iteration,
-                deltaE,  # type: ignore
-                deltaE / (units.kJ / units.mol),  # type: ignore
-                self.kH,
-                self.dH,
-                (datetime.datetime.now() - step_time_start).total_seconds(),
-            ],
-        )
+        # Only calculate statistics and print on print_every (O(1))
+        if actual_iteration % self.print_every == 0:
+            self.update_statistics()
+            self.logger.print_iteration_info(
+                [
+                    actual_iteration,
+                    deltaE,
+                    deltaE / (units.kJ / units.mol),
+                    self.kH,
+                    self.dH,
+                    (datetime.datetime.now() - step_time_start).total_seconds(),
+                ],
+            )
 
     def run(self, N: int) -> None:
 
@@ -513,3 +544,8 @@ class Widom(BaseSimulator):
 
         for iteration in tqdm(range(1, N + 1), disable=(self.out_file is None), desc="Widom Step"):
             self.step(iteration)
+
+        # Ensure final statistics and state are always synced when N % freq != 0
+        self.update_statistics()
+        if N > 0 and (N + self.base_iteration) % self.save_every != 0:
+            self._save_state()

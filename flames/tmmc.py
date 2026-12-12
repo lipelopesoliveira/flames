@@ -332,7 +332,7 @@ class TMMC(BaseSimulator):
             atoms=atoms_trial,
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
         if overlaped:

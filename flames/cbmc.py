@@ -65,8 +65,7 @@ def _framework_real_space(
             d1 = s0 * cell[0, 1] + s1 * cell[1, 1] + s2 * cell[2, 1]
             d2 = s0 * cell[0, 2] + s1 * cell[1, 2] + s2 * cell[2, 2]
             r2 = d0 * d0 + d1 * d1 + d2 * d2
-            if r2 < rmin2:
-                rmin2 = r2
+            rmin2 = min(rmin2, r2)
             if r2 > rc2:
                 continue
             r2 = max(r2, 1e-6)

@@ -481,6 +481,7 @@ class LennardJones(Calculator):
         system_changes : list of str, optional
             Changes made to the ``atoms`` object since the last calculation.
         """
+
     def __init__(self, lj_parameters, **kwargs):
         """
         Parameters

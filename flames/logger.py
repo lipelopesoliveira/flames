@@ -204,7 +204,7 @@ Shortest distances:
 """
 
         for i, j in list(itertools.combinations(atomic_numbers, 2)):
-            header += f"  {ase.Atom(i).symbol:2} - {ase.Atom(j).symbol:2}: {self.sim.vdw[i] + self.sim.vdw[j] - self.sim.overlap_tolerance:.3f} Å\n"
+            header += f"  {ase.Atom(i).symbol:2} - {ase.Atom(j).symbol:2}: {self.sim.vdw_radii[i] + self.sim.vdw_radii[j] - self.sim.overlap_tolerance:.3f} Å\n"
 
         self._print(header)
 
@@ -634,8 +634,10 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
 -------------------------------------------------------------------------------------------"""
         self._print(header)
 
-    def print_iteration_info(self, iteration_data: list) -> None:
+    def print_iteration_info(self, iteration_data: list[float]) -> None:
         """Prints a single log line for a Widom iteration."""
+        if iteration_data[2] == self.sim.MAX_ENERGY_ERROR / (units.kJ / units.mol):
+            iteration_data[2] = float("nan")
         line_str = "{:^10} | {:>14.6e} | {:>13.2f} | {:>19.3e} | {:12.2f} | {:8.2f}"
         self._print(line_str.format(*iteration_data))
 
@@ -647,12 +649,16 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
 
         warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
 
+        non_ovlp_ins = len([e for e in self.sim.int_energy_list if e < self.sim.MAX_ENERGY_ERROR])
+
         self._print(f"""
-===========================================================================
+==========================================================================
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Finishing Widom simulation
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+    Number of non-overlapping Widom insertions: {non_ovlp_ins} ({non_ovlp_ins / len(self.sim.int_energy_list) * 100:.2f}%)
 
     Average properties of the system:
     ------------------------------------------------------------------------------

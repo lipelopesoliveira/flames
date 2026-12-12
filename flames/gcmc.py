@@ -17,10 +17,10 @@ from tqdm import tqdm
 from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
-from flames.exceptions import MaxInsertionTriesError
 from flames.calculators.incremental import IncrementalClassical
 from flames.cbmc import CBMCBias
 from flames.charges import bias_framework_charges, map_to_supercell
+from flames.exceptions import MaxInsertionTriesError
 from flames.logger import GCMCLogger
 from flames.operations import (
     check_overlap_vesin,
@@ -489,7 +489,7 @@ class GCMC(BaseSimulator):
                 atoms=atoms_trial,
                 group1_indices=np.arange(len(temp_system)),
                 group2_indices=np.arange(len(temp_system), len(atoms_trial)),
-                vdw_radii=self.vdw,
+                vdw_radii=self.vdw_radii,
                 overlap_tolerance=self.overlap_tolerance,
             )
 
@@ -738,7 +738,7 @@ class GCMC(BaseSimulator):
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
 
         n_ads = self.n_adsorbates[ads_name] if ads_name else 0
-        mol_fraction = self.adsorbate_by_tag(adsorbate_tag).mol_fraction
+        self.adsorbate_by_tag(adsorbate_tag).mol_fraction
 
         pre_factor = self.V * self.beta * self.fugacities[ads_name] / (n_ads + 1)
 
@@ -1092,7 +1092,7 @@ class GCMC(BaseSimulator):
             atoms=atoms_trial,
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1264,7 +1264,7 @@ class GCMC(BaseSimulator):
             atoms=temp,
             group1_indices=np.arange(len(atoms_trial)),
             group2_indices=np.arange(len(atoms_trial), stop=len(temp)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1349,7 +1349,7 @@ class GCMC(BaseSimulator):
                 [np.arange(0, ads_indices[0]), np.arange(ads_indices[-1] + 1, len(atoms_trial))]  # type: ignore
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1432,7 +1432,7 @@ class GCMC(BaseSimulator):
                 [np.arange(0, ads_indices[0]), np.arange(ads_indices[-1] + 1, len(atoms_trial))]  # type: ignore
             ),
             group2_indices=np.arange(ads_indices[0], ads_indices[-1] + 1),  # type: ignore
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 
@@ -1538,7 +1538,7 @@ class GCMC(BaseSimulator):
             atoms=atoms_trial,
             group1_indices=np.arange(len(atoms_trial) - len(to_insert)),
             group2_indices=np.arange(len(atoms_trial) - len(to_insert), len(atoms_trial)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
 

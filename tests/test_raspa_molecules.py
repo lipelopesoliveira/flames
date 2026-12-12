@@ -102,4 +102,4 @@ def test_dummy_atoms_never_overlap(tmp_path):
         framework_energy=0.0,
         adsorbate_energy={"H2O": 0.0},
     )
-    assert g.vdw[0] == 0.0
+    assert g.vdw_radii[0] == 0.0
