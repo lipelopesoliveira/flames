@@ -69,6 +69,31 @@ class Adsorbate:
         self._eos = BaseEOS(molar_mass=self.molar_mass)
         self.eos = eos
 
+    @classmethod
+    def from_raspa(
+        cls,
+        molecule: str,
+        name: str | None = None,
+        force_field: Any = "UFF",
+        pseudo_atoms: str | None = None,
+        **kwargs: Any,
+    ) -> "Adsorbate":
+        """
+        Adsorbate from a RASPA molecule definition: a bundled one by name (``"CO2"``,
+        ``"TIP4P"``, see :func:`flames.forcefield.available_molecules`) or a ``.def`` file.
+        Labels, charges, masses and the Peng-Robinson constants come from the definition and the
+        pseudo atoms of ``force_field`` (or ``pseudo_atoms``); every label must have parameters
+        in ``force_field``. Other keyword arguments go to :class:`Adsorbate`.
+        """
+        from flames.forcefield import load_molecule
+
+        atoms, eos = load_molecule(molecule, force_field=force_field, pseudo_atoms=pseudo_atoms)
+        default = (
+            molecule if not molecule.lower().endswith(".def") else molecule.rsplit("/", 1)[-1][:-4]
+        )
+        kwargs.setdefault("eos", eos)
+        return cls(name=name or default, structure=atoms, **kwargs)
+
     def __repr__(self) -> str:
         """Returns a string representation of the Adsorbate object."""
         return f"Adsorbate(name={self.name}, mol_fraction={self.mol_fraction}, molar_mass={self.molar_mass}, structure={self.structure}, move_weights={self.move_weights}, eos={self.eos})"

@@ -481,6 +481,44 @@ class LennardJones(Calculator):
         system_changes : list of str, optional
             Changes made to the ``atoms`` object since the last calculation.
         """
+    def __init__(self, lj_parameters, **kwargs):
+        """
+        Parameters
+        ----------
+        lj_parameters : dict, str or ForceField
+            Dictionary containing the Lennard-Jones parameters, or a force field accepted by
+            :func:`flames.forcefield.load_force_field` (``"UFF"``, a RASPA directory, a JSON file).
+            The parameters should be in the form:
+            "O": {
+                "sigma": 3.03315,  # In Angstroms
+                "epsilon": 48.1581 # In Kelvin
+                }
+        vdw_cutoff : float, optional
+            Cutoff distance for the van der Waals interactions.
+            Default is 12.0 Angstroms.
+        shifted : bool, optional
+            Whether to apply a shift to the potential
+            to ensure it goes to zero at the cutoff.
+        """
+
+        Calculator.__init__(self, **kwargs)
+
+        if not isinstance(lj_parameters, dict):
+            from flames.forcefield import load_force_field
+
+            lj_parameters = load_force_field(lj_parameters)
+        self.lj_params = lj_parameters
+        self.vdw_cutoff = kwargs.get("vdw_cutoff", 12.0)
+        self.shifted = kwargs.get("shifted", False)
+        self.implemented_properties = ["energy", "energies", "lennard_jones_energy"]
+
+    def calculate(
+        self,
+        atoms=None,
+        properties=None,
+        system_changes=all_changes,
+    ):
+
         if properties is None:
             properties = self.implemented_properties
 

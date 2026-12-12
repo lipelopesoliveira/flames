@@ -4,6 +4,15 @@
 
 ### New Features 🎉
 
+- Configurational-bias (CBMC) insertion and deletion (`flames.cbmc.CBMCBias`, `GCMC(cbmc=...)`), exact for any model including MLFFs; for frameworks without charges the bias uses PACMAN DDEC6 charges (optional extra `charges`) or, if explicitly approved, no electrostatics.
+- Single-molecule energy differences for `CustomLennardJones` + `CustomEwald` (`GCMC(incremental_energy=True)`) and a fast overlap check for one molecule.
+- Single-chain GC-TMMC with Wang-Landau (`flames.gctmmc.GCTMMC`): windows and merging, isotherms and Q_st by reweighting, GC + NPT MD cycles, one TMMC component in mixtures, `after_md` hook, rigid refit of guests and model-predicted mapped charges for hybrid runs.
+- Bundled force fields and molecules (`flames/data/ForceFields`, `flames.forcefield`, `Adsorbate.from_raspa`), RASPA molecule files with massless charge sites (TIP4P, TIP5P), `StripVirtualSites` for MLFFs.
+- Bundled force-field fixes (also proposed to the ForceFields repository): UFF Cr sigma and Mo epsilon (Rappé et al. 1992), UFF Li, DREIDING wildcard order (Si and In no longer get the S / I parameters in RASPA), DREIDING Mg, alias labels for typed CIFs, TraPPE N2 / O2, neutral TIP4P/Ew, H2.def centre-of-mass label.
+- `species_weights` to choose how often each component is moved.
+- Command-line drivers `flames-gctmmc`, `flames-gctmmc-merge`, `flames-check`; `scripts/run_gctmmc_windows.sh`.
+- MACE checkpoints load with e3nn >= 0.5 (`flames.calculators.e3nn_compat`): MACE and UMA in one environment (`scripts/install_shared_env.sh`), Dockerfile.
+
 - Added new MD-based GCMC movements (NVE, NPT, MVT) as possible moves that are subjected to acceptance/rejection criteria in the `GCMC` class. This allows for the integration of Molecular Dynamics (MD) simulations into the Markov chain Monte Carlo (MCMC) framework, enabling the exploration of the system's phase space through both Monte Carlo and Molecular Dynamics methods.
 - New `LennardJones`, `Ewald`, and `NonBonded` (combination of Lennard-Jones and Ewald) calculators based on numba's JIT for improved performance in calculating Lennard-Jones and electrostatic interactions, respectively. These calculators provide faster energy calculations during simulations, enhancing the overall efficiency of the code. The new version of the code was fully validated against LAMMPS calculations and present roughly 100x speedup when compared with the previous implementation.
 - Now the movements that raise a warning when the energy difference exceeds the maximum allowed threshold (`max_deltaE`) are rejected instead of accepted and saved in the `Trajectory_warning.traj` file. This change ensures that the simulation maintains numerical stability and avoids potential issues caused by large energy changes.
@@ -25,8 +34,14 @@
 - Fixed a bug in the `EOS` class when it is initialized without pressure or temperature (or set to zero).
 - Fix incorrect unit conversion in the logger.
 - Fixed the save_frequency in the `TMMC` module that was saving all results at every step instead of the specified frequency. Now the results are saved according to the `save_frequency` parameter, speeding up considerably the TMMC simulations.
+- Mixtures used the total fugacity for every component in insertion / deletion (now the partial fugacities `y_i P phi_i`), and identity swaps only the ratio of fugacity coefficients.
+- `set_framework` rebuilt the automatic supercell on internal updates (after NPT MD, optimisation, restarts), so a slightly shrunk supercell was repeated again.
+- Trajectory labels were written into the live `atoms.info`, which broke fairchem/UMA calculators.
+- The data files in `flames/data` were not included in wheels.
 
 ### Documentation 📖
+
+- New page "CBMC and GC-TMMC" and the examples `examples/ISM_examples` (CO2 in KAUST-7 and MIL-120).
 
 - Added a new example for running TMMC simulations. This example demonstrates how to set up and execute a TMMC simulation using the `TMMC` class, providing users with practical guidance on its usage.
 - Improved the online documentation for the code with additional explanations and examples for the new features and enhancements introduced in this release.

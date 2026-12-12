@@ -18,6 +18,9 @@ from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
 from flames.exceptions import MaxInsertionTriesError
+from flames.calculators.incremental import IncrementalClassical
+from flames.cbmc import CBMCBias
+from flames.charges import bias_framework_charges, map_to_supercell
 from flames.logger import GCMCLogger
 from flames.operations import (
     check_overlap_vesin,
@@ -118,8 +121,15 @@ class GCMC(BaseSimulator):
 
     :param fugacity_coeff:
         Fugacity coefficient to correct the pressure. Default is ``1.0``.
+        A dict ``{name: phi_i}`` gives one coefficient per component of a mixture.
         Only used if ``criticalTemperature``, ``criticalPressure``, and ``acentricFactor`` are not provided.
-    :type fugacity_coeff: float, optional
+    :type fugacity_coeff: float or dict, optional
+
+    :param species_weights:
+        Probability of choosing each adsorbate for a move, ``{name: weight}`` (normalised). Default
+        ``None``: the mole fractions, as before. Decouples the move frequencies from the gas
+        composition, e.g. for trace CO2 in humid air.
+    :type species_weights: dict or None, optional
 
     :param random_seed:
         Random seed for reproducibility. Default is ``None`` and will generate a random seed automatically if not provided.
@@ -178,15 +188,36 @@ class GCMC(BaseSimulator):
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
-        fugacity_coeff: float = 1.0,
+        fugacity_coeff: float | dict = 1.0,
+        species_weights: dict | None = None,
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
         void_fraction: float = 0.0,
+        cbmc: CBMCBias | None = None,
+        incremental_energy: bool = False,
+        incremental_check_every: int = 0,
     ) -> None:
         """
         Initialize the Grand Canonical Monte Carlo (GCMC) simulation.
         """
+
+        # cell of the framework as given (before any automatic supercell), for the CBMC grids
+        unit_cell = np.array(framework_atoms.get_cell(), dtype=float)
+
+        # the CBMC bias needs framework charges for charged guests: a CIF without charges gets
+        # PACMAN DDEC6 charges (with a warning), or an error unless zero charges are approved
+        # (used by the bias only; the framework and the model are left unchanged)
+        bias_charges = None
+        if cbmc is not None and cbmc.use_charges:
+            bias_charges = bias_framework_charges(
+                framework_atoms,
+                adsorbates if isinstance(adsorbates, (list, tuple)) else [adsorbates],
+                approve_zero_charge=cbmc.approve_zero_charge,
+                charge_type=cbmc.charge_type,
+                log=lambda msg: print(msg, flush=True),
+            )
+        given_framework = framework_atoms.copy()
 
         super().__init__(
             calculator=calculator,
@@ -208,6 +239,7 @@ class GCMC(BaseSimulator):
             output_folder=output_folder,
             debug=debug,
             fugacity_coeff=fugacity_coeff,
+            species_weights=species_weights,
             void_fraction=void_fraction,
             random_seed=random_seed,
             cutoff_radius=cutoff_radius,
@@ -230,6 +262,26 @@ class GCMC(BaseSimulator):
 
         self.max_translation = max_translation
         self.max_rotation = max_rotation
+
+        # Single-molecule energy differences instead of full-system energies (classical
+        # LJ / Ewald models only). `incremental_check_every` > 0 compares the running
+        # energy with a full evaluation every that many steps (and resets it).
+        self.incremental = IncrementalClassical.from_model(model) if incremental_energy else None
+        self.incremental_check_every = int(incremental_check_every)
+        self.incremental_max_drift = 0.0
+
+        # Configurational-bias insertion / deletion (RASPA-like). The bias grids are built
+        # on the (super)cell actually simulated, hence after the framework has been set.
+        self.cbmc = cbmc
+        if self.cbmc is not None:
+            # repetitions of the given cell in the simulated one (ideal_supercell is
+            # recomputed on the supercell by BaseSimulator, so it cannot be used here)
+            reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
+            if bias_charges is not None:
+                self.cbmc.framework_charges = map_to_supercell(
+                    bias_charges, given_framework, self.framework
+                )
+            self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
         self.movements: dict = {
             "insertion": self.try_insertion,
@@ -361,7 +413,7 @@ class GCMC(BaseSimulator):
 
         # Workaround to load the labels from Trajectory.info since ASE's Trajectory does not support custom arrays
         if "labels" in state.info:
-            state.set_array("labels", state.info["labels"])
+            state.set_array("labels", state.info.pop("labels"))
 
         self.set_state(state)
 
@@ -608,7 +660,14 @@ class GCMC(BaseSimulator):
                 "temperature_K": self.T,
                 "pressure_Pa": self.P,
                 "fugacity_coefficient": self.fugacity_coeff,
-                "fugacity_Pa": self.fugacity_coeff * self.P,
+                "fugacity_Pa": (
+                    self.fugacity_coeff * self.P
+                    if not isinstance(self.fugacity_coeff, dict)
+                    else None
+                ),
+                "partial_fugacities_Pa": {
+                    name: f * units.eV / units.J for name, f in self.fugacities.items()
+                },
                 "move_weights": {ads.name: ads.move_weights.__dict__ for ads in self.adsorbates},
                 "mol_fractions": self.mol_fractions,
                 "n_steps": len(self.uptake_list),
@@ -660,11 +719,13 @@ class GCMC(BaseSimulator):
         with open(os.path.join(self.out_folder, file_name), "w") as f:
             json.dump(results, f, indent=4)
 
-    def _insertion_acceptance(self, deltaE, adsorbate_tag) -> bool:
+    def _insertion_acceptance(self, deltaE, adsorbate_tag, log_bias: float = 0.0) -> bool:
         """
         Calculate the acceptance probability for insertion of an adsorbate molecule as
 
         P_acc (N -> N + 1) = min(1, β * V * f * exp(-β ΔE) / (N + 1))
+
+        With CBMC, `log_bias` = ln W + β u_bias is added to the exponent.
 
         Parameters
         ----------
@@ -674,16 +735,15 @@ class GCMC(BaseSimulator):
             Tag identifying the adsorbate molecule.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
-
-        ads_name = self.adsorbate_by_tag(adsorbate_tag).name
+        ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
 
         n_ads = self.n_adsorbates[ads_name] if ads_name else 0
         mol_fraction = self.adsorbate_by_tag(adsorbate_tag).mol_fraction
 
-        pre_factor = self.V * self.beta * self.fugacity * mol_fraction / (n_ads + 1)
+        pre_factor = self.V * self.beta * self.fugacities[ads_name] / (n_ads + 1)
 
-        acc = min(1, pre_factor * exp_value)
+        log_acc = np.log(pre_factor) - self.beta * deltaE + log_bias
+        acc = 1.0 if log_acc >= 0 else float(np.exp(log_acc))
 
         rnd_number = self.rnd_generator.random()
 
@@ -700,11 +760,13 @@ class GCMC(BaseSimulator):
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
 
-    def _deletion_acceptance(self, deltaE, adsorbate_tag) -> bool:
+    def _deletion_acceptance(self, deltaE, adsorbate_tag, log_bias: float = 0.0) -> bool:
         """
         Calculate the acceptance probability for deletion of an adsorbate molecule as
 
         P_del (N -> N - 1 ) = min(1, N / (β * V * f) * exp(-β ΔE) )
+
+        With CBMC, `log_bias` = -ln W_old - β u_bias_old is added to the exponent.
 
         Parameters
         ----------
@@ -714,15 +776,13 @@ class GCMC(BaseSimulator):
             Tag identifying the adsorbate molecule.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
+        ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
+        n_ads = self.n_adsorbates[ads_name] if ads_name else 0
 
-        ads_name = self.adsorbate_by_tag(adsorbate_tag).name
-        n_ads = self.n_adsorbates[ads_name]
-        mol_fraction = self.adsorbate_by_tag(adsorbate_tag).mol_fraction
+        pre_factor = n_ads / (self.V * self.beta * self.fugacities[ads_name])
 
-        pre_factor = n_ads / (self.V * self.beta * self.fugacity * mol_fraction)
-
-        acc = min(1, pre_factor * exp_value)
+        log_acc = np.log(pre_factor) - self.beta * deltaE + log_bias
+        acc = 1.0 if log_acc >= 0 else float(np.exp(log_acc))
 
         rnd_number = self.rnd_generator.random()
 
@@ -793,13 +853,9 @@ class GCMC(BaseSimulator):
         N_a = self.n_adsorbates[ads_a.name]
         N_b = self.n_adsorbates[ads_b.name]
 
-        eos_a = ads_a.eos
-        eos_b = ads_b.eos
-        if eos_a is None or eos_b is None:
-            raise ValueError("An equation of state is required for identity swaps.")
-
-        f_a = eos_a.get_fugacity_coefficient(self.T, self.P) * ads_a.mol_fraction * self.fugacity
-        f_b = eos_b.get_fugacity_coefficient(self.T, self.P) * ads_b.mol_fraction * self.fugacity
+        # partial fugacities f_i = y_i P phi_i (fugacity coefficients alone would ignore y_i)
+        f_a = self.fugacities[ads_names[0]]
+        f_b = self.fugacities[ads_names[1]]
 
         exp_value = np.exp(-self.beta * deltaE)
         pre_factor = (N_a / (N_b + 1)) * (f_b / f_a)
@@ -1009,14 +1065,28 @@ class GCMC(BaseSimulator):
         if adsorbate is None:
             raise ValueError(f"Adsorbate with tag {adsorbate_tag} not found.")
 
-        # Get the structure to be safe in case adsorbate has several conformers or structures
-        adsorbate_structure = self.adsorbates[adsorbate].structure
-
-        atoms_trial = random_mol_insertion(
-            framework=self.current_system,
-            molecule=adsorbate_structure,
-            rnd_generator=self.rnd_generator,
-        )
+        log_bias = 0.0
+        if self.cbmc is not None:
+            # CBMC: k1 first-bead positions x k2 orientations, Boltzmann-selected with the bias
+            name = self.adsorbates[adsorbate].name
+            positions, u_bias, log_w = self.cbmc.grow(
+                name,
+                self.cbmc.others(self.current_system),
+                self.rnd_generator,
+                cell=self.current_system.cell.array,
+            )
+            molecule = self.adsorbates[adsorbate].structure.copy()
+            molecule.set_positions(positions)
+            atoms_trial = self.current_system.copy()
+            atoms_trial += molecule
+            atoms_trial.wrap()
+            log_bias = log_w + self.beta * u_bias
+        else:
+            atoms_trial = random_mol_insertion(
+                framework=self.current_system,
+                molecule=self.adsorbates[adsorbate].structure,
+                rnd_generator=self.rnd_generator,
+            )
 
         overlaped = check_overlap_vesin(
             atoms=atoms_trial,
@@ -1030,10 +1100,17 @@ class GCMC(BaseSimulator):
             return False
 
         # Energy calculation
-        atoms_trial.calc = self.calculator
-        e_new = atoms_trial.get_potential_energy()
+        ads_name = self.adsorbates[adsorbate].name
+        if self.incremental is not None:
+            d_cross, inc_token = self.incremental.insertion(
+                self.current_system, atoms_trial[len(self.current_system) :]
+            )
+            e_new = self.current_total_energy + self.adsorbate_energy[ads_name] + d_cross
+        else:
+            atoms_trial.calc = self.model
+            e_new = atoms_trial.get_potential_energy()
 
-        deltaE = e_new - self.current_total_energy - adsorbate_structure.get_potential_energy()
+        deltaE = e_new - self.current_total_energy - self.adsorbate_energy[ads_name]
 
         if deltaE < -self.max_deltaE:
             self.logger._print_warning(
@@ -1044,8 +1121,12 @@ class GCMC(BaseSimulator):
             return False
 
         # Apply the acceptance criteria for insertion
-        if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
-            self.current_system = atoms_trial
+        if self._insertion_acceptance(
+            deltaE=deltaE, adsorbate_tag=adsorbate_tag, log_bias=log_bias
+        ):
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
+            self.current_system = atoms_trial.copy()
             self.current_total_energy = e_new
             self.n_adsorbates[self.adsorbates[adsorbate].name] += 1
             return True
@@ -1084,6 +1165,19 @@ class GCMC(BaseSimulator):
             adsorbate.name for adsorbate in self.adsorbates if adsorbate.tag == adsorbate_tag
         )
 
+        log_bias = 0.0
+        if self.cbmc is not None:
+            # Rosenbluth weight of the molecule to be removed (old configuration = trial 0)
+            idx = np.arange(ads_indices[0], ads_indices[-1] + 1)
+            u_bias, log_w = self.cbmc.retrace(
+                mol_name,
+                self.current_system.positions[idx],
+                self.cbmc.others(self.current_system, exclude=idx),
+                self.rnd_generator,
+                cell=self.current_system.cell.array,
+            )
+            log_bias = -log_w - self.beta * u_bias
+
         # Create a trial system for the deletion
         atoms_trial = self.current_system.copy()
         atoms_trial.calc = self.calculator  # type: ignore
@@ -1096,7 +1190,13 @@ class GCMC(BaseSimulator):
         del atoms_trial[ads_indices[0] : ads_indices[-1] + 1]  # type: ignore
 
         # Calculate the new potential energy of the trial structure
-        e_new = atoms_trial.get_potential_energy()  # type: ignore
+        if self.incremental is not None:
+            d_cross, inc_token = self.incremental.deletion(
+                self.current_system, np.arange(ads_indices[0], ads_indices[-1] + 1)
+            )
+            e_new = self.current_total_energy - self.adsorbate_energy[mol_name] - d_cross
+        else:
+            e_new = atoms_trial.get_potential_energy()  # type: ignore
 
         deltaE = e_new + to_delete_energy - self.current_total_energy
 
@@ -1108,9 +1208,11 @@ class GCMC(BaseSimulator):
             self._save_warning(atoms_trial)
             return False
         # Apply the acceptance criteria for deletion
-        if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
+        if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag, log_bias=log_bias):
 
-            self.current_system = atoms_trial
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
+            self.current_system = atoms_trial.copy()
             self.current_total_energy = e_new
             self.n_adsorbates[mol_name] -= 1
 
@@ -1169,8 +1271,16 @@ class GCMC(BaseSimulator):
         if overlaped:
             return False
 
-        temp.calc = self.calculator  # type: ignore
-        e_new = temp.get_potential_energy()
+        if self.incremental is not None:
+            d_move, inc_token = self.incremental.move(
+                self.current_system,
+                np.arange(ads_indices[0], ads_indices[-1] + 1),
+                temp.positions[len(atoms_trial) :],
+            )
+            e_new = self.current_total_energy + d_move
+        else:
+            temp.calc = self.model  # type: ignore
+            e_new = temp.get_potential_energy()
 
         deltaE = e_new - self.current_total_energy
 
@@ -1185,7 +1295,9 @@ class GCMC(BaseSimulator):
         # Apply the acceptance criteria for deletion
         if self._reinsertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
-            self.current_system = temp
+            if self.incremental is not None:
+                self.incremental.commit(temp, inc_token)
+            self.current_system = temp.copy()
             self.current_total_energy = e_new
 
             return True
@@ -1244,8 +1356,15 @@ class GCMC(BaseSimulator):
         if overlaped:
             return False
 
-        atoms_trial.calc = self.calculator  # type: ignore
-        e_trial = atoms_trial.get_potential_energy()  # type: ignore
+        if self.incremental is not None:
+            idx = np.arange(ads_indices[0], ads_indices[-1] + 1)
+            d_move, inc_token = self.incremental.move(
+                self.current_system, idx, atoms_trial.positions[idx]
+            )
+            e_trial = self.current_total_energy + d_move
+        else:
+            atoms_trial.calc = self.model  # type: ignore
+            e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
         deltaE = e_trial - self.current_total_energy
 
@@ -1260,7 +1379,9 @@ class GCMC(BaseSimulator):
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Translation", adsorbate_tag=adsorbate_tag
         ):
-            self.current_system = atoms_trial
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
+            self.current_system = atoms_trial.copy()
             self.current_total_energy = e_trial
             return True
 
@@ -1318,8 +1439,15 @@ class GCMC(BaseSimulator):
         if overlaped:
             return False
 
-        atoms_trial.calc = self.calculator  # type: ignore
-        e_trial = atoms_trial.get_potential_energy()  # type: ignore
+        if self.incremental is not None:
+            idx = np.arange(ads_indices[0], ads_indices[-1] + 1)
+            d_move, inc_token = self.incremental.move(
+                self.current_system, idx, atoms_trial.positions[idx]
+            )
+            e_trial = self.current_total_energy + d_move
+        else:
+            atoms_trial.calc = self.model  # type: ignore
+            e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
         deltaE = e_trial - self.current_total_energy
 
@@ -1334,7 +1462,9 @@ class GCMC(BaseSimulator):
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Rotation", adsorbate_tag=adsorbate_tag
         ):
-            self.current_system = atoms_trial
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
+            self.current_system = atoms_trial.copy()
             self.current_total_energy = e_trial
             return True
 
@@ -1495,7 +1625,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nvemd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
@@ -1544,7 +1674,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nvtmd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
@@ -1601,7 +1731,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nptmd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
@@ -1695,7 +1825,23 @@ class GCMC(BaseSimulator):
         accepted = self.movements[move](adsorbate_tag=ads_tag)
         self.n_movements[move].append(1 if accepted else 0)
 
-        self.uptake_list.append(list(self.n_adsorbates.values()))
+        if (
+            self.incremental is not None
+            and self.incremental_check_every > 0
+            and actual_iteration % self.incremental_check_every == 0
+        ):
+            check = self.current_system.copy()
+            check.calc = self.model
+            e_full = check.get_potential_energy()
+            drift = e_full - self.current_total_energy
+            self.incremental_max_drift = max(self.incremental_max_drift, abs(drift))
+            if abs(drift) > 1e-4:
+                self.logger._print_warning(
+                    f"WARNING: incremental energy drift {drift:.3e} eV at step {actual_iteration}; reset."
+                )
+            self.current_total_energy = e_full
+
+        self.uptake_list = np.append(self.uptake_list, [list(self.n_adsorbates.values())], axis=0)
         self.total_energy_list.append(self.current_total_energy)
         self.total_ads_list.append(self.get_total_ads_energy())
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 
 import ase
+import numba as nb
 import numpy as np
 from scipy.spatial.transform import Rotation
 from vesin import NeighborList
@@ -349,6 +350,29 @@ def check_overlap(
     return has_overlap
 
 
+@nb.njit(fastmath=True, cache=True)
+def _overlap_small_group(pos1, r1, pos2, r2, cell, inv_cell):
+    """True if any atom of group 2 is closer than r1 + r2 to any atom of group 1 (MIC)."""
+    for a in range(pos2.shape[0]):
+        for j in range(pos1.shape[0]):
+            d0 = pos1[j, 0] - pos2[a, 0]
+            d1 = pos1[j, 1] - pos2[a, 1]
+            d2 = pos1[j, 2] - pos2[a, 2]
+            s0 = d0 * inv_cell[0, 0] + d1 * inv_cell[1, 0] + d2 * inv_cell[2, 0]
+            s1 = d0 * inv_cell[0, 1] + d1 * inv_cell[1, 1] + d2 * inv_cell[2, 1]
+            s2 = d0 * inv_cell[0, 2] + d1 * inv_cell[1, 2] + d2 * inv_cell[2, 2]
+            s0 -= round(s0)
+            s1 -= round(s1)
+            s2 -= round(s2)
+            d0 = s0 * cell[0, 0] + s1 * cell[1, 0] + s2 * cell[2, 0]
+            d1 = s0 * cell[0, 1] + s1 * cell[1, 1] + s2 * cell[2, 1]
+            d2 = s0 * cell[0, 2] + s1 * cell[1, 2] + s2 * cell[2, 2]
+            rs = r1[j] + r2[a]
+            if d0 * d0 + d1 * d1 + d2 * d2 < rs * rs:
+                return True
+    return False
+
+
 def check_overlap_vesin(
     atoms: ase.Atoms,
     group1_indices: np.ndarray,
@@ -387,6 +411,25 @@ def check_overlap_vesin(
     radii1 = vdw_radii[numbers[group1_indices]]
     radii2 = vdw_radii[numbers[group2_indices]]
     max_cutoff = float(radii1.max() + radii2.max()) + 1e-4  # Buffer for floating point safety
+
+    # Fast path for a small moved/inserted group (one molecule): direct minimum-image
+    # distances to the other atoms, valid when all cell widths exceed 2 x the largest
+    # radii sum (then at most one periodic image can be within range).
+    cell = np.asarray(atoms.cell.array, dtype=float)
+    if len(group2_indices) <= 64 and np.all(atoms.pbc) and abs(np.linalg.det(cell)) > 0:
+        inv_cell = np.linalg.inv(cell)
+        widths = 1.0 / np.linalg.norm(inv_cell, axis=0)
+        if np.all(widths > 2.0 * max_cutoff):
+            return bool(
+                _overlap_small_group(
+                    np.ascontiguousarray(atoms.positions[group1_indices]),
+                    radii1.astype(float),
+                    np.ascontiguousarray(atoms.positions[group2_indices]),
+                    radii2.astype(float),
+                    cell,
+                    inv_cell,
+                )
+            )
 
     # 2. Extract unique atoms so vesin only processes the relevant subset
     concatenated = np.concatenate([group1_indices, group2_indices])
