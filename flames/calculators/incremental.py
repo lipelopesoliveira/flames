@@ -512,8 +512,10 @@ class IncrementalClassical:
             self.volume = float(abs(np.linalg.det(self.cell)))
             self.bg_cross_prefactor = 0.0
 
-    def _compute_sf(self, positions: np.ndarray, charges: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """
+    def _compute_sf(
+        self, positions: np.ndarray, charges: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray]:
+        r"""
         Compute the half-space structure factor ``(s_re, s_im)`` for the charged atoms.
 
         Parameters
@@ -661,9 +663,7 @@ class IncrementalClassical:
                 q_rest -= float(np.sum(self.q[exclude]))
 
             # Factor of 2: |S_R + S_M|^2 - |S_R|^2 - |S_M|^2 = 2 Re[S_R S_M*]
-            e_recip_cross = 2.0 * float(
-                np.dot(self._k_weights, r_re * s_mol[0] + r_im * s_mol[1])
-            )
+            e_recip_cross = 2.0 * float(np.dot(self._k_weights, r_re * s_mol[0] + r_im * s_mol[1]))
             e_bg_cross = self.bg_cross_prefactor * q_rest * float(np.sum(mol_q))
             energy_ev += _EV_A_PER_E2 * (e_recip_cross + e_bg_cross)
 
@@ -671,7 +671,7 @@ class IncrementalClassical:
 
     # -------------------------------------------------------------------- moves
     def insertion(self, system: ase.Atoms, molecule: ase.Atoms) -> tuple[float, tuple]:
-        """
+        r"""
         Compute :math:`\Delta E_{\mathrm{cross}}` for inserting ``molecule`` into ``system``.
 
         Parameters
@@ -693,7 +693,7 @@ class IncrementalClassical:
         return e_cross, (s_new, None, ("insert", mol_types, mol_q))
 
     def deletion(self, system: ase.Atoms, idx: np.ndarray) -> tuple[float, tuple]:
-        """
+        r"""
         Compute :math:`\Delta E_{\mathrm{cross}}` of the molecule at ``idx`` with the rest
         of ``system``.
 
@@ -713,7 +713,9 @@ class IncrementalClassical:
         self.sync(system)
         assert self._ref_pos is not None
         idx = np.asarray(idx, dtype=np.intp)
-        s_old = self._compute_sf(self._ref_pos[idx], self.q[idx]) if self.ewald is not None else None
+        s_old = (
+            self._compute_sf(self._ref_pos[idx], self.q[idx]) if self.ewald is not None else None
+        )
         e_cross, _ = self._cross(
             self._ref_pos[idx],
             self.atom_types[idx],
@@ -726,7 +728,7 @@ class IncrementalClassical:
     def move(
         self, system: ase.Atoms, idx: np.ndarray, new_positions: np.ndarray
     ) -> tuple[float, tuple]:
-        """
+        r"""
         Compute :math:`\Delta E_{\mathrm{cross}}(\mathrm{new}) - \Delta E_{\mathrm{cross}}(\mathrm{old})`
         for displacing rigid molecule ``idx`` to ``new_positions``.
 

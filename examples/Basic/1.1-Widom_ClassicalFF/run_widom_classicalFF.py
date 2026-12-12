@@ -3,18 +3,19 @@ import sys
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
+import json
+
 # Hide UserWarning and RuntimeWarning messages
 import warnings
 
 import ase
-import torch
-import json
 import numpy as np
+import torch
 from ase.data import vdw_radii
 from ase.io import read
 
-from flames.calculators.non_bonded import NonBonded
 from flames.adsorbate import Adsorbate
+from flames.calculators.non_bonded import NonBonded
 from flames.widom import Widom
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -41,9 +42,7 @@ with open("UFF.json", "r") as f:
 with open("TraPPE.json", "r") as f:
     trappe_lj_params = json.loads(f.read())
 
-model = NonBonded(
-    {**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.0, ewald_cutoff=12.0
-)
+model = NonBonded({**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.0, ewald_cutoff=12.0)
 
 Temperature = 298.0
 
@@ -56,8 +55,8 @@ widom = Widom(
     temperature=Temperature,
     device=device,
     vdw_radii=vdw_radii,
-    save_every = 100,
-    print_every = 100,
+    save_every=100,
+    print_every=100,
     debug=False,
     output_to_file=True,
     random_seed=42,

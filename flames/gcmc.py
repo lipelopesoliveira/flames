@@ -274,7 +274,9 @@ class GCMC(BaseSimulator):
         # Single-molecule energy differences instead of full-system energies (classical
         # LJ / Ewald models only). `incremental_check_every` > 0 compares the running
         # energy with a full evaluation every that many steps (and resets it).
-        self.incremental = IncrementalClassical.from_model(calculator) if incremental_energy else None
+        self.incremental = (
+            IncrementalClassical.from_model(calculator) if incremental_energy else None
+        )
         self.incremental_check_every = int(incremental_check_every)
         self.incremental_max_drift = 0.0
 
@@ -286,11 +288,7 @@ class GCMC(BaseSimulator):
             # recomputed on the supercell by BaseSimulator, so it cannot be used here)
             reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
             if bias_charges is not None:
-                setattr(
-                    self.cbmc,
-                    "framework_charges",
-                    map_to_supercell(bias_charges, given_framework, self.framework),
-                )
+                self.cbmc.framework_charges = map_to_supercell(bias_charges, given_framework, self.framework)
             self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
         self.movements: dict = {
@@ -998,11 +996,7 @@ class GCMC(BaseSimulator):
 
         total_n_ads = sum(self.n_adsorbates.values())
 
-        deltaH = (
-            deltaE
-            + P * (v_new - v_old)
-            - total_n_ads * np.log(v_new / v_old) / self.beta
-        )
+        deltaH = deltaE + P * (v_new - v_old) - total_n_ads * np.log(v_new / v_old) / self.beta
 
         exp_value = np.exp(-self.beta * deltaH)
         acc = min(1, exp_value)
@@ -1189,9 +1183,9 @@ class GCMC(BaseSimulator):
         atoms_trial = self.current_system.copy()
         atoms_trial.calc = self.calculator  # type: ignore
 
-        #to_delete = atoms_trial[ads_indices[0] : ads_indices[-1] + 1]  # type: ignore
-        #to_delete.calc = self.calculator  # type: ignore
-        #to_delete_energy = to_delete.get_potential_energy()  # type: ignore
+        # to_delete = atoms_trial[ads_indices[0] : ads_indices[-1] + 1]  # type: ignore
+        # to_delete.calc = self.calculator  # type: ignore
+        # to_delete_energy = to_delete.get_potential_energy()  # type: ignore
         to_delete_energy = self.adsorbate_energy[mol_name]
 
         # Delete the adsorbate atoms from the trial structure
@@ -1879,7 +1873,7 @@ class GCMC(BaseSimulator):
     def run(self, N: int) -> None:
         """
         Run the Grand Canonical Monte Carlo simulation for N iterations.
-        
+
         Parameters
         ----------
         N : int
@@ -1900,4 +1894,3 @@ class GCMC(BaseSimulator):
             self._save_state()
             if self.save_snapshots:
                 self._save_trajectory(self.current_system)
-

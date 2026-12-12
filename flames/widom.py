@@ -233,7 +233,7 @@ class Widom(BaseSimulator):
     def _record_energy(self, deltaE: float) -> None:
         """
         Record a single insertion energy and update O(1) running block sums.
-        
+
         Parameters
         ----------
             deltaE: float

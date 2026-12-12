@@ -3,17 +3,18 @@ import sys
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
+import json
+
 # Hide UserWarning and RuntimeWarning messages
 import warnings
 
 import ase
-import json
 import numpy as np
 from ase.data import vdw_radii
 from ase.io import read
 
-from flames.calculators.non_bonded import NonBonded
 from flames.adsorbate import Adsorbate
+from flames.calculators.non_bonded import NonBonded
 from flames.gcmc import GCMC
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -41,9 +42,7 @@ with open("UFF.json", "r") as f:
 with open("TraPPE.json", "r") as f:
     trappe_lj_params = json.loads(f.read())
 
-model = NonBonded(
-    {**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.0, ewald_cutoff=12.0
-)
+model = NonBonded({**uff_lj_params, **trappe_lj_params}, vdw_cutoff=12.0, ewald_cutoff=12.0)
 
 
 Temperature = 298.0  # in Kelvin
@@ -61,7 +60,7 @@ gcmc = GCMC(
     adsorbates=adsorbate,
     temperature=Temperature,
     pressure=pressure,
-    device='cpu',
+    device="cpu",
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
     save_every=100,
