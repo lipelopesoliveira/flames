@@ -191,7 +191,8 @@ tmmc = TMMC(
     vdw_radii=vdw_radii,
     adsorbate_energy=-467.837350,
     vdw_factor=0.5,
-    save_frequency=1,
+    save_every=1,
+    print_every=1,
     automatic_supercell=False,
     output_folder=outputFolder,
 )
