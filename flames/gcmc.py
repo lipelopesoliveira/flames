@@ -286,8 +286,10 @@ class GCMC(BaseSimulator):
             # recomputed on the supercell by BaseSimulator, so it cannot be used here)
             reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
             if bias_charges is not None:
-                self.cbmc.framework_charges = map_to_supercell(
-                    bias_charges, given_framework, self.framework
+                setattr(
+                    self.cbmc,
+                    "framework_charges",
+                    map_to_supercell(bias_charges, given_framework, self.framework),
                 )
             self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
@@ -1130,7 +1132,7 @@ class GCMC(BaseSimulator):
             deltaE=deltaE, adsorbate_tag=adsorbate_tag, log_bias=log_bias
         ):
             if self.incremental is not None:
-                self.incremental.commit(atoms_trial, inc_token)
+                self.incremental.commit(atoms_trial, inc_token)  # type: ignore
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_new
             self.n_adsorbates[self.adsorbates[adsorbate].name] += 1
@@ -1218,7 +1220,7 @@ class GCMC(BaseSimulator):
         if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag, log_bias=log_bias):
 
             if self.incremental is not None:
-                self.incremental.commit(atoms_trial, inc_token)
+                self.incremental.commit(atoms_trial, inc_token)  # type: ignore
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_new
             self.n_adsorbates[mol_name] -= 1
@@ -1303,7 +1305,7 @@ class GCMC(BaseSimulator):
         if self._reinsertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
             if self.incremental is not None:
-                self.incremental.commit(temp, inc_token)
+                self.incremental.commit(temp, inc_token)  # type: ignore
             self.current_system = temp.copy()
             self.current_total_energy = e_new
 
@@ -1386,7 +1388,7 @@ class GCMC(BaseSimulator):
             deltaE=deltaE, movement_name="Translation", adsorbate_tag=adsorbate_tag
         ):
             if self.incremental is not None:
-                self.incremental.commit(atoms_trial, inc_token)
+                self.incremental.commit(atoms_trial, inc_token)  # type: ignore
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_trial
             return True
@@ -1468,7 +1470,7 @@ class GCMC(BaseSimulator):
             deltaE=deltaE, movement_name="Rotation", adsorbate_tag=adsorbate_tag
         ):
             if self.incremental is not None:
-                self.incremental.commit(atoms_trial, inc_token)
+                self.incremental.commit(atoms_trial, inc_token)  # type: ignore
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_trial
             return True
