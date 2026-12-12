@@ -42,9 +42,26 @@ Repository = "https://github.com/lipelopesoliveira/flames"
 Changelog = "https://github.com/lipelopesoliveira/flames/blob/main/CHANGELOG.md"
 # Documentation = "https://lipelopesoliveira.github.io/flames/docs/_build/html/index.html"
 
+[project.scripts]
+flames-gctmmc = "flames.cli:gctmmc_main"
+flames-gctmmc-merge = "flames.cli:merge_main"
+flames-check = "flames.check_install:main"
+
 [project.optional-dependencies]
 # DDEC6 charges for the CBMC bias when the framework has none (flames.charges)
 charges = ["PACMAN-charge>=1.4.2", "requests"]
+# MACE models alone (the uMOF models need mace-torch >= 0.3.16, uMOF-POLAR also graph_longrange 0.4.0)
+mace = ["mace-torch>=0.3.12"]
+# UMA / fairchem models
+uma = ["fairchem-core>=2.2"]
+# MACE and UMA in one environment: mace-torch pins e3nn==0.4.4, fairchem needs e3nn>=0.5. MACE runs
+# with e3nn >= 0.5 (flames.calculators.e3nn_compat), so install these runtime dependencies of
+# mace-torch and then mace-torch itself with --no-deps: scripts/install_shared_env.sh does it all.
+mace-deps = [
+    "torch-ema", "torchmetrics", "matscipy", "opt_einsum", "opt-einsum-fx", "configargparse", "GitPython",
+    "h5py", "lmdb", "prettytable", "python-hostlist", "pandas", "pyYAML", "matplotlib",
+]
+test = ["pytest", "pytest-cov"]
 dev = [
     "ruff",
     "mypy>=1.20.1,<3.0",
@@ -139,6 +156,7 @@ strict_optional = false
 
 [tool.pytest.ini_options]
 testpaths = "tests/"
+markers = ["slow: longer sampling tests (deselect with -m 'not slow')"]
 python_classes = [
   "Test*",
   "*Test"
