@@ -224,9 +224,10 @@ class BaseSimulator:
         self.fugacity_coeff = fugacity_coeff
         self.species_weights = species_weights
 
-        # Fugacity from Pa (J/m^3) to eV / m^3
+        # Fugacity from Pa (J/m^3) to eV / Angs^3
         phi_total = self.fugacity_coeff if not isinstance(self.fugacity_coeff, dict) else 1.0
-        self.fugacity = (self.P * phi_total * units.J) / units.eV
+
+        self.fugacity = self.P  * units.Pascal
 
         # Partial fugacities f_i = y_i P phi_i of every component (eV / m^3). The insertion /
         # deletion rules of component i must use f_i (the total P phi would treat every
@@ -239,9 +240,7 @@ class BaseSimulator:
                 if isinstance(self.fugacity_coeff, dict)
                 else self.fugacity_coeff
             )
-            self.fugacities[adsorbate.name] = (
-                adsorbate.mol_fraction * self.P * phi * units.J
-            ) / units.eV
+            self.fugacities[adsorbate.name] = (adsorbate.mol_fraction * self.P * phi ) * units.Pascal
 
         self.beta = 1 / (units.kB * self.T)  # Boltzmann weight, 1 / [eV/K * K]
 
