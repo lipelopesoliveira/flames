@@ -219,7 +219,14 @@ class Widom(BaseSimulator):
         return np.exp(-self.beta * self.int_energy_list)
 
     def _record_energy(self, deltaE: float) -> None:
-        """Record a single insertion energy and update O(1) running block sums."""
+        """
+        Record a single insertion energy and update O(1) running block sums.
+        
+        Parameters
+        ----------
+            deltaE: float
+                The insertion energy to record.
+        """
         b = len(self._int_energy_list) % self._n_splits
         self._int_energy_list.append(deltaE)
 
@@ -539,6 +546,14 @@ class Widom(BaseSimulator):
             )
 
     def run(self, N: int) -> None:
+        """
+        Run the Widom insertion method for N iterations.
+
+        Parameters
+        ----------
+        N : int
+            The number of iterations to run.
+        """
 
         self.logger.print_run_header()
 
