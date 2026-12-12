@@ -649,8 +649,6 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
 
         warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
 
-        non_ovlp_ins = len([e for e in self.sim.int_energy_list if e < self.sim.MAX_ENERGY_ERROR])
-
         self._print(f"""
 ==========================================================================
 
@@ -658,7 +656,7 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
 Finishing Widom simulation
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     
-    Number of non-overlapping Widom insertions: {non_ovlp_ins} ({non_ovlp_ins / len(self.sim.int_energy_list) * 100:.2f}%)
+    Number of non-overlapping Widom insertions: {self.sim.non_overlapped_count} ({self.sim.non_overlapped_count / len(self.sim.int_energy_list) * 100:.2f}%)
 
     Average properties of the system:
     ------------------------------------------------------------------------------

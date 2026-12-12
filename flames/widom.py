@@ -218,6 +218,18 @@ class Widom(BaseSimulator):
         """
         return np.exp(-self.beta * self.int_energy_list)
 
+    @property
+    def non_overlapped_count(self) -> int:
+        """
+        Get the number of non-overlapped insertions in the current simulation.
+
+        Returns
+        -------
+            int: The number of non-overlapped insertions in the current simulation.
+        """
+
+        return len([e for e in self.int_energy_list if e < self.MAX_ENERGY_ERROR])
+
     def _record_energy(self, deltaE: float) -> None:
         """
         Record a single insertion energy and update O(1) running block sums.

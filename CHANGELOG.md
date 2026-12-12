@@ -12,7 +12,6 @@
 - `species_weights` to choose how often each component is moved.
 - Command-line drivers `flames-gctmmc`, `flames-gctmmc-merge`, `flames-check`; `scripts/run_gctmmc_windows.sh`.
 - MACE checkpoints load with e3nn >= 0.5 (`flames.calculators.e3nn_compat`): MACE and UMA in one environment (`scripts/install_shared_env.sh`), Dockerfile.
-
 - Added new MD-based GCMC movements (NVE, NPT, MVT) as possible moves that are subjected to acceptance/rejection criteria in the `GCMC` class. This allows for the integration of Molecular Dynamics (MD) simulations into the Markov chain Monte Carlo (MCMC) framework, enabling the exploration of the system's phase space through both Monte Carlo and Molecular Dynamics methods.
 - New `LennardJones`, `Ewald`, and `NonBonded` (combination of Lennard-Jones and Ewald) calculators based on numba's JIT for improved performance in calculating Lennard-Jones and electrostatic interactions, respectively. These calculators provide faster energy calculations during simulations, enhancing the overall efficiency of the code. The new version of the code was fully validated against LAMMPS calculations and present roughly 100x speedup when compared with the previous implementation.
 - Now the movements that raise a warning when the energy difference exceeds the maximum allowed threshold (`max_deltaE`) are rejected instead of accepted and saved in the `Trajectory_warning.traj` file. This change ensures that the simulation maintains numerical stability and avoids potential issues caused by large energy changes.
@@ -28,6 +27,7 @@
 - Added a `MaxInsertionTriesError` exception to be raised when the maximum number of insertion attempts is reached in the `GCMC` class.
 - Convert the `conv_factors` to a method in the `BaseSimulator` class to allow for better code reuse and flexibility. This the convertion factors adaptable to changes in the unit cell volume.
 - Added the `adsorbate_by_tag` and `get_adsorbates_index` methods in the `BaseSimulator` class for better clarity and reusability of the code.
+- Now the parameters `save_every` and `print_every` controls the frequency of saving and printing the simulation results, respectively. This change allows users to customize the output frequency according to their needs, providing greater flexibility in managing the simulation data.
 
 ### Fixed 🐛
 
