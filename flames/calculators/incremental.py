@@ -565,7 +565,9 @@ class IncrementalClassical:
             self._ref_pos is not None
             and self._ref_pos.shape == system.positions.shape
             and np.array_equal(self._ref_pos, system.positions)
+            and self._ref_cell is not None
             and np.array_equal(self._ref_cell, cell)
+            and self._ref_numbers is not None
             and np.array_equal(self._ref_numbers, system.numbers)
         ):
             return
@@ -778,6 +780,7 @@ class IncrementalClassical:
                 self.s_im = self.s_im - s_sub[1]
 
         kind = info[0]
+        new_tags = new_system.arrays.get("tags")
         if kind == "insert" and len(new_system) == len(self._ref_pos) + len(info[1]):
             self.atom_types = np.concatenate([self.atom_types, info[1]])
             self.q = np.concatenate([self.q, info[2]])
@@ -788,8 +791,16 @@ class IncrementalClassical:
             self.q = np.delete(self.q, info[1])
         elif not (
             kind == "move"
+            and self._ref_numbers is not None
             and np.array_equal(new_system.numbers, self._ref_numbers)
-            and np.array_equal(new_system.arrays.get("tags"), self._ref_tags)
+            and (
+                (new_tags is None and self._ref_tags is None)
+                or (
+                    new_tags is not None
+                    and self._ref_tags is not None
+                    and np.array_equal(new_tags, self._ref_tags)
+                )
+            )
         ):
             # Atom order changed (e.g. reinsertion appends the molecule): rebuild arrays
             self.atom_types, self.q = self._extract_params(new_system)
@@ -797,6 +808,4 @@ class IncrementalClassical:
 
         self._ref_pos = np.ascontiguousarray(new_system.positions, dtype=np.float64).copy()
         self._ref_numbers = new_system.numbers.copy()
-        self._ref_tags = (
-            None if new_system.arrays.get("tags") is None else new_system.arrays["tags"].copy()
-        )
+        self._ref_tags = None if new_tags is None else new_tags.copy()
