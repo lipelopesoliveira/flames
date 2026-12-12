@@ -15,8 +15,8 @@ from ase.data import vdw_radii
 from numba import set_num_threads
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.ewald import CustomEwald
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.ewald import Ewald
+from flames.calculators.lennard_jones import LennardJones
 from flames.cbmc import CBMCBias
 from flames.gcmc import GCMC
 from flames.utilities import read_cif
@@ -30,11 +30,11 @@ framework = read_cif(os.path.join(here, "KAUST-7.cif"))  # keeps the CIF charges
 framework.arrays["labels"] = np.array(framework.get_chemical_symbols(), dtype=object)  # UFF types
 co2 = Adsorbate.from_raspa("CO2", force_field="UFF",  # bundled TraPPE CO2 + UFF pseudo atoms
                            move_weights={"insertion": 0.5, "deletion": 0.5, "translation": 0.25, "rotation": 0.25})
-model = mixing.SumCalculator([CustomLennardJones("UFF", vdw_cutoff=12.8, shifted=True),
-                              CustomEwald(cutoff=12.8, precision=1e-6)])
+model = mixing.SumCalculator([LennardJones("UFF", vdw_cutoff=12.8, shifted=True),
+                              Ewald(cutoff=12.8, precision=1e-6)])
 
 gcmc = GCMC(
-    model=model, framework_atoms=framework, adsorbates=co2, temperature=298.0, pressure=40.0,
+    calculator=model, framework_atoms=framework, adsorbates=co2, temperature=298.0, pressure=40.0,
     device="cpu", vdw_radii=vdw_radii, vdw_factor=0.6, save_frequency=100, debug=False,
     output_to_file=True, output_folder=os.path.join(here, f"gcmc_classical_{'cbmc' if use_cbmc else 'plain'}"),
     random_seed=42, cutoff_radius=12.8, automatic_supercell=True,

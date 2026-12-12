@@ -183,7 +183,7 @@ class CBMCBias:
     grid_spacing : float
         Spacing of the framework energy grids in A (built over one unit cell).
     ewald_precision : float
-        Precision used to choose the Ewald parameters of the grid (as in ``CustomEwald``).
+        Precision used to choose the Ewald parameters of the grid (as in ``Ewald``).
     use_charges : bool
         Include electrostatics in the bias (framework and adsorbate initial charges).
     energy_cap : float

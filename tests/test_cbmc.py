@@ -7,8 +7,8 @@ from ase.calculators.calculator import Calculator, all_changes
 from ase.data import vdw_radii
 from scipy.spatial.transform import Rotation
 
-from flames.calculators.ewald import CustomEwald
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.ewald import Ewald
+from flames.calculators.lennard_jones import LennardJones
 from flames.cbmc import CBMCBias
 from flames.gcmc import GCMC
 
@@ -25,7 +25,7 @@ def _cbmc(**kw):
 
 def _gcmc(framework, model, tmp_path, pressure, cbmc=None, seed=11, **kw):
     return GCMC(
-        model=model,
+        calculator=model,
         framework_atoms=framework,
         adsorbates=[co2_adsorbate(move_weights=EXCHANGE)],
         temperature=300.0,
@@ -113,12 +113,12 @@ def test_cbmc_inserts_where_random_fails(toy_framework, tmp_path):
     for use in (False, True):
         model = mixing.SumCalculator(
             [
-                CustomLennardJones(lj_parameters(), vdw_cutoff=7.9, shifted=True),
-                CustomEwald(cutoff=7.9, precision=1e-6),
+                LennardJones(lj_parameters(), vdw_cutoff=7.9, shifted=True),
+                Ewald(cutoff=7.9, precision=1e-6),
             ]
         )
         g = GCMC(
-            model=model,
+            calculator=model,
             framework_atoms=toy_framework,
             adsorbates=[co2_adsorbate(move_weights=co2_ins)],
             temperature=300.0,

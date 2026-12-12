@@ -83,7 +83,7 @@ def test_map_to_supercell(toy_framework):
 
 def _gcmc(framework, ads, tmp_path, **cbmc_kw):
     return GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=framework,
         adsorbates=ads,
         temperature=300.0,

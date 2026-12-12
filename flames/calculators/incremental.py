@@ -2,7 +2,7 @@
 Incremental (single-molecule) energy differences for the classical flames models.
 
 flames evaluates the *full* system energy for every trial move. For a SumCalculator of
-``CustomLennardJones`` and/or ``CustomEwald`` that is O(N^2) per trial (2000+ atoms in a
+``LennardJones`` and/or ``Ewald`` that is O(N^2) per trial (2000+ atoms in a
 typical MOF supercell), while only the interactions of the moved molecule change.
 
 With the conventions of those calculators (all pairs incl. intramolecular ones, the
@@ -31,10 +31,10 @@ from ase import units
 from ase.calculators.mixing import SumCalculator
 from numba import njit, prange
 
-from flames.calculators.ewald import CustomEwald
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.ewald import Ewald
+from flames.calculators.lennard_jones import LennardJones
 
-COULOMB = units.Hartree * units.Bohr  # e^2 / (4 pi eps0) in eV * A, as in CustomEwald
+COULOMB = units.Hartree * units.Bohr  # e^2 / (4 pi eps0) in eV * A, as in Ewald
 
 
 @njit(fastmath=True, parallel=True, cache=True)
@@ -116,7 +116,7 @@ def _structure_factor(kvecs, pos, q):
 @njit(fastmath=True, parallel=True, cache=True)
 def _structure_factor_hkl(pos, q, recip, nx, ny, nz):
     """
-    Structure factor on the full rectangular (h, k, l) grid of CustomEwald, in meshgrid 'ij'
+    Structure factor on the full rectangular (h, k, l) grid of Ewald, in meshgrid 'ij'
     order without (0, 0, 0), using exp(i k.r) = X_h(r) Y_k(r) Z_l(r): per atom only
     2(nx+ny+nz)+3 cos/sin evaluations instead of one per k-vector.
     """
@@ -167,16 +167,16 @@ def _structure_factor_hkl(pos, q, recip, nx, ny, nz):
 
 class IncrementalClassical:
     """
-    Exact single-molecule energy differences for ``CustomLennardJones`` / ``CustomEwald``.
+    Exact single-molecule energy differences for ``LennardJones`` / ``Ewald``.
 
     Build it with :meth:`from_model`. The simulator calls :meth:`insertion`,
     :meth:`deletion` or :meth:`move` for a trial and :meth:`commit` when it is accepted.
     The cache re-synchronises itself whenever the system changed in any other way.
     """
 
-    def __init__(self, lj: CustomLennardJones | None, ewald: CustomEwald | None):
+    def __init__(self, lj: LennardJones | None, ewald: Ewald | None):
         if lj is None and ewald is None:
-            raise ValueError("Need at least one of CustomLennardJones / CustomEwald.")
+            raise ValueError("Need at least one of LennardJones / Ewald.")
         self.lj = lj
         self.ewald = ewald
         self._ref_pos = None
@@ -186,15 +186,15 @@ class IncrementalClassical:
 
     @classmethod
     def from_model(cls, model) -> IncrementalClassical:
-        """Accept a CustomLennardJones, a CustomEwald or a SumCalculator of them."""
+        """Accept a LennardJones, a Ewald or a SumCalculator of them."""
         calcs = list(model.mixer.calcs) if isinstance(model, SumCalculator) else [model]
-        lj = [c for c in calcs if isinstance(c, CustomLennardJones)]
-        ew = [c for c in calcs if isinstance(c, CustomEwald)]
-        other = [c for c in calcs if not isinstance(c, (CustomLennardJones, CustomEwald))]
+        lj = [c for c in calcs if isinstance(c, LennardJones)]
+        ew = [c for c in calcs if isinstance(c, Ewald)]
+        other = [c for c in calcs if not isinstance(c, (LennardJones, Ewald))]
         if other or len(lj) > 1 or len(ew) > 1:
             raise ValueError(
-                "Incremental energies are only available for CustomLennardJones and/or "
-                f"CustomEwald models; got {[type(c).__name__ for c in calcs]}."
+                "Incremental energies are only available for LennardJones and/or "
+                f"Ewald models; got {[type(c).__name__ for c in calcs]}."
             )
         return cls(lj[0] if lj else None, ew[0] if ew else None)
 
@@ -230,7 +230,7 @@ class IncrementalClassical:
                 f"got {np.round(widths, 2)}. Use automatic_supercell=True."
             )
         if self.ewald is not None:
-            # identical parameters and k-grid as CustomEwald
+            # identical parameters and k-grid as Ewald
             self.ewald._tune_ewald_parameters(self.cell)
             self.alpha = float(self.ewald.alpha)
             nx, ny, nz = self.ewald.grid_limits

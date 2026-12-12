@@ -219,11 +219,11 @@ def load_model(args, framework):
     if spec == "classical":
         from ase.calculators import mixing
 
-        from flames.calculators.ewald import CustomEwald
-        from flames.calculators.lennard_jones import CustomLennardJones
+        from flames.calculators.ewald import Ewald
+        from flames.calculators.lennard_jones import LennardJones
         from flames.charges import has_charges
 
-        lj = CustomLennardJones(args.force_field, vdw_cutoff=args.cutoff, shifted=True)
+        lj = LennardJones(args.force_field, vdw_cutoff=args.cutoff, shifted=True)
         if not has_charges(framework):
             print(
                 "WARNING: --model classical with a framework without charges: Lennard-Jones only, no "
@@ -231,7 +231,7 @@ def load_model(args, framework):
                 flush=True,
             )
             return mixing.SumCalculator([lj]), True
-        return mixing.SumCalculator([lj, CustomEwald(cutoff=args.cutoff, precision=1e-6)]), True
+        return mixing.SumCalculator([lj, Ewald(cutoff=args.cutoff, precision=1e-6)]), True
     fairchem = spec.startswith("fairchem:") or os.path.basename(spec).lower().startswith("uma")
     path = resolve_model_path(spec.removeprefix("fairchem:").removeprefix("mace:"))
     if fairchem:

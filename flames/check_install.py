@@ -71,21 +71,21 @@ def run_short_gcmc(steps: int = 200) -> float:
     from ase.data import vdw_radii
 
     from flames.adsorbate import Adsorbate
-    from flames.calculators.ewald import CustomEwald
-    from flames.calculators.lennard_jones import CustomLennardJones
+    from flames.calculators.ewald import Ewald
+    from flames.calculators.lennard_jones import LennardJones
     from flames.cbmc import CBMCBias
     from flames.gcmc import GCMC
 
     co2 = Adsorbate.from_raspa("CO2")
     model = mixing.SumCalculator(
         [
-            CustomLennardJones("UFF", vdw_cutoff=7.9, shifted=True),
-            CustomEwald(cutoff=7.9, precision=1e-5),
+            LennardJones("UFF", vdw_cutoff=7.9, shifted=True),
+            Ewald(cutoff=7.9, precision=1e-5),
         ]
     )
     with tempfile.TemporaryDirectory() as tmp:
         g = GCMC(
-            model=model,
+            calculator=model,
             framework_atoms=small_framework(),
             adsorbates=co2,
             temperature=300.0,
