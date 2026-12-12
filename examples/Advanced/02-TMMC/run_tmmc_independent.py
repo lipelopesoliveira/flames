@@ -169,7 +169,6 @@ for i in range(args.EquilibrationCycles):
         nsteps=args.MDSteps, time_step=0.5, ensemble="NPT", thermostat="MTK", movie_interval=100
     )
 
-md_traj = Trajectory(f"Trajectory_{args.NMolecules:04d}.traj", "w")
 
 gcmc.md(
     nsteps=args.MDProdSteps,
@@ -178,7 +177,7 @@ gcmc.md(
     thermostat="MTK",
     movie_interval=100,
     set_momenta=False,
-    trajectory_file=md_traj,
+    trajectory_file=f"Trajectory_{args.NMolecules:04d}.traj",
 )
 
 

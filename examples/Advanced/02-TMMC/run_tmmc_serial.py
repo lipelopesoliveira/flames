@@ -176,8 +176,6 @@ for NMolecules in range(args.MaxMolecules + 1):
             nsteps=args.MDSteps, time_step=0.5, ensemble="NPT", thermostat="MTK", movie_interval=100
         )
 
-    md_traj = Trajectory(f"Trajectory_{NMolecules:04d}.traj", "w")
-
     gcmc.md(
         nsteps=args.MDProdSteps,
         time_step=0.5,
@@ -185,7 +183,7 @@ for NMolecules in range(args.MaxMolecules + 1):
         thermostat="MTK",
         movie_interval=100,
         set_momenta=False,
-        trajectory_file=md_traj,
+        trajectory_file=f"Trajectory_{args.NMolecules:04d}.traj",
     )
 
     tmmc = TMMC(

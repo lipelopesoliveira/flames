@@ -288,7 +288,9 @@ class GCMC(BaseSimulator):
             # recomputed on the supercell by BaseSimulator, so it cannot be used here)
             reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
             if bias_charges is not None:
-                self.cbmc.framework_charges = map_to_supercell(bias_charges, given_framework, self.framework)
+                self.cbmc.framework_charges = map_to_supercell(
+                    bias_charges, given_framework, self.framework
+                )
             self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
         self.movements: dict = {
