@@ -5,8 +5,11 @@ import math
 import numpy as np
 from ase import units
 from ase.calculators.calculator import Calculator, all_changes
+from ase.data import chemical_symbols
 from numba import get_num_threads, njit, prange
 from vesin import NeighborList
+
+from flames.forcefield import ForceField, ForceFieldError, load_force_field
 
 
 @njit(fastmath=True, parallel=False, cache=True)
@@ -353,10 +356,20 @@ class LennardJones(Calculator):
         Default is ``30000``.
     """
 
-    def __init__(self, lj_parameters: dict, **kwargs) -> None:
+    def __init__(
+        self,
+        lj_parameters: str | ForceField | dict[str, dict[str, float]],
+        **kwargs,
+    ) -> None:
         super().__init__(**kwargs)
 
-        self.lj_params: dict = lj_parameters
+        force_field = load_force_field(lj_parameters)
+        self.lj_params = {}
+        for label in (*force_field, *chemical_symbols[1:]):
+            try:
+                self.lj_params[label] = force_field[label]
+            except ForceFieldError:
+                continue
         self.vdw_cutoff = float(self.parameters.get("vdw_cutoff", 12.0))  # type: ignore
         self.shifted = bool(self.parameters.get("shifted", False))  # type: ignore
         self.parallel_pair_threshold = int(
@@ -450,10 +463,15 @@ class LennardJones(Calculator):
 
         if labels is None:
             for sym in symbols:
-                type_ids.append(self.label_to_type[sym])
+                key = sym
+                if key not in self.label_to_type:
+                    raise ForceFieldError(f"atom type {key!r} is not defined in the force field")
+                type_ids.append(self.label_to_type[key])
         else:
             for lbl, sym in zip(labels.tolist(), symbols):
                 key = lbl if lbl in self.label_to_type else sym
+                if key not in self.label_to_type:
+                    raise ForceFieldError(f"atom type {key!r} is not defined in the force field")
                 type_ids.append(self.label_to_type[key])
 
         atom_types = np.array(type_ids, dtype=np.int32)
@@ -464,53 +482,6 @@ class LennardJones(Calculator):
         self._cached_atom_types = atom_types
 
         return atom_types
-
-    def calculate(self, atoms=None, properties=None, system_changes=all_changes) -> None:
-        r"""
-        Compute the periodic Lennard-Jones energy and optional per-atom energies.
-
-        Uses the cached Vesin neighbor list and dispatches to a total-energy-only kernel
-        unless ``"energies"`` is explicitly requested in ``properties``.
-
-        Parameters
-        ----------
-        atoms : ase.Atoms, optional
-            Atomic structure on which to evaluate the Lennard-Jones energy.
-        properties : list of str, optional
-            Properties to calculate. Defaults to ``self.implemented_properties``.
-        system_changes : list of str, optional
-            Changes made to the ``atoms`` object since the last calculation.
-        """
-    def __init__(self, lj_parameters, **kwargs):
-        """
-        Parameters
-        ----------
-        lj_parameters : dict, str or ForceField
-            Dictionary containing the Lennard-Jones parameters, or a force field accepted by
-            :func:`flames.forcefield.load_force_field` (``"UFF"``, a RASPA directory, a JSON file).
-            The parameters should be in the form:
-            "O": {
-                "sigma": 3.03315,  # In Angstroms
-                "epsilon": 48.1581 # In Kelvin
-                }
-        vdw_cutoff : float, optional
-            Cutoff distance for the van der Waals interactions.
-            Default is 12.0 Angstroms.
-        shifted : bool, optional
-            Whether to apply a shift to the potential
-            to ensure it goes to zero at the cutoff.
-        """
-
-        Calculator.__init__(self, **kwargs)
-
-        if not isinstance(lj_parameters, dict):
-            from flames.forcefield import load_force_field
-
-            lj_parameters = load_force_field(lj_parameters)
-        self.lj_params = lj_parameters
-        self.vdw_cutoff = kwargs.get("vdw_cutoff", 12.0)
-        self.shifted = kwargs.get("shifted", False)
-        self.implemented_properties = ["energy", "energies", "lennard_jones_energy"]
 
     def calculate(
         self,

@@ -1,13 +1,13 @@
-"""Fast overlap check and single-molecule (incremental) energies for CustomLennardJones + CustomEwald."""
+"""Fast overlap check and single-molecule (incremental) energies for LennardJones + Ewald."""
 
 import numpy as np
 import pytest
 from ase.calculators import mixing
 from ase.data import vdw_radii
 
-from flames.calculators.ewald import CustomEwald
+from flames.calculators.ewald import Ewald
 from flames.calculators.incremental import IncrementalClassical
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.lennard_jones import LennardJones
 from flames.gcmc import GCMC
 from flames.operations import check_overlap_vesin
 
@@ -15,9 +15,9 @@ from .conftest import ZeroModel, co2_adsorbate, co2_atoms, lj_parameters
 
 
 def classical_model(ewald=True):
-    calcs = [CustomLennardJones(lj_parameters(), vdw_cutoff=7.9, shifted=True)]
+    calcs = [LennardJones(lj_parameters(), vdw_cutoff=7.9, shifted=True)]
     if ewald:
-        calcs.append(CustomEwald(cutoff=7.9, precision=1e-6))
+        calcs.append(Ewald(cutoff=7.9, precision=1e-6))
     return mixing.SumCalculator(calcs)
 
 
@@ -82,7 +82,7 @@ def test_incremental_energies_match_full(toy_framework):
 
 def _gcmc(framework, model, tmp_path, **kw):
     return GCMC(
-        model=model,
+        calculator=model,
         framework_atoms=framework,
         adsorbates=[co2_adsorbate()],
         temperature=300.0,

@@ -13,7 +13,7 @@ from ase.data import vdw_radii
 from ase.io import read
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.combined import NonBonded
+from flames.calculators.non_bonded import NonBonded
 from flames.gcmc import GCMC
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -86,7 +86,8 @@ gcmc = GCMC(
     device="cpu",
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
-    save_frequency=1,
+    save_every=100,
+    print_every=1,
     debug=False,
     output_to_file=True,
     random_seed=42,

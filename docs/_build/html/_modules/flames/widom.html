@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../_static/logo-light-mode.png" as="image">
         <link rel="prefetch" href="../../_static/logo-dark-mode.png" as="image">
 
-    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 7.3.7 and Furo 2025.12.19 -->
         <title>flames.widom - FLAMES v0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
@@ -226,6 +226,12 @@
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials: Advanced</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorials/advanced/hybrid_gcmc_md_mixed_calc.html">Mixed calculators for GCMC/MD simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorials/advanced/hybrid_tmmc_md.html">Hybrid TMMC/MD Simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorials/advanced/cbmc_gctmmc.html">CBMC and GC-TMMC for ultramicroporous materials</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Theoretical Background</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../theoretical_background/widom.html">Widom test particle insertion method</a></li>
@@ -247,6 +253,8 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://raw.githubusercontent.com/lipelopesoliveira/flames/main/LICENSE">License</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/lipelopesoliveira/flames">GitHub Repository</a></li>
 </ul>
@@ -286,6 +294,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">ase</span>
@@ -293,6 +302,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">calculator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames</span><span class="w"> </span><span class="kn">import</span> <span class="n">VERSION</span>
@@ -300,7 +310,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.base_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSimulator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">WidomLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_overlap_vesin</span><span class="p">,</span> <span class="n">random_mol_insertion</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">flames.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">random_n_splits</span>
 
 
 <div class="viewcode-block" id="Widom">
@@ -403,13 +412,13 @@
         <span class="n">adsorbate_atoms</span><span class="p">:</span> <span class="n">Adsorbate</span><span class="p">,</span>
         <span class="n">temperature</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">calculator</span><span class="p">:</span> <span class="n">calculator</span><span class="o">.</span><span class="n">Calculator</span><span class="p">,</span>
-        <span class="n">vdw_radii</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-        <span class="n">adsorbate_calculator</span><span class="p">:</span> <span class="n">calculator</span><span class="o">.</span><span class="n">Calculator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">framework_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">adsorbate_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">vdw_radii</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
         <span class="n">vdw_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.6</span><span class="p">,</span>
         <span class="n">overlap_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">adsorbate_calculator</span><span class="p">:</span> <span class="n">calculator</span><span class="o">.</span><span class="n">Calculator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">max_deltaE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.555</span><span class="p">,</span>
+        <span class="n">save_every</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="n">print_every</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">,</span>
         <span class="n">save_snapshots</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">save_rejected</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
@@ -433,12 +442,12 @@
             <span class="n">temperature</span><span class="o">=</span><span class="n">temperature</span><span class="p">,</span>
             <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
             <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
-            <span class="n">framework_energy</span><span class="o">=</span><span class="n">framework_energy</span><span class="p">,</span>
-            <span class="n">adsorbate_energy</span><span class="o">=</span><span class="n">adsorbate_energy</span><span class="p">,</span>
             <span class="n">vdw_radii</span><span class="o">=</span><span class="n">vdw_radii</span><span class="p">,</span>
             <span class="n">vdw_factor</span><span class="o">=</span><span class="n">vdw_factor</span><span class="p">,</span>
             <span class="n">overlap_tolerance</span><span class="o">=</span><span class="n">overlap_tolerance</span><span class="p">,</span>
             <span class="n">max_deltaE</span><span class="o">=</span><span class="n">max_deltaE</span><span class="p">,</span>
+            <span class="n">save_every</span><span class="o">=</span><span class="n">save_every</span><span class="p">,</span>
+            <span class="n">print_every</span><span class="o">=</span><span class="n">print_every</span><span class="p">,</span>
             <span class="n">save_rejected</span><span class="o">=</span><span class="n">save_rejected</span><span class="p">,</span>
             <span class="n">output_to_file</span><span class="o">=</span><span class="n">output_to_file</span><span class="p">,</span>
             <span class="n">output_folder</span><span class="o">=</span><span class="n">output_folder</span><span class="p">,</span>
@@ -459,27 +468,21 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">minimum_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">base_iteration</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span> <span class="o">=</span> <span class="p">{</span><span class="n">adsorbate_atoms</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">boltz_fac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_counts</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_e_boltz</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">kH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_kH</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kH</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kH_std_dv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dH</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dH_std_dv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">kH_std_dv</span> <span class="o">=</span> <span class="mf">0.0</span>
-
-        <span class="c1"># Compute the enthalpy of adsorption (ΔH^0)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">dH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_dH</span><span class="p">()</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">dH_std_dv</span> <span class="o">=</span> <span class="mf">0.0</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">MAX_ENERGY_ERROR</span> <span class="o">=</span> <span class="mf">1e5</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">MAX_ENERGY_ERROR</span> <span class="o">=</span> <span class="mf">1e10</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">save_snapshots</span> <span class="o">=</span> <span class="n">save_snapshots</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">save_only_adsorbate</span> <span class="o">=</span> <span class="n">save_only_adsorbate</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Post-initialization to set up the Widom simulation.</span>
-<span class="sd">        """</span>
 
         <span class="c1"># Check if there is only on adsorbate molecule</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
@@ -487,49 +490,105 @@
                 <span class="s2">"Widom insertion method currently supports only one adsorbate molecule."</span>
             <span class="p">)</span>
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">int_energy_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get the list of interaction energies for the current simulation.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">            np.ndarray: The list of interaction energies for the current simulation.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">boltz_fac</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get the Boltzmann factors for the current interaction energy list.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">            np.ndarray: The Boltzmann factors for the current interaction energy list.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">non_overlapped_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get the number of non-overlapped insertions in the current simulation.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">            int: The number of non-overlapped insertions in the current simulation.</span>
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="nb">len</span><span class="p">([</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span> <span class="k">if</span> <span class="n">e</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">MAX_ENERGY_ERROR</span><span class="p">])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_record_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">deltaE</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Record a single insertion energy and update O(1) running block sums.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">            deltaE: float</span>
+<span class="sd">                The insertion energy to record.</span>
+<span class="sd">        """</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">)</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">deltaE</span><span class="p">)</span>
+
+        <span class="n">w</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="n">deltaE</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_counts</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">+=</span> <span class="n">w</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_e_boltz</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">+=</span> <span class="n">deltaE</span> <span class="o">*</span> <span class="n">w</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_compute_kH</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute the Henry coefficient (kH) using the Boltzmann factors.</span>
 
 <span class="sd">        kH = β &lt;exp(-β ΔE)&gt; / ρ [mol kg-1 Pa-1]</span>
 
+<span class="sd">        where ρ is the framework density in kg/m3.</span>
+
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">            float: The Henry coefficient in mol kg-1 Pa-1</span>
 <span class="sd">        """</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">0.0</span>
 
+        <span class="n">mean_boltz</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">/</span> <span class="n">n</span>
         <span class="k">return</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">boltz_fac</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">J</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">mol</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">framework_density</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">beta</span>
+            <span class="o">*</span> <span class="n">mean_boltz</span>
+            <span class="o">*</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">J</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">mol</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">framework_density</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">))</span>  <span class="c1"># 1e3 converts kg/m3 to g/cm3</span>
         <span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_kH_std</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_kH_std</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute the standard deviation of the Henry coefficient (kH) using the Boltzmann factors.</span>
 
 <span class="sd">        kH = β &lt;exp(-β ΔE)&gt; / ρ [mol kg-1 Pa-1]</span>
 
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        n : int, optional</span>
-<span class="sd">            Number of splits for cross-validation to estimate the standard deviation (default is 5).</span>
+<span class="sd">        It uses _n_splits to compute the standard deviation of the Henry coefficient.</span>
+
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">            float: The standard deviation of the Henry coefficient in mol kg-1 Pa-1</span>
 <span class="sd">        """</span>
 
-        <span class="c1"># Calculate standard deviation using cross-validation</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span><span class="p">:</span>
             <span class="k">return</span> <span class="mf">0.0</span>
 
-        <span class="n">cv_boltz_fac</span> <span class="o">=</span> <span class="n">random_n_splits</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">boltz_fac</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span><span class="p">)</span>
+        <span class="n">block_means</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_block_counts</span>
 
-        <span class="k">return</span> <span class="p">(</span>
+        <span class="n">kH_blocks</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">beta</span>
-            <span class="o">*</span> <span class="n">cv_boltz_fac</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-            <span class="o">*</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">J</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span><span class="p">)</span>
-            <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">framework_density</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">)</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+            <span class="o">*</span> <span class="n">block_means</span>
+            <span class="o">*</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">J</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">mol</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">framework_density</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">))</span>  <span class="c1"># 1e3 converts kg/m3 to g/cm3</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">kH_blocks</span><span class="o">.</span><span class="n">std</span><span class="p">())</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_compute_dH</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -541,40 +600,35 @@
 <span class="sd">        -------</span>
 <span class="sd">            float: The ΔH^0 energy in kJ/mol</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">boltz_fac</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">boltz_fac</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-            <span class="o">-</span> <span class="n">units</span><span class="o">.</span><span class="n">kB</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span>
-        <span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">kJ</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span><span class="p">)</span>
+        <span class="n">sum_boltz</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_dH_std</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">sum_boltz</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">0.0</span>
+
+        <span class="n">sum_e_boltz</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_e_boltz</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+
+        <span class="k">return</span> <span class="p">((</span><span class="n">sum_e_boltz</span> <span class="o">/</span> <span class="n">sum_boltz</span><span class="p">)</span> <span class="o">-</span> <span class="n">units</span><span class="o">.</span><span class="n">kB</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">kJ</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compute_dH_std</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute the standard deviation of the enthalpy of adsorption (ΔH^0) using the integral energy list and Boltzmann factors.</span>
 
 <span class="sd">        ΔH^0 = &lt; ΔE * exp(-β ΔE) &gt; / &lt;exp(-β ΔE)&gt; - kB.T # [kJ/mol]</span>
 
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        n : int, optional</span>
-<span class="sd">            Number of splits for cross-validation to estimate the standard deviation (default is 5).</span>
+<span class="sd">        It uses _n_splits to compute the standard deviation of the enthalpy of adsorption.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">            float: The standard deviation of ΔH^0 energy in kJ/mol</span>
 <span class="sd">        """</span>
 
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">):</span>
             <span class="k">return</span> <span class="mf">0.0</span>
 
-        <span class="n">cv_int_energy_list</span> <span class="o">=</span> <span class="n">random_n_splits</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span><span class="p">)</span>
-        <span class="n">cv_boltz_fac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="n">cv_int_energy_list</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="p">(</span>
-                <span class="p">(</span><span class="n">cv_int_energy_list</span> <span class="o">*</span> <span class="n">cv_boltz_fac</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">cv_boltz_fac</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-                <span class="o">-</span> <span class="n">units</span><span class="o">.</span><span class="n">kB</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span>
-            <span class="p">)</span>
-            <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">kJ</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span><span class="p">)</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+        <span class="n">dH_blocks</span> <span class="o">=</span> <span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_e_boltz</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span><span class="p">)</span> <span class="o">-</span> <span class="n">units</span><span class="o">.</span><span class="n">kB</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span>
+            <span class="n">units</span><span class="o">.</span><span class="n">kJ</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">dH_blocks</span><span class="o">.</span><span class="n">std</span><span class="p">())</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_save_rejected_if_enabled</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">atoms_trial</span><span class="p">:</span> <span class="n">ase</span><span class="o">.</span><span class="n">Atoms</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -625,26 +679,16 @@
 
 <div class="viewcode-block" id="Widom.update_statistics">
 <a class="viewcode-back" href="../../input_description/widom.html#flames.widom.Widom.update_statistics">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">deltaE</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Update the statistics of the Widom insertion method after a new insertion.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        deltaE : float</span>
-<span class="sd">            The change in energy associated with the latest insertion.</span>
 <span class="sd">        """</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">,</span> <span class="n">deltaE</span><span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">boltz_fac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">)</span>
-
         <span class="bp">self</span><span class="o">.</span><span class="n">kH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_kH</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_dH</span><span class="p">()</span>
 
         <span class="c1"># Calculate standard deviation using cross-validation</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">kH_std_dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_kH_std</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">dH_std_dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_dH_std</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kH_std_dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_kH_std</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dH_std_dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_dH_std</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Widom.save_results">
@@ -664,7 +708,7 @@
             <span class="s2">"random_seed"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">random_seed</span><span class="p">,</span>
             <span class="s2">"enlapsed_time_hours"</span><span class="p">:</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
             <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
-            <span class="s2">"total_insertions"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">),</span>
+            <span class="s2">"total_insertions"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">),</span>
             <span class="s2">"temperature_K"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
             <span class="s2">"henry_coefficient_mol_kg-1_Pa-1"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">kH</span><span class="p">,</span>
             <span class="s2">"henry_coefficient_std_mol_kg-1_Pa-1"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">kH_std_dv</span><span class="p">,</span>
@@ -688,21 +732,34 @@
 
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Restarting simulation..."</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"int_energy_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">P</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">.npy"</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="c1"># Check if the energy file exists</span>
+        <span class="n">energy_file_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"int_energy_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">P</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">.npy"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">energy_file_path</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No saved state found at </span><span class="si">{</span><span class="n">energy_file_path</span><span class="si">}</span><span class="s2">. Starting a new simulation."</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"No saved state found at </span><span class="si">{</span><span class="n">energy_file_path</span><span class="si">}</span><span class="s2">. Starting a new simulation."</span>
+            <span class="p">)</span>
+            <span class="k">return</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">boltz_fac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">)</span>
+        <span class="n">loaded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">energy_file_path</span><span class="p">)</span>
 
-        <span class="c1"># Set the base iteration to the length of the uptake list</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">base_iteration</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">int_energy_list</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">base_iteration</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">dH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_dH</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">dH_std_dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_dH_std</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+        <span class="c1"># Rebuild the 5 round-robin block accumulators in one pass</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_counts</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_e_boltz</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">kH</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_kH</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">kH_std_dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_kH_std</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span><span class="p">):</span>
+            <span class="n">chunk</span> <span class="o">=</span> <span class="n">loaded</span><span class="p">[</span><span class="n">b</span> <span class="p">::</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_splits</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="n">chunk</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_block_counts</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">size</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_boltz</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_block_sum_e_boltz</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">update_statistics</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">print_restart_info</span><span class="p">()</span></div>
 
 
@@ -723,11 +780,10 @@
 <span class="sd">            The trial configuration after the insertion attempt.</span>
 <span class="sd">        """</span>
 
-        <span class="c1"># Ensure atoms_trial is always defined so it can be returned in failure cases</span>
-        <span class="n">atoms_trial</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">framework</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-
         <span class="n">atoms_trial</span> <span class="o">=</span> <span class="n">random_mol_insertion</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">framework</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">structure</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">framework</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">structure</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">overlaped</span> <span class="o">=</span> <span class="n">check_overlap_vesin</span><span class="p">(</span>
@@ -737,7 +793,7 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms_framework</span><span class="p">,</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms_framework</span> <span class="o">+</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbate_atoms</span><span class="o">.</span><span class="n">values</span><span class="p">())),</span>
             <span class="p">),</span>
-            <span class="n">vdw_radii</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">vdw</span><span class="p">,</span>
+            <span class="n">vdw_radii</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">vdw_radii</span><span class="p">,</span>
             <span class="n">overlap_tolerance</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">overlap_tolerance</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -779,43 +835,58 @@
 
         <span class="n">deltaE</span><span class="p">,</span> <span class="n">atoms_trial</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">try_insertion</span><span class="p">()</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">_record_energy</span><span class="p">(</span><span class="n">deltaE</span><span class="p">)</span>
+
         <span class="bp">self</span><span class="o">.</span><span class="n">_save_minimum_configuration</span><span class="p">(</span><span class="n">deltaE</span><span class="p">,</span> <span class="n">atoms_trial</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_snapshots</span><span class="p">:</span>
+        <span class="c1"># Only save energy list (and optional snapshot) on save_every</span>
+        <span class="k">if</span> <span class="n">actual_iteration</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_every</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_snapshots</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_save_trajectory</span><span class="p">(</span>
+                    <span class="n">atoms</span><span class="o">=</span><span class="p">(</span>
+                        <span class="n">atoms_trial</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">n_atoms_framework</span> <span class="p">:]</span>
+                        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_only_adsorbate</span>
+                        <span class="k">else</span> <span class="n">atoms_trial</span>
+                    <span class="p">),</span>
+                <span class="p">)</span>
 
-            <span class="bp">self</span><span class="o">.</span><span class="n">_save_trajectory</span><span class="p">(</span>
-                <span class="n">actual_iteration</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-                <span class="n">atoms</span><span class="o">=</span><span class="p">(</span>
-                    <span class="n">atoms_trial</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">n_atoms_framework</span> <span class="p">:]</span>
-                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_only_adsorbate</span>
-                    <span class="k">else</span> <span class="n">atoms_trial</span>
-                <span class="p">),</span>
-            <span class="p">)</span>  <span class="c1"># type: ignore</span>
-
-        <span class="c1"># Append int_energy_list</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">update_statistics</span><span class="p">(</span><span class="n">deltaE</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span><span class="p">()</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">print_iteration_info</span><span class="p">(</span>
-            <span class="p">[</span>
-                <span class="n">actual_iteration</span><span class="p">,</span>
-                <span class="n">deltaE</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
-                <span class="n">deltaE</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">kJ</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span><span class="p">),</span>  <span class="c1"># type: ignore</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">kH</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">dH</span><span class="p">,</span>
-                <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">step_time_start</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">(),</span>
-            <span class="p">],</span>
-        <span class="p">)</span></div>
+        <span class="c1"># Only calculate statistics and print on print_every (O(1))</span>
+        <span class="k">if</span> <span class="n">actual_iteration</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">print_every</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">update_statistics</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">print_iteration_info</span><span class="p">(</span>
+                <span class="p">[</span>
+                    <span class="n">actual_iteration</span><span class="p">,</span>
+                    <span class="n">deltaE</span><span class="p">,</span>
+                    <span class="n">deltaE</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">kJ</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span><span class="p">),</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">kH</span><span class="p">,</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">dH</span><span class="p">,</span>
+                    <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">step_time_start</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">(),</span>
+                <span class="p">],</span>
+            <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Widom.run">
 <a class="viewcode-back" href="../../input_description/widom.html#flames.widom.Widom.run">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">N</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Run the Widom insertion method for N iterations.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        N : int</span>
+<span class="sd">            The number of iterations to run.</span>
+<span class="sd">        """</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">print_run_header</span><span class="p">()</span>
 
         <span class="k">for</span> <span class="n">iteration</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">disable</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_file</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Widom Step"</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">iteration</span><span class="p">)</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">iteration</span><span class="p">)</span>
+
+        <span class="c1"># Ensure final statistics and state are always synced when N % freq != 0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">update_statistics</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">N</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="p">(</span><span class="n">N</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_iteration</span><span class="p">)</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_every</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span><span class="p">()</span></div>
 </div>
 
 </pre></div>
@@ -858,7 +929,7 @@
     </aside>
   </div>
 </div><script src="../../_static/documentation_options.js?v=1dd76d02"></script>
-    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

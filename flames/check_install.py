@@ -39,7 +39,7 @@ def _version(module: str) -> str:
             "mace": "mace-torch",
         }
         return version(dist.get(module, module))
-    except Exception:
+    except Exception:  # noqa: BLE001
         mod = importlib.import_module(module)
         return getattr(mod, "__version__", "?")
 
@@ -71,21 +71,21 @@ def run_short_gcmc(steps: int = 200) -> float:
     from ase.data import vdw_radii
 
     from flames.adsorbate import Adsorbate
-    from flames.calculators.ewald import CustomEwald
-    from flames.calculators.lennard_jones import CustomLennardJones
+    from flames.calculators.ewald import Ewald
+    from flames.calculators.lennard_jones import LennardJones
     from flames.cbmc import CBMCBias
     from flames.gcmc import GCMC
 
     co2 = Adsorbate.from_raspa("CO2")
     model = mixing.SumCalculator(
         [
-            CustomLennardJones("UFF", vdw_cutoff=7.9, shifted=True),
-            CustomEwald(cutoff=7.9, precision=1e-5),
+            LennardJones("UFF", vdw_cutoff=7.9, shifted=True),
+            Ewald(cutoff=7.9, precision=1e-5),
         ]
     )
     with tempfile.TemporaryDirectory() as tmp:
         g = GCMC(
-            model=model,
+            calculator=model,
             framework_atoms=small_framework(),
             adsorbates=co2,
             temperature=300.0,
@@ -105,7 +105,7 @@ def run_short_gcmc(steps: int = 200) -> float:
             incremental_energy=True,
             incremental_check_every=50,
         )
-        g.logger.print_step_info = lambda *a, **k: None
+        setattr(g.logger, "print_step_info", lambda *a, **k: None)
         t0 = time.perf_counter()
         g.run(steps)
         dt = (time.perf_counter() - t0) / steps * 1e3
@@ -147,7 +147,7 @@ def main(argv=None) -> int:
     for mod in ("numpy", "scipy", "ase", "numba", "vesin", "pymser", "gemmi", "pymatgen", "tqdm"):
         try:
             good &= _ok(mod, True, _version(mod))
-        except Exception as err:  # pragma: no cover - reported to the user
+        except Exception as err:  # noqa: BLE001  # pragma: no cover - reported to the user
             good &= _ok(mod, False, str(err))
 
     print("optional components:")
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
             load_molecule(m)
             loaded.append(m)
         good &= _ok("molecules", True, f"{len(mols)} bundled; loaded {', '.join(loaded)}")
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001
         good &= _ok("bundled data", False, f"{type(err).__name__}: {err}")
 
     if not args.quick:
@@ -188,7 +188,7 @@ def main(argv=None) -> int:
         try:
             run_short_gcmc(args.steps)
             good &= _ok("simulation", True)
-        except Exception:
+        except Exception:  # noqa: BLE001
             traceback.print_exc()
             good &= _ok("simulation", False)
 

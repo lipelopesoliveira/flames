@@ -53,6 +53,7 @@ import numpy as np
 from ase import units
 from ase.io import write
 
+from flames.adsorbate import Adsorbate
 from flames.gcmc import GCMC
 
 KJ_MOL_PER_EV = 96.485332
@@ -162,9 +163,9 @@ def merge_gctmmc_states(files) -> dict:
         C[a : a + k] += d["C"]
         e_sum[a : a + k] += d["e_sum"]
         e_count[a : a + k] += d["e_count"]
-        for name in other:
+        for name, value in other.items():
             if f"nother_{name}" in d.files:
-                other[name][a : a + k] += d[f"nother_{name}"]
+                value[a : a + k] += d[f"nother_{name}"]
     beta, p_ref, mol_kg = float(ref["beta"]), float(ref["p_ref_pa"]), float(ref["mol_kg"])
     return {
         "n_min": lo,
@@ -245,14 +246,16 @@ class GCTMMC(GCMC):
     ) -> None:
         super().__init__(*args, **kwargs)
 
+        ads: Adsorbate
         if tmmc_species is None:
             if len(self.adsorbates) != 1:
                 raise ValueError("For mixtures give tmmc_species (the component that defines N).")
             ads = self.adsorbates[0]
         else:
-            ads = next((a for a in self.adsorbates if a.name == tmmc_species), None)
-            if ads is None:
+            selected = next((a for a in self.adsorbates if a.name == tmmc_species), None)
+            if selected is None:
                 raise ValueError(f"tmmc_species {tmmc_species!r} is not one of the adsorbates.")
+            ads = selected
         # insertion and deletion weights are equal (enforced by MoveWeights), as the
         # ln Pi relation above requires
         self.other_names = [a.name for a in self.adsorbates if a.name != ads.name]
@@ -477,7 +480,7 @@ class GCTMMC(GCMC):
         super().run(N)
         self.save_tmmc_state()
 
-    def equilibrate(self, steps: int, others_only: bool = False) -> None:
+    def equilibrate(self, steps: int, others_only: bool = False) -> None:  # type: ignore[override]
         """
         Steps without bias updates or collection (initialisation). The chain is still driven
         into the window. With ``others_only=True`` only the other components are moved, i.e.
@@ -568,7 +571,7 @@ class GCTMMC(GCMC):
         system.positions = pos
         system.wrap()
         self.set_state(system)
-        if getattr(self, "incremental", None) is not None:
+        if self.incremental is not None:
             self.incremental._ref_pos = None
         return shift
 

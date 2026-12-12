@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 
 import ase
+import deprecation
 import numpy as np
 from ase import units
 from ase.build import make_supercell
@@ -27,6 +28,7 @@ from flames.utilities import (
     get_density,
     get_perpendicular_lengths,
 )
+from flames.version import VERSION
 
 
 class BaseSimulator:
@@ -86,9 +88,9 @@ class BaseSimulator:
         This is used to avoid overflow due to problematic calculations. Default is ``1.555`` eV (approx. 150 kJ/mol).
     :type max_deltaE: float, optional
 
-    :param save_frequency:
+    :param save_every:
         Frequency at which to save the simulation state and results. Default is ``100``.
-    :type save_frequency: int, optional
+    :type save_every: int, optional
 
     :param save_rejected:
         If ``True``, saves the rejected moves in a trajectory file. Default is ``False``.
@@ -143,11 +145,12 @@ class BaseSimulator:
         vdw_radii: np.ndarray,
         adsorbate_calculator: calculator.Calculator | None = None,
         framework_energy: float | None = None,
-        adsorbate_energy: float | None = None,
+        adsorbate_energy: float | list[float] | dict[str, float] | None = None,
         vdw_factor: float = 0.6,
         overlap_tolerance: float = 0.0,
         max_deltaE: float = 1.555,
-        save_frequency: int = 100,
+        save_every: int = 100,
+        print_every: int = 100,
         save_rejected: bool = False,
         output_to_file: bool = True,
         output_folder: str | None = None,
@@ -186,7 +189,8 @@ class BaseSimulator:
 
         self.save_rejected = save_rejected
 
-        self.save_every = save_frequency
+        self.save_every = save_every
+        self.print_every = print_every
         self.debug = debug
 
         # -- General definitions for framework and adsorbate --
@@ -220,9 +224,10 @@ class BaseSimulator:
         self.fugacity_coeff = fugacity_coeff
         self.species_weights = species_weights
 
-        # Fugacity from Pa (J/m^3) to eV / m^3
-        phi_total = self.fugacity_coeff if not isinstance(self.fugacity_coeff, dict) else 1.0
-        self.fugacity = (self.P * phi_total * units.J) / units.eV
+        # Fugacity from Pa (J/m^3) to eV / Angs^3
+        self.fugacity_coeff if not isinstance(self.fugacity_coeff, dict) else 1.0
+
+        self.fugacity = self.P * units.Pascal
 
         # Partial fugacities f_i = y_i P phi_i of every component (eV / m^3). The insertion /
         # deletion rules of component i must use f_i (the total P phi would treat every
@@ -230,10 +235,12 @@ class BaseSimulator:
         # `fugacity_coeff` may be a float or {name: phi_i}.
         self.fugacities = {}
         for adsorbate in self.adsorbates:
-            phi = (self.fugacity_coeff.get(adsorbate.name, 1.0)
-                   if isinstance(self.fugacity_coeff, dict) else self.fugacity_coeff)
-            self.fugacities[adsorbate.name] = (
-                adsorbate.mol_fraction * self.P * phi * units.J) / units.eV
+            phi = (
+                self.fugacity_coeff.get(adsorbate.name, 1.0)
+                if isinstance(self.fugacity_coeff, dict)
+                else self.fugacity_coeff
+            )
+            self.fugacities[adsorbate.name] = (adsorbate.mol_fraction * self.P * phi) * units.Pascal
 
         self.beta = 1 / (units.kB * self.T)  # Boltzmann weight, 1 / [eV/K * K]
 
@@ -242,12 +249,15 @@ class BaseSimulator:
             self._get_ideal_supercell() if self.automatic_supercell else np.array([1, 1, 1])
         )
 
-        self.vdw: np.ndarray = (
+        self.vdw_radii: np.ndarray = (
             np.array(vdw_radii) * vdw_factor
         )  # Adjust van der Waals radii to avoid overlap
 
         # Replace any NaN value by 1.5 on self.vdw to avoid potential problems
-        self.vdw[np.isnan(self.vdw)] = 1.5
+        self.vdw_radii[np.isnan(self.vdw_radii)] = 1.5
+
+        # dummy atoms (Z = 0: massless charge sites of TIP4P/TIP5P water) never overlap
+        self.vdw_radii[0] = 0.0
 
         # Allowed overlap distance subtracted from the sum of vdW radii
         self.overlap_tolerance = overlap_tolerance
@@ -304,39 +314,29 @@ class BaseSimulator:
 
         return conv_factors
 
-        # Replace any NaN value by 1.5 on self.vdw to avoid potential problems
-        self.vdw[np.isnan(self.vdw)] = 1.5
-        # dummy atoms (Z = 0: massless charge sites of TIP4P/TIP5P water) never overlap
-        self.vdw[0] = 0.0
-
-        # Use an max deltaE to avoid errors on the model
-        self.max_deltaE = max_deltaE
-
-    def _save_trajectory(self, actual_iteration: int) -> None:
+    def _save_trajectory(self, atoms: ase.Atoms | None = None) -> None:
         """
         Save the trajectory of the simulation to a trajectory file if
         the current iteration is a multiple of the save frequency.
 
         Parameters
-                ----------
-                actual_iteration : int
-                    The current iteration number of the simulation.
+        ----------
+        atoms : ase.Atoms | None
+            The atoms to save to the trajectory. If None, the current system is used.
         """
 
-        if actual_iteration % self.save_every == 0:
+        if atoms is None:
             # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not
-            # support custom arrays. Done on a copy: per-atom arrays in the live system's info
-            # break calculators that compare atoms.info between calls (fairchem/UMA) once N
-            # changes.
-            frame = self.current_system.copy()
-            frame.calc = None
-            if "labels" in frame.arrays:
-                frame.info["labels"] = frame.get_array("labels")
+            # support custom arrays.
+            # Done on a copy: per-atom arrays in the live system's info break calculators that
+            # compare atoms.info between calls (fairchem/UMA) once N changes.
+            atoms = self.current_system.copy()
+            atoms.calc = None
+            if "labels" in atoms.arrays:
+                atoms.info["labels"] = atoms.get_array("labels")
 
-            atoms = atoms if atoms is not None else self.current_system
-
-            with TrajectoryWriter(self.trajectory, mode="a") as traj:
-                traj.write(atoms)  # type: ignore
+        with TrajectoryWriter(self.trajectory, mode="a") as traj:
+            traj.write(atoms)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
         """
@@ -390,7 +390,9 @@ class BaseSimulator:
         return float(np.sum(self.framework.get_masses()) / units.kg)
 
     def set_framework(
-        self, framework_atoms: ase.Atoms, framework_energy: float | None = None,
+        self,
+        framework_atoms: ase.Atoms,
+        framework_energy: float | None = None,
         build_supercell: bool = True,
     ) -> None:
         """
@@ -441,7 +443,7 @@ class BaseSimulator:
     def set_adsorbates(
         self,
         adsorbates: Adsorbate | list[Adsorbate],
-        adsorbate_energy: float | list | dict[str, float] | None = None,
+        adsorbate_energy: float | list[float] | dict[str, float] | None = None,
     ) -> None:
         """
         Set the adsorbate structure for the simulation.
@@ -848,13 +850,18 @@ Start optimizing adsorbate structure...
 
         if update_state:
             self.set_state(new_state)
-            self.set_framework(new_state[: self.n_atoms_framework].copy())  # type: ignore
+            self.set_framework(
+                new_state[: self.n_atoms_framework].copy(), build_supercell=False  # type: ignore
+            )
 
-        self.set_state(new_state)
-        self.set_framework(
-            new_state[: self.n_atoms_framework].copy(), build_supercell=False  # type: ignore
-        )
+        return new_state
 
+    @deprecation.deprecated(
+        deprecated_in="0.5.0",
+        removed_in="0.6.0",
+        current_version=VERSION,
+        details="The npt method is deprecated. Use the md method with ensemble='NPT' instead.",
+    )
     def npt(
         self,
         nsteps,
@@ -969,6 +976,12 @@ Start optimizing adsorbate structure...
 
         return new_state
 
+    @deprecation.deprecated(
+        deprecated_in="0.5.0",
+        removed_in="0.6.0",
+        current_version=VERSION,
+        details="The nvt method is deprecated. Use the md method with ensemble='NVT' instead.",
+    )
     def nvt(
         self,
         nsteps,

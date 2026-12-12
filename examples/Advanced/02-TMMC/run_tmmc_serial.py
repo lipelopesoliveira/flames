@@ -13,7 +13,7 @@ import warnings
 import ase
 import torch
 from ase.data import vdw_radii
-from ase.io import Trajectory, read
+from ase.io import read
 from mace.calculators import MACECalculator
 
 from flames.adsorbate import Adsorbate
@@ -150,7 +150,8 @@ for NMolecules in range(args.MaxMolecules + 1):
         vdw_factor=0.6,
         adsorbate_energy=-467.837350,
         max_deltaE=1.555,
-        save_frequency=100,
+        save_every=100,
+        print_every=1,
         save_rejected=False,
         output_to_file=True,
         fugacity_coeff=1.0,
@@ -175,8 +176,6 @@ for NMolecules in range(args.MaxMolecules + 1):
             nsteps=args.MDSteps, time_step=0.5, ensemble="NPT", thermostat="MTK", movie_interval=100
         )
 
-    md_traj = Trajectory(f"Trajectory_{NMolecules:04d}.traj", "w")
-
     gcmc.md(
         nsteps=args.MDProdSteps,
         time_step=0.5,
@@ -184,7 +183,7 @@ for NMolecules in range(args.MaxMolecules + 1):
         thermostat="MTK",
         movie_interval=100,
         set_momenta=False,
-        trajectory_file=md_traj,
+        trajectory_file=f"Trajectory_{args.NMolecules:04d}.traj",
     )
 
     tmmc = TMMC(
@@ -197,7 +196,8 @@ for NMolecules in range(args.MaxMolecules + 1):
         vdw_radii=vdw_radii,
         adsorbate_energy=-467.837350,
         vdw_factor=0.5,
-        save_frequency=1,
+        save_every=1,
+        print_every=1,
         automatic_supercell=False,
         output_folder=outputFolder,
     )

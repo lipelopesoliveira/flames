@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import datetime
 import json
 import os
 from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 
 import ase
@@ -70,9 +70,13 @@ class TMMC(BaseSimulator):
         Factor to scale the Van der Waals radii. Default is ``0.6``.
     :type vdw_factor: float, optional
 
-    :param save_frequency:
+    :param save_every:
         Frequency at which to save the simulation state and results. Default is ``100``.
-    :type save_frequency: int, optional
+    :type save_every: int, optional
+
+    :param print_every:
+        Frequency at which to print simulation progress. Default is ``100``.
+    :type print_every: int, optional
 
     :param output_to_file:
         If ``True``, writes the output to a file named ``output_{temperature}_{pressure}.out`` in the ``results`` directory. Default is ``True``.
@@ -110,7 +114,8 @@ class TMMC(BaseSimulator):
         framework_energy: float | None = None,
         adsorbate_energy: float | None = None,
         max_deltaE: float = 1.555,
-        save_frequency: int = 100,
+        save_every: int = 100,
+        print_every: int = 100,
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
@@ -136,7 +141,8 @@ class TMMC(BaseSimulator):
             framework_energy=framework_energy,
             adsorbate_energy=adsorbate_energy,
             max_deltaE=max_deltaE,
-            save_frequency=save_frequency,
+            save_every=save_every,
+            print_every=print_every,
             save_rejected=False,
             output_to_file=output_to_file,
             output_folder=output_folder,
@@ -149,7 +155,7 @@ class TMMC(BaseSimulator):
 
         self.logger: TMMCLogger = TMMCLogger(simulation=self, output_file=self.out_file)
 
-        self.start_time = datetime.datetime.now()
+        self.start_time = datetime.now()
 
         # Tracking number of adsorbates per species
         self.n_adsorbates: dict[str, int] = {adsorbate.name: 0 for adsorbate in self.adsorbates}
@@ -168,7 +174,6 @@ class TMMC(BaseSimulator):
 
         # Base iteration for restarting the simulation. This is for tracking the iteration count only
         self._base_iteration: int = 0
-        self.save_frequency: int = save_frequency
 
         # Pre-computed fugacity-independent Boltzmann weights for insertion and deletion moves
         self.insertion_weights: dict[int, list[np.ndarray]] = {}
@@ -247,8 +252,7 @@ class TMMC(BaseSimulator):
                 "temperature_K": self.T,
                 "macrostate": self.n_adsorbates,
                 "n_steps": len(self.volume_list),
-                "enlapsed_time_hours": (datetime.datetime.now() - self.start_time).total_seconds()
-                / 3600,
+                "enlapsed_time_hours": (datetime.now() - self.start_time).total_seconds() / 3600,
             },
         }
 
@@ -274,7 +278,7 @@ class TMMC(BaseSimulator):
         """
         Save the simulation trajectory and generated energies.
         """
-        if iteration % self.save_frequency == 0:
+        if iteration % self.save_every == 0:
 
             macrostate_str = self.get_macrostate_str()
 
@@ -332,7 +336,7 @@ class TMMC(BaseSimulator):
             atoms=atoms_trial,
             group1_indices=np.arange(len(self.current_system)),
             group2_indices=np.arange(len(self.current_system), len(atoms_trial)),
-            vdw_radii=self.vdw,
+            vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
         if overlaped:
@@ -1316,7 +1320,7 @@ class TMMC(BaseSimulator):
                 disable=(self.out_file is None),
                 desc=f"TMMC Insertions on frame {frame_number:05d}",
             ):
-                step_time_start = datetime.datetime.now()
+                step_time_start = datetime.now()
 
                 # Perform a virtual insertion of the adsorbate and record the insertion energy
                 ins_energy, e_new_ins = self.try_virtual_insertion(self.adsorbates[0].tag)
@@ -1341,6 +1345,6 @@ class TMMC(BaseSimulator):
                     step=(iteration + frame_number * N_per_frame),
                     del_energy={self.adsorbates[0].name: del_energy},
                     ins_energy={self.adsorbates[0].name: ins_energy},
-                    step_time=(datetime.datetime.now() - step_time_start).total_seconds(),
+                    step_time=(datetime.now() - step_time_start).total_seconds(),
                 )
         self._save_state()
