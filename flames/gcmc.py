@@ -681,8 +681,7 @@ class GCMC(BaseSimulator):
                 "move_weights": {ads.name: ads.move_weights.__dict__ for ads in self.adsorbates},
                 "mol_fractions": self.mol_fractions,
                 "n_steps": len(self.uptake_list),
-                "enlapsed_time_hours": (datetime.now() - self.start_time).total_seconds()
-                / 3600,
+                "enlapsed_time_hours": (datetime.now() - self.start_time).total_seconds() / 3600,
             },
             "equilibration": {
                 "LLM": self.equilibrated_results.get("LLM", False),

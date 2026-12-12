@@ -247,8 +247,7 @@ class TMMC(BaseSimulator):
                 "temperature_K": self.T,
                 "macrostate": self.n_adsorbates,
                 "n_steps": len(self.volume_list),
-                "enlapsed_time_hours": (datetime.now() - self.start_time).total_seconds()
-                / 3600,
+                "enlapsed_time_hours": (datetime.now() - self.start_time).total_seconds() / 3600,
             },
         }
 
