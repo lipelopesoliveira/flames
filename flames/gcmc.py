@@ -16,6 +16,7 @@ from tqdm import tqdm
 from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
+from flames.calculators.incremental import IncrementalClassical
 from flames.logger import GCMCLogger
 from flames.operations import (
     check_overlap_vesin,
@@ -174,6 +175,8 @@ class GCMC(BaseSimulator):
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
         void_fraction: float = 0.0,
+        incremental_energy: bool = False,
+        incremental_check_every: int = 0,
     ) -> None:
         """
         Initialize the Grand Canonical Monte Carlo (GCMC) simulation.
@@ -218,6 +221,13 @@ class GCMC(BaseSimulator):
 
         self.max_translation = max_translation
         self.max_rotation = max_rotation
+
+        # Single-molecule energy differences instead of full-system energies (classical
+        # LJ / Ewald models only). `incremental_check_every` > 0 compares the running
+        # energy with a full evaluation every that many steps (and resets it).
+        self.incremental = IncrementalClassical.from_model(model) if incremental_energy else None
+        self.incremental_check_every = int(incremental_check_every)
+        self.incremental_max_drift = 0.0
 
         self.movements: dict = {
             "insertion": self.try_insertion,
@@ -1027,14 +1037,17 @@ class GCMC(BaseSimulator):
             return False
 
         # Energy calculation
-        atoms_trial.calc = self.model
-        e_new = atoms_trial.get_potential_energy()
+        ads_name = self.adsorbates[adsorbate].name
+        if self.incremental is not None:
+            d_cross, inc_token = self.incremental.insertion(
+                self.current_system, atoms_trial[len(self.current_system) :]
+            )
+            e_new = self.current_total_energy + self.adsorbate_energy[ads_name] + d_cross
+        else:
+            atoms_trial.calc = self.model
+            e_new = atoms_trial.get_potential_energy()
 
-        deltaE = (
-            e_new
-            - self.current_total_energy
-            - self.adsorbate_energy[self.adsorbates[adsorbate].name]
-        )
+        deltaE = e_new - self.current_total_energy - self.adsorbate_energy[ads_name]
 
         if deltaE < -self.max_deltaE:
             self.logger._print_warning(
@@ -1043,6 +1056,8 @@ class GCMC(BaseSimulator):
 
         # Apply the acceptance criteria for insertion
         if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_new
             self.n_adsorbates[self.adsorbates[adsorbate].name] += 1
@@ -1090,7 +1105,13 @@ class GCMC(BaseSimulator):
         del atoms_trial[ads_indices[0] : ads_indices[-1] + 1]
 
         # Calculate the new potential energy of the trial structure
-        e_new = atoms_trial.get_potential_energy()  # type: ignore
+        if self.incremental is not None:
+            d_cross, inc_token = self.incremental.deletion(
+                self.current_system, np.arange(ads_indices[0], ads_indices[-1] + 1)
+            )
+            e_new = self.current_total_energy - self.adsorbate_energy[mol_name] - d_cross
+        else:
+            e_new = atoms_trial.get_potential_energy()  # type: ignore
 
         deltaE = e_new + self.adsorbate_energy[mol_name] - self.current_total_energy
 
@@ -1102,6 +1123,8 @@ class GCMC(BaseSimulator):
         # Apply the acceptance criteria for deletion
         if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_new
             self.n_adsorbates[mol_name] -= 1
@@ -1160,8 +1183,16 @@ class GCMC(BaseSimulator):
         if overlaped:
             return False
 
-        temp.calc = self.model  # type: ignore
-        e_new = temp.get_potential_energy()
+        if self.incremental is not None:
+            d_move, inc_token = self.incremental.move(
+                self.current_system,
+                np.arange(ads_indices[0], ads_indices[-1] + 1),
+                temp.positions[len(atoms_trial) :],
+            )
+            e_new = self.current_total_energy + d_move
+        else:
+            temp.calc = self.model  # type: ignore
+            e_new = temp.get_potential_energy()
 
         deltaE = e_new - self.current_total_energy
 
@@ -1173,6 +1204,8 @@ class GCMC(BaseSimulator):
         # Apply the acceptance criteria for deletion
         if self._reinsertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
 
+            if self.incremental is not None:
+                self.incremental.commit(temp, inc_token)
             self.current_system = temp.copy()
             self.current_total_energy = e_new
 
@@ -1231,8 +1264,15 @@ class GCMC(BaseSimulator):
         if overlaped:
             return False
 
-        atoms_trial.calc = self.model  # type: ignore
-        e_trial = atoms_trial.get_potential_energy()  # type: ignore
+        if self.incremental is not None:
+            idx = np.arange(ads_indices[0], ads_indices[-1] + 1)
+            d_move, inc_token = self.incremental.move(
+                self.current_system, idx, atoms_trial.positions[idx]
+            )
+            e_trial = self.current_total_energy + d_move
+        else:
+            atoms_trial.calc = self.model  # type: ignore
+            e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
         deltaE = e_trial - self.current_total_energy
 
@@ -1244,6 +1284,8 @@ class GCMC(BaseSimulator):
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Translation", adsorbate_tag=adsorbate_tag
         ):
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_trial
             return True
@@ -1301,8 +1343,15 @@ class GCMC(BaseSimulator):
         if overlaped:
             return False
 
-        atoms_trial.calc = self.model  # type: ignore
-        e_trial = atoms_trial.get_potential_energy()  # type: ignore
+        if self.incremental is not None:
+            idx = np.arange(ads_indices[0], ads_indices[-1] + 1)
+            d_move, inc_token = self.incremental.move(
+                self.current_system, idx, atoms_trial.positions[idx]
+            )
+            e_trial = self.current_total_energy + d_move
+        else:
+            atoms_trial.calc = self.model  # type: ignore
+            e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
         deltaE = e_trial - self.current_total_energy
 
@@ -1314,6 +1363,8 @@ class GCMC(BaseSimulator):
         if self._move_acceptance(
             deltaE=deltaE, movement_name="Rotation", adsorbate_tag=adsorbate_tag
         ):
+            if self.incremental is not None:
+                self.incremental.commit(atoms_trial, inc_token)
             self.current_system = atoms_trial.copy()
             self.current_total_energy = e_trial
             return True
@@ -1657,6 +1708,22 @@ class GCMC(BaseSimulator):
 
         accepted = self.movements[move](adsorbate_tag=ads_tag)
         self.n_movements[move].append(1 if accepted else 0)
+
+        if (
+            self.incremental is not None
+            and self.incremental_check_every > 0
+            and actual_iteration % self.incremental_check_every == 0
+        ):
+            check = self.current_system.copy()
+            check.calc = self.model
+            e_full = check.get_potential_energy()
+            drift = e_full - self.current_total_energy
+            self.incremental_max_drift = max(self.incremental_max_drift, abs(drift))
+            if abs(drift) > 1e-4:
+                self.logger._print_warning(
+                    f"WARNING: incremental energy drift {drift:.3e} eV at step {actual_iteration}; reset."
+                )
+            self.current_total_energy = e_full
 
         self.uptake_list = np.append(self.uptake_list, [list(self.n_adsorbates.values())], axis=0)
         self.total_energy_list.append(self.current_total_energy)
