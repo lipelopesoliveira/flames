@@ -10,6 +10,9 @@ from ase.calculators import calculator
 from ase.io.trajectory import TrajectoryWriter
 from ase.optimize import LBFGS
 
+import deprecation
+
+from flames.version import VERSION
 from flames.adsorbate import Adsorbate
 from flames.ase_utils import (
     crystalOptimization,
@@ -147,7 +150,8 @@ class BaseSimulator:
         vdw_factor: float = 0.6,
         overlap_tolerance: float = 0.0,
         max_deltaE: float = 1.555,
-        save_frequency: int = 100,
+        save_every: int = 100,
+        print_every: int = 100,
         save_rejected: bool = False,
         output_to_file: bool = True,
         output_folder: str | None = None,
@@ -186,7 +190,8 @@ class BaseSimulator:
 
         self.save_rejected = save_rejected
 
-        self.save_every = save_frequency
+        self.save_every = save_every
+        self.print_every = print_every
         self.debug = debug
 
         # -- General definitions for framework and adsorbate --
@@ -249,6 +254,9 @@ class BaseSimulator:
         # Replace any NaN value by 1.5 on self.vdw to avoid potential problems
         self.vdw[np.isnan(self.vdw)] = 1.5
 
+        # dummy atoms (Z = 0: massless charge sites of TIP4P/TIP5P water) never overlap
+        self.vdw[0] = 0.0
+
         # Allowed overlap distance subtracted from the sum of vdW radii
         self.overlap_tolerance = overlap_tolerance
 
@@ -304,39 +312,28 @@ class BaseSimulator:
 
         return conv_factors
 
-        # Replace any NaN value by 1.5 on self.vdw to avoid potential problems
-        self.vdw[np.isnan(self.vdw)] = 1.5
-        # dummy atoms (Z = 0: massless charge sites of TIP4P/TIP5P water) never overlap
-        self.vdw[0] = 0.0
-
-        # Use an max deltaE to avoid errors on the model
-        self.max_deltaE = max_deltaE
-
-    def _save_trajectory(self, actual_iteration: int) -> None:
+    def _save_trajectory(self) -> None:
         """
         Save the trajectory of the simulation to a trajectory file if
         the current iteration is a multiple of the save frequency.
 
         Parameters
-                ----------
-                actual_iteration : int
-                    The current iteration number of the simulation.
+        ----------
+        actual_iteration : int
+            The current iteration number of the simulation.
         """
 
-        if actual_iteration % self.save_every == 0:
-            # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not
-            # support custom arrays. Done on a copy: per-atom arrays in the live system's info
-            # break calculators that compare atoms.info between calls (fairchem/UMA) once N
-            # changes.
-            frame = self.current_system.copy()
-            frame.calc = None
-            if "labels" in frame.arrays:
-                frame.info["labels"] = frame.get_array("labels")
+        # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not
+        # support custom arrays.
+        # Done on a copy: per-atom arrays in the live system's info break calculators that
+        # compare atoms.info between calls (fairchem/UMA) once N changes.
+        frame = self.current_system.copy()
+        frame.calc = None
+        if "labels" in frame.arrays:
+            frame.info["labels"] = frame.get_array("labels")
 
-            atoms = atoms if atoms is not None else self.current_system
-
-            with TrajectoryWriter(self.trajectory, mode="a") as traj:
-                traj.write(atoms)  # type: ignore
+        with TrajectoryWriter(self.trajectory, mode="a") as traj:
+            traj.write(frame)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
         """
@@ -848,13 +845,18 @@ Start optimizing adsorbate structure...
 
         if update_state:
             self.set_state(new_state)
-            self.set_framework(new_state[: self.n_atoms_framework].copy())  # type: ignore
+            self.set_framework(
+                new_state[: self.n_atoms_framework].copy(), build_supercell=False  # type: ignore
+            )
 
-        self.set_state(new_state)
-        self.set_framework(
-            new_state[: self.n_atoms_framework].copy(), build_supercell=False  # type: ignore
+        return new_state
+
+    @deprecation.deprecated(
+        deprecated_in="0.5.0",
+        removed_in="0.6.0",
+        current_version=VERSION,
+        details="The npt method is deprecated. Use the md method with ensemble='NPT' instead."
         )
-
     def npt(
         self,
         nsteps,
@@ -969,6 +971,12 @@ Start optimizing adsorbate structure...
 
         return new_state
 
+    @deprecation.deprecated(
+        deprecated_in="0.5.0",
+        removed_in="0.6.0",
+        current_version=VERSION,
+        details="The nvt method is deprecated. Use the md method with ensemble='NVT' instead."
+        )
     def nvt(
         self,
         nsteps,
