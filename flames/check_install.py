@@ -39,7 +39,7 @@ def _version(module: str) -> str:
             "mace": "mace-torch",
         }
         return version(dist.get(module, module))
-    except Exception:
+    except Exception:  # noqa: BLE001
         mod = importlib.import_module(module)
         return getattr(mod, "__version__", "?")
 
@@ -147,7 +147,7 @@ def main(argv=None) -> int:
     for mod in ("numpy", "scipy", "ase", "numba", "vesin", "pymser", "gemmi", "pymatgen", "tqdm"):
         try:
             good &= _ok(mod, True, _version(mod))
-        except Exception as err:  # pragma: no cover - reported to the user
+        except Exception as err:  # noqa: BLE001  # pragma: no cover - reported to the user
             good &= _ok(mod, False, str(err))
 
     print("optional components:")
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
             load_molecule(m)
             loaded.append(m)
         good &= _ok("molecules", True, f"{len(mols)} bundled; loaded {', '.join(loaded)}")
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001
         good &= _ok("bundled data", False, f"{type(err).__name__}: {err}")
 
     if not args.quick:
@@ -188,7 +188,7 @@ def main(argv=None) -> int:
         try:
             run_short_gcmc(args.steps)
             good &= _ok("simulation", True)
-        except Exception:
+        except Exception:  # noqa: BLE001
             traceback.print_exc()
             good &= _ok("simulation", False)
 

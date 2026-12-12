@@ -162,7 +162,7 @@ def merge_gctmmc_states(files) -> dict:
         C[a : a + k] += d["C"]
         e_sum[a : a + k] += d["e_sum"]
         e_count[a : a + k] += d["e_count"]
-        for name, values in other.items():
+        for name in other.keys():
             if f"nother_{name}" in d.files:
                 other[name][a : a + k] += d[f"nother_{name}"]
     beta, p_ref, mol_kg = float(ref["beta"]), float(ref["p_ref_pa"]), float(ref["mol_kg"])
