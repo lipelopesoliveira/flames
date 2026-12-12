@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, TextIO
 
 from ase import Atoms, units
@@ -289,7 +289,7 @@ def _md_core(
 
     # Initialize dynamics driver
     dyn = dyn_class(**dyn_params)
-    start_time = datetime.now(timezone.utc)
+    start_time = datetime.now()
 
     # Generic Headers
     header = f"""
@@ -346,7 +346,7 @@ def _md_core(
         temp_K = atoms.get_temperature()
         stress = atoms.get_stress(include_ideal_gas=True) / units.GPa
         stress_ave = sum(stress[:3]) / 3.0
-        elapsed_time = (datetime.now(timezone.utc) - start_time).total_seconds()
+        elapsed_time = (datetime.now() - start_time).total_seconds()
         vol = atoms.get_volume()
 
         print(
@@ -370,9 +370,9 @@ def _md_core(
     # Footer
     footer = f"""
 ======================================================================================
-    {ensemble} MD simulation completed at {datetime.now(timezone.utc)}
+    {ensemble} MD simulation completed at {datetime.now()}
     Log file saved to: {log_filename}
-    Total simulation time: {(datetime.now(timezone.utc) - start_time).total_seconds():.2f} seconds
+    Total simulation time: {(datetime.now() - start_time).total_seconds():.2f} seconds
 ======================================================================================
     """
     print(footer, file=out_file, flush=True)

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 import warnings
-from datetime import datetime, timezone
+from datetime import datetime
 
 import ase
 import numpy as np
@@ -251,7 +251,7 @@ class GCMC(BaseSimulator):
         )
 
         self.logger: GCMCLogger = GCMCLogger(simulation=self, output_file=self.out_file)
-        self.start_time = datetime.now(timezone.utc)
+        self.start_time = datetime.now()
         self.save_snapshots = save_snapshots
 
         self._tag_to_adsorbate: dict[int, Adsorbate] = {ads.tag: ads for ads in self.adsorbates}
@@ -681,7 +681,7 @@ class GCMC(BaseSimulator):
                 "move_weights": {ads.name: ads.move_weights.__dict__ for ads in self.adsorbates},
                 "mol_fractions": self.mol_fractions,
                 "n_steps": len(self.uptake_list),
-                "enlapsed_time_hours": (datetime.now(timezone.utc) - self.start_time).total_seconds()
+                "enlapsed_time_hours": (datetime.now() - self.start_time).total_seconds()
                 / 3600,
             },
             "equilibration": {
@@ -1826,7 +1826,7 @@ class GCMC(BaseSimulator):
 
         actual_iteration = iteration + self.base_iteration
 
-        step_time_start = datetime.now(timezone.utc)
+        step_time_start = datetime.now()
 
         # Randomly select a move based on the move weights
         ads_tag, move = self._pick_random_move()
@@ -1868,7 +1868,7 @@ class GCMC(BaseSimulator):
             self.logger.print_step_info(
                 step=actual_iteration,
                 average_ads_energy=self.get_average_ads_energy(),
-                step_time=(datetime.now(timezone.utc) - step_time_start).total_seconds(),
+                step_time=(datetime.now() - step_time_start).total_seconds(),
                 adsorbate_name=ads_name,
             )
 

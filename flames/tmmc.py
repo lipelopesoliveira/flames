@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 import ase
@@ -149,7 +149,7 @@ class TMMC(BaseSimulator):
 
         self.logger: TMMCLogger = TMMCLogger(simulation=self, output_file=self.out_file)
 
-        self.start_time = datetime.now(timezone.utc)
+        self.start_time = datetime.now()
 
         # Tracking number of adsorbates per species
         self.n_adsorbates: dict[str, int] = {adsorbate.name: 0 for adsorbate in self.adsorbates}
@@ -247,7 +247,7 @@ class TMMC(BaseSimulator):
                 "temperature_K": self.T,
                 "macrostate": self.n_adsorbates,
                 "n_steps": len(self.volume_list),
-                "enlapsed_time_hours": (datetime.now(timezone.utc) - self.start_time).total_seconds()
+                "enlapsed_time_hours": (datetime.now() - self.start_time).total_seconds()
                 / 3600,
             },
         }
@@ -1316,7 +1316,7 @@ class TMMC(BaseSimulator):
                 disable=(self.out_file is None),
                 desc=f"TMMC Insertions on frame {frame_number:05d}",
             ):
-                step_time_start = datetime.now(timezone.utc)
+                step_time_start = datetime.now()
 
                 # Perform a virtual insertion of the adsorbate and record the insertion energy
                 ins_energy, e_new_ins = self.try_virtual_insertion(self.adsorbates[0].tag)
@@ -1341,6 +1341,6 @@ class TMMC(BaseSimulator):
                     step=(iteration + frame_number * N_per_frame),
                     del_energy={self.adsorbates[0].name: del_energy},
                     ins_energy={self.adsorbates[0].name: ins_energy},
-                    step_time=(datetime.now(timezone.utc) - step_time_start).total_seconds(),
+                    step_time=(datetime.now() - step_time_start).total_seconds(),
                 )
         self._save_state()
