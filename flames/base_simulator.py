@@ -105,8 +105,15 @@ class BaseSimulator:
 
     :param fugacity_coeff:
         Fugacity coefficient to correct the pressure. Default is ``1.0``.
+        A dict ``{name: phi_i}`` gives one coefficient per component of a mixture.
         Only used if ``criticalTemperature``, ``criticalPressure``, and ``acentricFactor`` are not provided.
-    :type fugacity_coeff: float, optional
+    :type fugacity_coeff: float or dict, optional
+
+    :param species_weights:
+        Probability of choosing each adsorbate for a move, ``{name: weight}`` (normalised). Default
+        ``None``: the mole fractions, as before. Decouples the move frequencies from the gas
+        composition, e.g. for trace CO2 in humid air.
+    :type species_weights: dict or None, optional
 
     :param random_seed:
         Random seed for reproducibility. Default is ``None``.
@@ -139,7 +146,8 @@ class BaseSimulator:
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
-        fugacity_coeff: float = 1.0,
+        fugacity_coeff: float | dict = 1.0,
+        species_weights: dict | None = None,
         void_fraction: float = 1.0,
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
@@ -210,9 +218,22 @@ class BaseSimulator:
         self.P = pressure
 
         self.fugacity_coeff = fugacity_coeff
+        self.species_weights = species_weights
 
         # Fugacity from Pa (J/m^3) to eV / m^3
-        self.fugacity = (self.P * self.fugacity_coeff * units.J) / units.eV
+        phi_total = self.fugacity_coeff if not isinstance(self.fugacity_coeff, dict) else 1.0
+        self.fugacity = (self.P * phi_total * units.J) / units.eV
+
+        # Partial fugacities f_i = y_i P phi_i of every component (eV / m^3). The insertion /
+        # deletion rules of component i must use f_i (the total P phi would treat every
+        # component as pure at the total pressure).
+        # `fugacity_coeff` may be a float or {name: phi_i}.
+        self.fugacities = {}
+        for adsorbate in self.adsorbates:
+            phi = (self.fugacity_coeff.get(adsorbate.name, 1.0)
+                   if isinstance(self.fugacity_coeff, dict) else self.fugacity_coeff)
+            self.fugacities[adsorbate.name] = (
+                adsorbate.mol_fraction * self.P * phi * units.J) / units.eV
 
         self.beta = 1 / (units.kB * self.T)  # Boltzmann weight, 1 / [eV/K * K]
 
@@ -278,11 +299,16 @@ class BaseSimulator:
         """
 
         if actual_iteration % self.save_every == 0:
-            # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not support custom arrays
-            if "labels" in self.current_system.arrays:
-                self.current_system.info["labels"] = self.current_system.get_array("labels")
+            # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not
+            # support custom arrays. Done on a copy: per-atom arrays in the live system's info
+            # break calculators that compare atoms.info between calls (fairchem/UMA) once N
+            # changes.
+            frame = self.current_system.copy()
+            frame.calc = None
+            if "labels" in frame.arrays:
+                frame.info["labels"] = frame.get_array("labels")
 
-            self.trajectory.write(self.current_system)  # type: ignore
+            self.trajectory.write(frame)  # type: ignore
 
     def _save_rejected(self, atoms_trial: ase.Atoms) -> None:
         """
@@ -319,7 +345,8 @@ class BaseSimulator:
         return float(np.sum(self.framework.get_masses()) / units.kg)
 
     def set_framework(
-        self, framework_atoms: ase.Atoms, framework_energy: float | None = None
+        self, framework_atoms: ase.Atoms, framework_energy: float | None = None,
+        build_supercell: bool = True,
     ) -> None:
         """
         Set the framework structure for the simulation.
@@ -330,14 +357,22 @@ class BaseSimulator:
             The new framework structure as an ASE Atoms object.
         framework_energy : float or None, optional
             The energy of the framework in eV. If None, the energy will be calculated using the provided model.
+        build_supercell : bool, optional
+            Repeat ``framework_atoms`` into the automatic supercell (default True, for the input
+            unit cell). Internal updates of the simulated cell (after MD, optimisation or a restart)
+            pass False: their framework already is the supercell, and recomputing the repetition on
+            it (e.g. after an NPT segment shrank a width below 2 x cutoff) would repeat it again and
+            desynchronise the framework from the simulated system.
         """
         self.framework = framework_atoms
         self.framework.set_tags(np.zeros(len(self.framework), dtype=int))
 
-        self.ideal_supercell = self._get_ideal_supercell()
+        if build_supercell:
+            self.ideal_supercell = self._get_ideal_supercell()
 
         if (
-            not np.array_equal(self.ideal_supercell, np.array([1, 1, 1]))
+            build_supercell
+            and not np.array_equal(self.ideal_supercell, np.array([1, 1, 1]))
             and self.automatic_supercell
         ):
             self.framework = make_supercell(self.framework, np.eye(3) * self.ideal_supercell)
@@ -467,10 +502,15 @@ class BaseSimulator:
         move: str
         """
 
-        # Pick a adsorbate based on the mol fractions
-        ads = self.rnd_generator.choice(
-            np.array(self.adsorbates), p=[ads.mol_fraction for ads in self.adsorbates]
-        )
+        # Pick an adsorbate: by default with the mol fractions; `species_weights` decouples the
+        # move frequencies from the gas composition (any fixed choice is valid)
+        if self.species_weights:
+            weights = np.array(
+                [self.species_weights.get(ads.name, 0.0) for ads in self.adsorbates], dtype=float
+            )
+        else:
+            weights = np.array([ads.mol_fraction for ads in self.adsorbates], dtype=float)
+        ads = self.rnd_generator.choice(np.array(self.adsorbates), p=weights / weights.sum())
 
         move = ads.pick_random_move(self.rnd_generator)
 
@@ -531,7 +571,7 @@ Start optimizing framework structure...
         # Remove any constraints from the optimized framework
         optFramework.set_constraint(None)
 
-        self.set_framework(optFramework.copy())
+        self.set_framework(optFramework.copy(), build_supercell=False)
 
     def optimize_adsorbate(self, max_steps: int = 1000, max_force: float = 0.05) -> None:
         """
@@ -716,7 +756,9 @@ Start optimizing adsorbate structure...
             return new_state
 
         self.set_state(new_state)
-        self.set_framework(new_state[: self.n_atoms_framework].copy())  # type: ignore
+        self.set_framework(
+            new_state[: self.n_atoms_framework].copy(), build_supercell=False  # type: ignore
+        )
 
     def npt(
         self,

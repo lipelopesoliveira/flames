@@ -113,8 +113,15 @@ class GCMC(BaseSimulator):
 
     :param fugacity_coeff:
         Fugacity coefficient to correct the pressure. Default is ``1.0``.
+        A dict ``{name: phi_i}`` gives one coefficient per component of a mixture.
         Only used if ``criticalTemperature``, ``criticalPressure``, and ``acentricFactor`` are not provided.
-    :type fugacity_coeff: float, optional
+    :type fugacity_coeff: float or dict, optional
+
+    :param species_weights:
+        Probability of choosing each adsorbate for a move, ``{name: weight}`` (normalised). Default
+        ``None``: the mole fractions, as before. Decouples the move frequencies from the gas
+        composition, e.g. for trace CO2 in humid air.
+    :type species_weights: dict or None, optional
 
     :param random_seed:
         Random seed for reproducibility. Default is ``None`` and will generate a random seed automatically if not provided.
@@ -171,7 +178,8 @@ class GCMC(BaseSimulator):
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
-        fugacity_coeff: float = 1.0,
+        fugacity_coeff: float | dict = 1.0,
+        species_weights: dict | None = None,
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
@@ -205,6 +213,7 @@ class GCMC(BaseSimulator):
             output_folder=output_folder,
             debug=debug,
             fugacity_coeff=fugacity_coeff,
+            species_weights=species_weights,
             void_fraction=void_fraction,
             random_seed=random_seed,
             cutoff_radius=cutoff_radius,
@@ -371,7 +380,7 @@ class GCMC(BaseSimulator):
 
         # Workaround to load the labels from Trajectory.info since ASE's Trajectory does not support custom arrays
         if "labels" in state.info:
-            state.set_array("labels", state.info["labels"])
+            state.set_array("labels", state.info.pop("labels"))
 
         self.set_state(state)
 
@@ -642,7 +651,14 @@ class GCMC(BaseSimulator):
                 "temperature_K": self.T,
                 "pressure_Pa": self.P,
                 "fugacity_coefficient": self.fugacity_coeff,
-                "fugacity_Pa": self.fugacity_coeff * self.P,
+                "fugacity_Pa": (
+                    self.fugacity_coeff * self.P
+                    if not isinstance(self.fugacity_coeff, dict)
+                    else None
+                ),
+                "partial_fugacities_Pa": {
+                    name: f * units.eV / units.J for name, f in self.fugacities.items()
+                },
                 "move_weights": {ads.name: ads.move_weights.__dict__ for ads in self.adsorbates},
                 "mol_fractions": self.mol_fractions,
                 "n_steps": len(self.uptake_list),
@@ -714,7 +730,7 @@ class GCMC(BaseSimulator):
 
         n_ads = self.n_adsorbates[ads_name] if ads_name else 0
 
-        pre_factor = self.V * self.beta * self.fugacity / (n_ads + 1)
+        pre_factor = self.V * self.beta * self.fugacities[ads_name] / (n_ads + 1)
 
         log_acc = np.log(pre_factor) - self.beta * deltaE + log_bias
         acc = 1.0 if log_acc >= 0 else float(np.exp(log_acc))
@@ -754,7 +770,7 @@ class GCMC(BaseSimulator):
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
         n_ads = self.n_adsorbates[ads_name] if ads_name else 0
 
-        pre_factor = n_ads / (self.V * self.beta * self.fugacity)
+        pre_factor = n_ads / (self.V * self.beta * self.fugacities[ads_name])
 
         log_acc = np.log(pre_factor) - self.beta * deltaE + log_bias
         acc = 1.0 if log_acc >= 0 else float(np.exp(log_acc))
@@ -830,8 +846,9 @@ class GCMC(BaseSimulator):
         N_a = self.n_adsorbates[ads_names[0]] if ads_names[0] else 0
         N_b = self.n_adsorbates[ads_names[1]] if ads_names[1] else 0
 
-        f_a = next((ads.eos.get_fugacity_coefficient(self.T, self.P) for ads in self.adsorbates if ads.name == ads_names[0]), 1.0)  # type: ignore
-        f_b = next((ads.eos.get_fugacity_coefficient(self.T, self.P) for ads in self.adsorbates if ads.name == ads_names[1]), 1.0)  # type: ignore
+        # partial fugacities f_i = y_i P phi_i (fugacity coefficients alone would ignore y_i)
+        f_a = self.fugacities[ads_names[0]]
+        f_b = self.fugacities[ads_names[1]]
 
         exp_value = np.exp(-self.beta * deltaE)
         pre_factor = (N_a / (N_b + 1)) * (f_b / f_a)
@@ -1558,7 +1575,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nvemd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
@@ -1606,7 +1623,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nvtmd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
@@ -1663,7 +1680,7 @@ class GCMC(BaseSimulator):
 
             n_framework_atoms = len(self.current_system) - n_adsorbate_atoms
 
-            self.set_framework(self.current_system[:n_framework_atoms])  # type: ignore
+            self.set_framework(self.current_system[:n_framework_atoms], build_supercell=False)  # type: ignore
 
             with Trajectory(os.path.join(self.out_folder, "nptmd_temp.traj"), "r") as accepted_traj:  # type: ignore
                 for frame in accepted_traj[1:]:  # type: ignore
