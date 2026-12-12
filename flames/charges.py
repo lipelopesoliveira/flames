@@ -141,7 +141,7 @@ def map_to_supercell(
     inv = np.linalg.inv(unit_cell.cell.array)
     f_uc = (unit_cell.positions @ inv) % 1.0
     f_sc = (supercell.positions @ inv) % 1.0
-    out = np.empty(len(supercell))
+    out = np.empty(len(supercell), dtype=np.float64)
     for i, f in enumerate(f_sc):
         d = f_uc - f
         d -= np.round(d)
