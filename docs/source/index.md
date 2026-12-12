@@ -17,32 +17,15 @@ installation
 overview
 ```
 
-```{toctree}
+```{toctree} 
 :maxdepth: 2
 :hidden:
-:caption: Tutorials: Basic
+:caption: Tutorials
 
-tutorials/basic/widom
-tutorials/basic/gcmc
-tutorials/basic/restart
-tutorials/basic/isotherm
-tutorials/basic/multiple_ads
-```
-
-```{toctree}
-:maxdepth: 2
-:hidden:
-:caption: Tutorials: Intermediate
-
-tutorials/intermediate/hybrid_gcmc_md
-
-```
-
-```{toctree}
-:maxdepth: 2
-:hidden:
-:caption: Tutorials: Calculators
-
+tutorials/basic/index
+tutorials/intermediate/index
+tutorials/advanced/index
+tutorials/calculators/index
 tutorials/calculators/lennard_jones
 tutorials/calculators/ewald
 
@@ -80,6 +63,18 @@ input_description/tmmc
 ```
 
 ```{toctree}
+:maxdepth: 2
+:hidden:
+:caption: Calculator Description
+
+calculator_description/lennard_jones
+calculator_description/ewald
+calculator_description/nonbonded
+
+```
+
+```{toctree}
+:maxdepth: 1
 :hidden:
 :caption: Development
 

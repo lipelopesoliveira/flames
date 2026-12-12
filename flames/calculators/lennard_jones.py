@@ -1,183 +1,486 @@
+from __future__ import annotations
+
+import math
+
 import numpy as np
 from ase import units
 from ase.calculators.calculator import Calculator, all_changes
-from numba import njit, set_num_threads
+from numba import get_num_threads, njit, prange
 from vesin import NeighborList
-
-NUM_THREADS_TO_USE = 1
-set_num_threads(NUM_THREADS_TO_USE)
 
 
 @njit(fastmath=True, parallel=False, cache=True)
-def compute_lj_numba(
-    i_idx, j_idx, distances, sigma_vec, epsilon_vec, cutoff, shifted
-) -> tuple[float, np.ndarray]:
+def _compute_lj_total_serial(
+    i_idx, j_idx, distances, atom_types, A_table, B_table, shift_table, shifted
+) -> float:
+    r"""
+    Evaluates the total Lennard-Jones energy serially using exact pair distances from Vesin.
+
+    Computes the pairwise van der Waals sum over unique atom pairs within the cutoff:
+
+    .. math::
+
+        E_{\mathrm{LJ}} = \sum_{i < j} \left( \frac{A_{ij}}{r_{ij}^{12}} - \frac{B_{ij}}{r_{ij}^{6}} - U_{\mathrm{shift}, ij} \right)
+
+    where :math:`A_{ij} = 4\epsilon_{ij}\sigma_{ij}^{12}`,
+    :math:`B_{ij} = 4\epsilon_{ij}\sigma_{ij}^{6}`, and :math:`U_{\mathrm{shift}, ij}` is
+    subtracted only when ``shifted`` is ``True``. Avoiding per-atom array writes enables
+    tighter SIMD vectorization when only the total energy is requested.
+
+    Parameters
+    ----------
+    i_idx : np.ndarray
+        1D array of indices for the first atom in each unique pair.
+    j_idx : np.ndarray
+        1D array of indices for the second atom in each unique pair.
+    distances : np.ndarray
+        1D array of interatomic distances for each pair within the cutoff.
+    atom_types : np.ndarray
+        1D ``int32`` array mapping each atom index to its type index.
+    A_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{12}` coefficients in eV.
+    B_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{6}` coefficients in eV.
+    shift_table : np.ndarray
+        2D lookup table of potential energy shifts evaluated at the cutoff distance in eV.
+    shifted : bool
+        If ``True``, subtracts ``shift_table[t_i, t_j]`` from each pair interaction.
+
+    Returns
+    -------
+    float
+        Total Lennard-Jones potential energy in eV.
+    """
     total_energy = 0.0
-    energies = np.zeros(len(sigma_vec))
 
-    # Loop over all interacting pairs
-    for k in range(len(i_idx)):
-        i = i_idx[k]
-        j = j_idx[k]
-        r = distances[k]
+    if shifted:
+        for k in range(len(i_idx)):
+            r = distances[k]
+            if r > 1e-8:
+                t_i = atom_types[i_idx[k]]
+                t_j = atom_types[j_idx[k]]
+                inv_r2 = 1.0 / (r * r)
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                total_energy += (
+                    inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+                    - shift_table[t_i, t_j]
+                )
+    else:
+        for k in range(len(i_idx)):
+            r = distances[k]
+            if r > 1e-8:
+                t_i = atom_types[i_idx[k]]
+                t_j = atom_types[j_idx[k]]
+                inv_r2 = 1.0 / (r * r)
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                total_energy += inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
 
-        # Lorentz-Berthelot mixing
-        sig = (sigma_vec[i] + sigma_vec[j]) / 2.0
-        eps = np.sqrt(epsilon_vec[i] * epsilon_vec[j])
+    return total_energy
 
-        # Optimization: Multiplication is faster than exponentiation (**6) in C/Numba
-        s_over_r = sig / r
-        s3 = s_over_r * s_over_r * s_over_r
-        s6 = s3 * s3
 
-        u = 4.0 * eps * (s6 * s6 - s6)
+@njit(fastmath=True, parallel=True, cache=True)
+def _compute_lj_total_parallel(
+    i_idx, j_idx, distances, atom_types, A_table, B_table, shift_table, shifted
+) -> float:
+    r"""
+    Evaluates the total Lennard-Jones energy in parallel using exact pair distances from Vesin.
 
-        if shifted:
-            s_over_rc = sig / cutoff
-            s_rc3 = s_over_rc * s_over_rc * s_over_rc
-            s_rc6 = s_rc3 * s_rc3
-            u_shift = 4.0 * eps * (s_rc6 * s_rc6 - s_rc6)
-            u -= u_shift
+    Computes the same total pairwise sum as :func:`_compute_lj_total_serial`, distributed
+    across worker threads via ``prange`` when the pair count exceeds the parallelization
+    threshold.
 
-        # Divide by 2 because the neighbor list includes both i->j and j->i
-        u_half = u / 2.0
-        total_energy += u_half
-        energies[i] += u_half
+    Parameters
+    ----------
+    i_idx : np.ndarray
+        1D array of indices for the first atom in each unique pair.
+    j_idx : np.ndarray
+        1D array of indices for the second atom in each unique pair.
+    distances : np.ndarray
+        1D array of interatomic distances for each pair within the cutoff.
+    atom_types : np.ndarray
+        1D ``int32`` array mapping each atom index to its type index.
+    A_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{12}` coefficients in eV.
+    B_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{6}` coefficients in eV.
+    shift_table : np.ndarray
+        2D lookup table of potential energy shifts evaluated at the cutoff distance in eV.
+    shifted : bool
+        If ``True``, subtracts ``shift_table[t_i, t_j]`` from each pair interaction.
+
+    Returns
+    -------
+    float
+        Total Lennard-Jones potential energy in eV.
+    """
+    total_energy = 0.0
+
+    if shifted:
+        for k in prange(len(i_idx)):
+            r = distances[k]
+            if r > 1e-8:
+                t_i = atom_types[i_idx[k]]
+                t_j = atom_types[j_idx[k]]
+                inv_r2 = 1.0 / (r * r)
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                total_energy += (
+                    inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+                    - shift_table[t_i, t_j]
+                )
+    else:
+        for k in prange(len(i_idx)):
+            r = distances[k]
+            if r > 1e-8:
+                t_i = atom_types[i_idx[k]]
+                t_j = atom_types[j_idx[k]]
+                inv_r2 = 1.0 / (r * r)
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                total_energy += inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+
+    return total_energy
+
+
+@njit(fastmath=True, parallel=False, cache=True)
+def _compute_lj_atomic_serial(
+    i_idx, j_idx, distances, atom_types, A_table, B_table, shift_table, shifted
+) -> tuple[float, np.ndarray]:
+    r"""
+    Evaluates total and per-atom Lennard-Jones energies serially.
+
+    Because Vesin is configured with ``full_list=False``, each unique pair is visited once
+    and its interaction energy is split equally between atoms :math:`i` and :math:`j`:
+
+    .. math::
+
+        E_i = \frac{1}{2} \sum_{j \ne i} U(r_{ij})
+
+    Parameters
+    ----------
+    i_idx : np.ndarray
+        1D array of indices for the first atom in each unique pair.
+    j_idx : np.ndarray
+        1D array of indices for the second atom in each unique pair.
+    distances : np.ndarray
+        1D array of interatomic distances for each pair within the cutoff.
+    atom_types : np.ndarray
+        1D ``int32`` array mapping each atom index to its type index.
+    A_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{12}` coefficients in eV.
+    B_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{6}` coefficients in eV.
+    shift_table : np.ndarray
+        2D lookup table of potential energy shifts evaluated at the cutoff distance in eV.
+    shifted : bool
+        If ``True``, subtracts ``shift_table[t_i, t_j]`` from each pair interaction.
+
+    Returns
+    -------
+    tuple[float, np.ndarray]
+        Total Lennard-Jones energy in eV and 1D array of per-atom energies in eV.
+    """
+    total_energy = 0.0
+    energies = np.zeros(len(atom_types), dtype=np.float64)
+
+    if shifted:
+        for k in range(len(i_idx)):
+            r = distances[k]
+            if r > 1e-8:
+                i = i_idx[k]
+                j = j_idx[k]
+                t_i = atom_types[i]
+                t_j = atom_types[j]
+                inv_r2 = 1.0 / (r * r)
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                u = (
+                    inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+                    - shift_table[t_i, t_j]
+                )
+                total_energy += u
+                u_half = 0.5 * u
+                energies[i] += u_half
+                energies[j] += u_half
+    else:
+        for k in range(len(i_idx)):
+            r = distances[k]
+            if r > 1e-8:
+                i = i_idx[k]
+                j = j_idx[k]
+                t_i = atom_types[i]
+                t_j = atom_types[j]
+                inv_r2 = 1.0 / (r * r)
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                u = inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+                total_energy += u
+                u_half = 0.5 * u
+                energies[i] += u_half
+                energies[j] += u_half
 
     return total_energy, energies
 
 
-@njit(fastmath=True, inline="always")
-def fast_mic_sq(dx, dy, dz, cell, inv_cell) -> tuple[float, float, float]:
-    """Fractional coordinate rounding. Fastest, but vulnerable to acute angles."""
-    # Convert to fractional
-    fx = dx * inv_cell[0, 0] + dy * inv_cell[1, 0] + dz * inv_cell[2, 0]
-    fy = dx * inv_cell[0, 1] + dy * inv_cell[1, 1] + dz * inv_cell[2, 1]
-    fz = dx * inv_cell[0, 2] + dy * inv_cell[1, 2] + dz * inv_cell[2, 2]
+@njit(fastmath=True, parallel=True, cache=True)
+def _compute_lj_atomic_parallel(
+    i_idx,
+    j_idx,
+    distances,
+    atom_types,
+    A_table,
+    B_table,
+    shift_table,
+    shifted,
+    n_chunks,
+) -> tuple[float, np.ndarray]:
+    r"""
+    Evaluates total and per-atom Lennard-Jones energies in parallel without data races.
 
-    # Nearest image shift
-    fx -= np.round(fx)
-    fy -= np.round(fy)
-    fz -= np.round(fz)
+    Partitions the pair list into ``n_chunks`` contiguous slices processed via ``prange``.
+    Each chunk accumulates half-pair energies into its own row of ``local_energies``
+    ``(n_chunks, n_atoms)``, avoiding both write races and runtime ``get_thread_id()``
+    calls so Numba disk caching remains enabled.
 
-    # Convert back to Cartesian
-    rx = fx * cell[0, 0] + fy * cell[1, 0] + fz * cell[2, 0]
-    ry = fx * cell[0, 1] + fy * cell[1, 1] + fz * cell[2, 1]
-    rz = fx * cell[0, 2] + fy * cell[1, 2] + fz * cell[2, 2]
+    Parameters
+    ----------
+    i_idx : np.ndarray
+        1D array of indices for the first atom in each unique pair.
+    j_idx : np.ndarray
+        1D array of indices for the second atom in each unique pair.
+    distances : np.ndarray
+        1D array of interatomic distances for each pair within the cutoff.
+    atom_types : np.ndarray
+        1D ``int32`` array mapping each atom index to its type index.
+    A_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{12}` coefficients in eV.
+    B_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{6}` coefficients in eV.
+    shift_table : np.ndarray
+        2D lookup table of potential energy shifts evaluated at the cutoff distance in eV.
+    shifted : bool
+        If ``True``, subtracts ``shift_table[t_i, t_j]`` from each pair interaction.
+    n_chunks : int
+        Number of parallel partitions (typically ``numba.get_num_threads()``).
 
-    return rx * rx + ry * ry + rz * rz
-
-
-@njit(fastmath=True, inline="always")
-def robust_mic_sq(dx, dy, dz, cell) -> float:
-    """27-image explicit search. Slower, but perfect for skewed triclinic cells."""
-    min_r_sq = 1e20
-
-    for sx in range(-1, 2):
-        for sy in range(-1, 2):
-            for sz in range(-1, 2):
-                rx = dx + sx * cell[0, 0] + sy * cell[1, 0] + sz * cell[2, 0]
-                ry = dy + sx * cell[0, 1] + sy * cell[1, 1] + sz * cell[2, 1]
-                rz = dz + sx * cell[0, 2] + sy * cell[1, 2] + sz * cell[2, 2]
-
-                r_sq = rx * rx + ry * ry + rz * rz
-                min_r_sq = min(min_r_sq, r_sq)
-
-    return min_r_sq
-
-
-@njit(
-    fastmath=True,
-)
-def numba_neighbor_list(positions, cell, inv_cell, cutoff, use_robust_mic=True):
-    n = positions.shape[0]
-    cutoff_sq = cutoff * cutoff
-
-    # Pre-allocate arrays
-    max_pairs = n * 200
-    i_out = np.empty(max_pairs, dtype=np.int32)
-    j_out = np.empty(max_pairs, dtype=np.int32)
-    d_out = np.empty(max_pairs, dtype=np.float64)
-
-    idx = 0
-
-    for i in range(n):
-        for j in range(i + 1, n):
-
-            # Raw distance vector
-            dx = positions[j, 0] - positions[i, 0]
-            dy = positions[j, 1] - positions[i, 1]
-            dz = positions[j, 2] - positions[i, 2]
-
-            # --- The MIC Toggle ---
-            if use_robust_mic:
-                r_sq = robust_mic_sq(dx, dy, dz, cell)
-            else:
-                r_sq = fast_mic_sq(dx, dy, dz, cell, inv_cell)
-
-            # --- Cutoff & Array Management ---
-            if r_sq <= cutoff_sq:
-                # Dynamic Reallocation (Safety Net)
-                if idx + 2 > max_pairs:
-                    max_pairs = max_pairs * 2
-                    new_i = np.empty(max_pairs, dtype=np.int32)
-                    new_j = np.empty(max_pairs, dtype=np.int32)
-                    new_d = np.empty(max_pairs, dtype=np.float64)
-
-                    new_i[:idx] = i_out[:idx]
-                    new_j[:idx] = j_out[:idx]
-                    new_d[:idx] = d_out[:idx]
-
-                    i_out = new_i
-                    j_out = new_j
-                    d_out = new_d
-
-                d = np.sqrt(r_sq)
-
-                # i -> j
-                i_out[idx] = i
-                j_out[idx] = j
-                d_out[idx] = d
-                idx += 1
-
-                # j -> i
-                i_out[idx] = j
-                j_out[idx] = i
-                d_out[idx] = d
-                idx += 1
-
-    return i_out[:idx], j_out[:idx], d_out[:idx]
-
-
-class CustomLennardJones(Calculator):
+    Returns
+    -------
+    tuple[float, np.ndarray]
+        Total Lennard-Jones energy in eV and 1D array of per-atom energies in eV.
     """
-    Custom Lennard Jones potential calculator based on the ASE calculator interface.
-    This method is intended to be as close as possible to RASPA2 implementation.
+    n_pairs = len(i_idx)
+    n_atoms = len(atom_types)
+    local_energies = np.zeros((n_chunks, n_atoms), dtype=np.float64)
+    total_energy = 0.0
 
-    The fundamental definition of this potential is a pairwise energy:
+    for c in prange(n_chunks):
+        start = (c * n_pairs) // n_chunks
+        end = ((c + 1) * n_pairs) // n_chunks
+        chunk_energy = 0.0
 
-    ``u_ij = 4 epsilon ( sigma^12/r_ij^12 - sigma^6/r_ij^6 )``
+        if shifted:
+            for k in range(start, end):
+                r = distances[k]
+                if r > 1e-8:
+                    i = i_idx[k]
+                    j = j_idx[k]
+                    t_i = atom_types[i]
+                    t_j = atom_types[j]
+                    inv_r2 = 1.0 / (r * r)
+                    inv_r6 = inv_r2 * inv_r2 * inv_r2
+                    u = (
+                        inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+                        - shift_table[t_i, t_j]
+                    )
+                    chunk_energy += u
+                    u_half = 0.5 * u
+                    local_energies[c, i] += u_half
+                    local_energies[c, j] += u_half
+        else:
+            for k in range(start, end):
+                r = distances[k]
+                if r > 1e-8:
+                    i = i_idx[k]
+                    j = j_idx[k]
+                    t_i = atom_types[i]
+                    t_j = atom_types[j]
+                    inv_r2 = 1.0 / (r * r)
+                    inv_r6 = inv_r2 * inv_r2 * inv_r2
+                    u = inv_r6 * (A_table[t_i, t_j] * inv_r6 - B_table[t_i, t_j])
+                    chunk_energy += u
+                    u_half = 0.5 * u
+                    local_energies[c, i] += u_half
+                    local_energies[c, j] += u_half
 
-    For convenience, we'll use d_ij to refer to "distance vector" and
-    ``r_ij`` to refer to "scalar distance". So, with position vectors `r_i`:
+        total_energy += chunk_energy
 
-    ``r_ij = | r_j - r_i | = | d_ij |``
+    energies = np.zeros(n_atoms, dtype=np.float64)
+    for c in range(n_chunks):
+        for a in range(n_atoms):
+            energies[a] += local_energies[c, a]
+
+    return total_energy, energies
 
 
-    We have to ensure that the potential goes to zero smoothly as an atom moves
-    across the cutoff threshold, otherwise the potential is not continuous.
-    In cases where the cutoff is so large that u_ij is very small at the cutoff
-    this is automatically ensured, but in general, `u_ij(rc) != 0`.
+class LennardJones(Calculator):
+    r"""
+    Custom Lennard-Jones calculator for periodic systems, optimized with Vesin and Numba.
 
-    This implementation deal with this by shifting the pairwise energy
+    Evaluates the pairwise van der Waals potential energy using a cached Vesin neighbor
+    list and Numba kernels:
 
-    ``u'_ij = u_ij - u_ij(rc)``
+    .. math::
 
-    which ensures that it is precisely zero at the cutoff. However, this means
-    that the energy effectively depends on the cutoff, which might lead to
-    unexpected results!
+        E_{\mathrm{LJ}}(r) = 4 \epsilon \left[ \left( \frac{\sigma}{r} \right)^{12} - \left( \frac{\sigma}{r} \right)^{6} \right]
+
+    where :math:`\epsilon` is the depth of the potential well, :math:`\sigma` is the
+    zero-crossing distance, and :math:`r` is the interatomic distance. The calculator
+    supports multiple particle types with Lorentz-Berthelot mixing rules, caches atomic
+    type mappings between evaluations, and dispatches to race-free serial or parallel
+    kernels based on pair count and requested properties.
+
+    Parameters
+    ----------
+    lj_parameters : dict
+        Dictionary mapping particle labels to dicts with ``'epsilon'`` (in Kelvin) and
+        ``'sigma'`` (in Angstroms) keys in the form: {"label": {"epsilon": 1.0, "sigma": 1.0}}
+    vdw_cutoff : float, optional
+        Cutoff distance for van der Waals interactions in Angstroms.
+        Default is ``12.0``.
+    shifted : bool, optional
+        If ``True``, shifts each pair potential so it vanishes continuously at
+        ``vdw_cutoff``.
+        Default is ``False``.
+    parallel_pair_threshold : int, optional
+        Minimum number of real-space pairs required before dispatching to the
+        multi-threaded Numba kernels.
+        Default is ``30000``.
     """
 
+    def __init__(self, lj_parameters: dict, **kwargs) -> None:
+        super().__init__(**kwargs)
+
+        self.lj_params: dict = lj_parameters
+        self.vdw_cutoff = float(self.parameters.get("vdw_cutoff", 12.0))  # type: ignore
+        self.shifted = bool(self.parameters.get("shifted", False))  # type: ignore
+        self.parallel_pair_threshold = int(
+            self.parameters.get("parallel_pair_threshold", 30_000)  # type: ignore
+        )
+        self.implemented_properties = ["energy", "energies", "lennard_jones_energy"]
+
+        # Cache Vesin instance so C++ state is reused across evaluations
+        self.neighbor_calculator = NeighborList(cutoff=self.vdw_cutoff, full_list=False)
+
+        # Build L1-friendly Lorentz-Berthelot lookup tables (eV)
+        self.unique_labels = list(self.lj_params.keys())
+        self.label_to_type = {label: i for i, label in enumerate(self.unique_labels)}
+
+        num_types = len(self.unique_labels)
+        self.A_table = np.zeros((num_types, num_types), dtype=np.float64)
+        self.B_table = np.zeros((num_types, num_types), dtype=np.float64)
+        self.shift_table = np.zeros((num_types, num_types), dtype=np.float64)
+
+        inv_rc2 = 1.0 / (self.vdw_cutoff * self.vdw_cutoff)
+        inv_rc6 = inv_rc2 * inv_rc2 * inv_rc2
+
+        for i, l1 in enumerate(self.unique_labels):
+            for j, l2 in enumerate(self.unique_labels):
+                sig = 0.5 * (self.lj_params[l1]["sigma"] + self.lj_params[l2]["sigma"])
+                eps = (
+                    math.sqrt(self.lj_params[l1]["epsilon"] * self.lj_params[l2]["epsilon"])
+                    * units.kB
+                )
+
+                sig6 = sig**6
+                A = 4.0 * eps * (sig6 * sig6)
+                B = 4.0 * eps * sig6
+
+                self.A_table[i, j] = A
+                self.B_table[i, j] = B
+
+                if self.shifted:
+                    self.shift_table[i, j] = inv_rc6 * (A * inv_rc6 - B)
+
+        # Cached integer atom-type mapping
+        self._cached_atom_types: np.ndarray | None = None
+        self._cached_numbers: np.ndarray | None = None
+        self._cached_labels: np.ndarray | None = None
+
+    def _is_atom_type_cache_valid(self, numbers: np.ndarray, labels: np.ndarray | None) -> bool:
+        """Check whether the cached atom-type array still matches the current atoms."""
+        if self._cached_atom_types is None or self._cached_numbers is None:
+            return False
+
+        if not np.array_equal(numbers, self._cached_numbers):
+            return False
+
+        if labels is None and self._cached_labels is None:
+            return True
+
+        if labels is None or self._cached_labels is None:
+            return False
+
+        return np.array_equal(labels, self._cached_labels)
+
+    def _get_atom_types(self, atoms) -> np.ndarray:
+        r"""
+        Return the cached ``int32`` atom-type array, rebuilding only if species or labels changed.
+
+        When a ``"labels"`` array is present on ``atoms``, each label is looked up in
+        ``self.label_to_type``; if a label is not found in the force field parameters
+        (including placeholder values such as ``"0"``), the lookup falls back to the
+        atom's chemical symbol.
+
+        Parameters
+        ----------
+        atoms : ase.Atoms
+            Atomic structure whose particle types are mapped to table indices.
+
+        Returns
+        -------
+        np.ndarray
+            Contiguous ``int32`` array of type indices matching ``self.A_table``.
+        """
+        numbers = atoms.numbers
+        labels = atoms.arrays.get("labels")
+
+        # Reuse the cached array if neither species nor labels changed
+        if self._is_atom_type_cache_valid(numbers, labels):
+            return self._cached_atom_types  # type: ignore
+
+        # Map each atom to its force-field type index (prefer label, fall back to symbol)
+        symbols = atoms.get_chemical_symbols()
+        type_ids: list[int] = []
+
+        if labels is None:
+            for sym in symbols:
+                type_ids.append(self.label_to_type[sym])
+        else:
+            for lbl, sym in zip(labels.tolist(), symbols):
+                key = lbl if lbl in self.label_to_type else sym
+                type_ids.append(self.label_to_type[key])
+
+        atom_types = np.array(type_ids, dtype=np.int32)
+
+        # Update the cache for subsequent evaluations
+        self._cached_numbers = numbers.copy()
+        self._cached_labels = None if labels is None else labels.copy()
+        self._cached_atom_types = atom_types
+
+        return atom_types
+
+    def calculate(self, atoms=None, properties=None, system_changes=all_changes) -> None:
+        r"""
+        Compute the periodic Lennard-Jones energy and optional per-atom energies.
+
+        Uses the cached Vesin neighbor list and dispatches to a total-energy-only kernel
+        unless ``"energies"`` is explicitly requested in ``properties``.
+
+        Parameters
+        ----------
+        atoms : ase.Atoms, optional
+            Atomic structure on which to evaluate the Lennard-Jones energy.
+        properties : list of str, optional
+            Properties to calculate. Defaults to ``self.implemented_properties``.
+        system_changes : list of str, optional
+            Changes made to the ``atoms`` object since the last calculation.
+        """
     def __init__(self, lj_parameters, **kwargs):
         """
         Parameters
@@ -219,42 +522,70 @@ class CustomLennardJones(Calculator):
         if properties is None:
             properties = self.implemented_properties
 
-        Calculator.calculate(self, atoms, properties, system_changes)
+        super().calculate(atoms, properties, system_changes)
 
-        np.seterr(invalid="ignore")
+        positions = np.ascontiguousarray(self.atoms.positions, dtype=np.float64)  # type: ignore
+        cell = np.ascontiguousarray(self.atoms.cell.array, dtype=np.float64)  # type: ignore
+        atom_types = self._get_atom_types(self.atoms)
 
-        # Use custom atom labels if available, otherwise fall back to chemical symbols
-        if "labels" in self.atoms.arrays:  # type: ignore
-            labels = [
-                self.atoms.symbols[i] if str(label) == "0" else label  # type: ignore
-                for i, label in enumerate(self.atoms.arrays["labels"])  # type: ignore
-            ]
-        else:
-            labels = self.atoms.get_chemical_symbols()  # type: ignore
-
-        sigma_vec = np.array([self.lj_params[s]["sigma"] for s in labels])
-        epsilon_vec = np.array([self.lj_params[s]["epsilon"] * units.kB for s in labels])
-
-        # Vesin Neighbor List (faster than Numba JIT, but requires vesin package)
-        neighbor_calculator = NeighborList(cutoff=self.vdw_cutoff, full_list=True)
-        i, j, d = neighbor_calculator.compute(
-            points=self.atoms.positions,  # type: ignore
-            box=self.atoms.cell.array,  # type: ignore
+        i_idx, j_idx, distances = self.neighbor_calculator.compute(
+            points=positions,
+            box=cell,
             periodic=True,
             quantities="ijd",
         )
 
-        # Numba JIT Energy Math
-        total_e_k, atomic_e_k = compute_lj_numba(
-            i_idx=i,
-            j_idx=j,
-            distances=d,
-            sigma_vec=sigma_vec,
-            epsilon_vec=epsilon_vec,
-            cutoff=self.vdw_cutoff,
-            shifted=self.shifted,
-        )
+        need_atomic = "energies" in properties
+        use_parallel = len(i_idx) >= self.parallel_pair_threshold
 
-        self.results["energy"] = total_e_k
-        self.results["energies"] = atomic_e_k
-        self.results["lennard_jones_energy"] = total_e_k
+        if need_atomic:
+            if use_parallel:
+                total_e, atomic_e = _compute_lj_atomic_parallel(
+                    i_idx,
+                    j_idx,
+                    distances,
+                    atom_types,
+                    self.A_table,
+                    self.B_table,
+                    self.shift_table,
+                    self.shifted,
+                    max(1, get_num_threads()),
+                )
+            else:
+                total_e, atomic_e = _compute_lj_atomic_serial(
+                    i_idx,
+                    j_idx,
+                    distances,
+                    atom_types,
+                    self.A_table,
+                    self.B_table,
+                    self.shift_table,
+                    self.shifted,
+                )
+            self.results["energies"] = atomic_e
+        else:
+            if use_parallel:
+                total_e = _compute_lj_total_parallel(
+                    i_idx,
+                    j_idx,
+                    distances,
+                    atom_types,
+                    self.A_table,
+                    self.B_table,
+                    self.shift_table,
+                    self.shifted,
+                )
+            else:
+                total_e = _compute_lj_total_serial(
+                    i_idx,
+                    j_idx,
+                    distances,
+                    atom_types,
+                    self.A_table,
+                    self.B_table,
+                    self.shift_table,
+                    self.shifted,
+                )
+
+        self.results["energy"] = total_e
+        self.results["lennard_jones_energy"] = total_e
