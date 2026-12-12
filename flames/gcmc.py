@@ -17,6 +17,7 @@ from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
 from flames.calculators.incremental import IncrementalClassical
+from flames.cbmc import CBMCBias
 from flames.logger import GCMCLogger
 from flames.operations import (
     check_overlap_vesin,
@@ -175,12 +176,16 @@ class GCMC(BaseSimulator):
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
         void_fraction: float = 0.0,
+        cbmc: CBMCBias | None = None,
         incremental_energy: bool = False,
         incremental_check_every: int = 0,
     ) -> None:
         """
         Initialize the Grand Canonical Monte Carlo (GCMC) simulation.
         """
+
+        # cell of the framework as given (before any automatic supercell), for the CBMC grids
+        unit_cell = np.array(framework_atoms.get_cell(), dtype=float)
 
         super().__init__(
             model=model,
@@ -228,6 +233,15 @@ class GCMC(BaseSimulator):
         self.incremental = IncrementalClassical.from_model(model) if incremental_energy else None
         self.incremental_check_every = int(incremental_check_every)
         self.incremental_max_drift = 0.0
+
+        # Configurational-bias insertion / deletion (RASPA-like). The bias grids are built
+        # on the (super)cell actually simulated, hence after the framework has been set.
+        self.cbmc = cbmc
+        if self.cbmc is not None:
+            # repetitions of the given cell in the simulated one (ideal_supercell is
+            # recomputed on the supercell by BaseSimulator, so it cannot be used here)
+            reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
+            self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
         self.movements: dict = {
             "insertion": self.try_insertion,
@@ -680,11 +694,13 @@ class GCMC(BaseSimulator):
         with open(os.path.join(self.out_folder, file_name), "w") as f:
             json.dump(results, f, indent=4)
 
-    def _insertion_acceptance(self, deltaE, adsorbate_tag) -> bool:
+    def _insertion_acceptance(self, deltaE, adsorbate_tag, log_bias: float = 0.0) -> bool:
         """
         Calculate the acceptance probability for insertion of an adsorbate molecule as
 
         P_acc (N -> N + 1) = min(1, β * V * f * exp(-β ΔE) / (N + 1))
+
+        With CBMC, `log_bias` = ln W + β u_bias is added to the exponent.
 
         Parameters
         ----------
@@ -694,15 +710,14 @@ class GCMC(BaseSimulator):
             Tag identifying the adsorbate molecule.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
-
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
 
         n_ads = self.n_adsorbates[ads_name] if ads_name else 0
 
         pre_factor = self.V * self.beta * self.fugacity / (n_ads + 1)
 
-        acc = min(1, pre_factor * exp_value)
+        log_acc = np.log(pre_factor) - self.beta * deltaE + log_bias
+        acc = 1.0 if log_acc >= 0 else float(np.exp(log_acc))
 
         rnd_number = self.rnd_generator.random()
 
@@ -719,11 +734,13 @@ class GCMC(BaseSimulator):
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
 
-    def _deletion_acceptance(self, deltaE, adsorbate_tag) -> bool:
+    def _deletion_acceptance(self, deltaE, adsorbate_tag, log_bias: float = 0.0) -> bool:
         """
         Calculate the acceptance probability for deletion of an adsorbate molecule as
 
         P_del (N -> N - 1 ) = min(1, N / (β * V * f) * exp(-β ΔE) )
+
+        With CBMC, `log_bias` = -ln W_old - β u_bias_old is added to the exponent.
 
         Parameters
         ----------
@@ -734,14 +751,13 @@ class GCMC(BaseSimulator):
             Current number of adsorbate molecules in the system.
         """
 
-        exp_value = np.exp(-self.beta * deltaE)
-
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
         n_ads = self.n_adsorbates[ads_name] if ads_name else 0
 
         pre_factor = n_ads / (self.V * self.beta * self.fugacity)
 
-        acc = min(1, pre_factor * exp_value)
+        log_acc = np.log(pre_factor) - self.beta * deltaE + log_bias
+        acc = 1.0 if log_acc >= 0 else float(np.exp(log_acc))
 
         rnd_number = self.rnd_generator.random()
 
@@ -1020,11 +1036,28 @@ class GCMC(BaseSimulator):
         if adsorbate is None:
             raise ValueError(f"Adsorbate with tag {adsorbate_tag} not found.")
 
-        atoms_trial = random_mol_insertion(
-            framework=self.current_system,
-            molecule=self.adsorbates[adsorbate].structure,
-            rnd_generator=self.rnd_generator,
-        )
+        log_bias = 0.0
+        if self.cbmc is not None:
+            # CBMC: k1 first-bead positions x k2 orientations, Boltzmann-selected with the bias
+            name = self.adsorbates[adsorbate].name
+            positions, u_bias, log_w = self.cbmc.grow(
+                name,
+                self.cbmc.others(self.current_system),
+                self.rnd_generator,
+                cell=self.current_system.cell.array,
+            )
+            molecule = self.adsorbates[adsorbate].structure.copy()
+            molecule.set_positions(positions)
+            atoms_trial = self.current_system.copy()
+            atoms_trial += molecule
+            atoms_trial.wrap()
+            log_bias = log_w + self.beta * u_bias
+        else:
+            atoms_trial = random_mol_insertion(
+                framework=self.current_system,
+                molecule=self.adsorbates[adsorbate].structure,
+                rnd_generator=self.rnd_generator,
+            )
 
         overlaped = check_overlap_vesin(
             atoms=atoms_trial,
@@ -1055,7 +1088,9 @@ class GCMC(BaseSimulator):
             )
 
         # Apply the acceptance criteria for insertion
-        if self._insertion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
+        if self._insertion_acceptance(
+            deltaE=deltaE, adsorbate_tag=adsorbate_tag, log_bias=log_bias
+        ):
             if self.incremental is not None:
                 self.incremental.commit(atoms_trial, inc_token)
             self.current_system = atoms_trial.copy()
@@ -1097,6 +1132,19 @@ class GCMC(BaseSimulator):
             adsorbate.name for adsorbate in self.adsorbates if adsorbate.tag == adsorbate_tag
         )
 
+        log_bias = 0.0
+        if self.cbmc is not None:
+            # Rosenbluth weight of the molecule to be removed (old configuration = trial 0)
+            idx = np.arange(ads_indices[0], ads_indices[-1] + 1)
+            u_bias, log_w = self.cbmc.retrace(
+                mol_name,
+                self.current_system.positions[idx],
+                self.cbmc.others(self.current_system, exclude=idx),
+                self.rnd_generator,
+                cell=self.current_system.cell.array,
+            )
+            log_bias = -log_w - self.beta * u_bias
+
         # Create a trial system for the deletion
         atoms_trial = self.current_system.copy()
         atoms_trial.calc = self.model  # type: ignore
@@ -1121,7 +1169,7 @@ class GCMC(BaseSimulator):
             )
 
         # Apply the acceptance criteria for deletion
-        if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag):
+        if self._deletion_acceptance(deltaE=deltaE, adsorbate_tag=adsorbate_tag, log_bias=log_bias):
 
             if self.incremental is not None:
                 self.incremental.commit(atoms_trial, inc_token)
