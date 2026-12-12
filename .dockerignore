@@ -3,5 +3,13 @@
 .mypy_cache
 .pytest_cache
 .venv
-__pycache__
+**/__pycache__
+**/*.pyc
 *.egg-info
+build
+dist
+docs/_build
+docs/build
+**/results_*
+**/gctmmc_*/
+**/gcmc_*/

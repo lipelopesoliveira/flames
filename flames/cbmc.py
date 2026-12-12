@@ -31,6 +31,8 @@ import numpy as np
 from ase import units
 from scipy.spatial.transform import Rotation
 
+from flames.forcefield import DEFAULT_FORCE_FIELD, load_force_field
+
 COULOMB = 14.399645  # e^2 / (4 pi eps0) in eV * A
 
 
@@ -165,9 +167,13 @@ class CBMCBias:
 
     Parameters
     ----------
-    lj_parameters : dict
-        ``{label: {"sigma": A, "epsilon": K}}`` for every framework and adsorbate label
-        (same format as ``CustomLennardJones``). Used for the bias only.
+    lj_parameters : str, dict or ForceField
+        Lennard-Jones parameters of the bias for every framework and adsorbate label: the name of
+        a bundled force field (default ``"UFF"``), a RASPA force-field directory or
+        ``force_field_mixing_rules.def``, a JSON file or a dict ``{label: {"sigma": A,
+        "epsilon": K}}`` (see :func:`flames.forcefield.load_force_field`). Framework atoms are
+        looked up by ``arrays["labels"]`` if present, else by element. A label without
+        parameters raises :class:`flames.forcefield.ForceFieldError`. Used for the bias only.
     n_trials_first_bead : int
         Number of trial positions of the first bead (RASPA default: 10).
     n_trials_orientation : int
@@ -201,7 +207,7 @@ class CBMCBias:
 
     def __init__(
         self,
-        lj_parameters: dict,
+        lj_parameters=DEFAULT_FORCE_FIELD,
         n_trials_first_bead: int = 10,
         n_trials_orientation: int = 10,
         cutoff: float = 12.0,
@@ -216,7 +222,7 @@ class CBMCBias:
         approve_zero_charge: bool = False,
         charge_type: str = "DDEC6",
     ):
-        self.lj = lj_parameters
+        self.lj = load_force_field(lj_parameters)
         self.approve_zero_charge = bool(approve_zero_charge)
         self.charge_type = charge_type
         self.framework_charges = None  # bias-only framework charges (set by GCMC)
@@ -246,6 +252,9 @@ class CBMCBias:
         self.alpha = math.sqrt(-math.log(self.precision)) / self.cutoff
 
         fw_labels = self._labels(framework)
+        self.lj.check(fw_labels, what="CBMC bias, framework")
+        for ads in adsorbates:
+            self.lj.check(self._labels(ads.structure), what=f"CBMC bias, adsorbate {ads.name}")
         sig_fw = np.array([self.lj[s]["sigma"] for s in fw_labels], dtype=float)
         eps_fw = np.array([self.lj[s]["epsilon"] * units.kB for s in fw_labels], dtype=float)
         q_fw = framework.get_initial_charges().astype(float)

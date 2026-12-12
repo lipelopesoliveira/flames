@@ -150,3 +150,84 @@ def map_to_supercell(
             raise ChargeError(f"supercell atom {i} has no image in the unit cell")
         out[i] = values[j]
     return out
+
+
+class MappedChargeUpdater:
+    """
+    Geometry-dependent framework charges from a charge-predicting model, mapped onto a reference
+    charge scheme: ``q = slope * q_model + offset[element]``, then neutralised.
+
+    Fit it on one geometry where reference charges (e.g. DDEC) are known with :meth:`fit`; use it as
+    ``GCTMMC.run_cycles(..., after_md=updater)``: after every MD segment the model charges of the new
+    framework geometry are computed, mapped and written into the simulated system, and the classical
+    energies (framework, total) are recomputed. With ``rebuild_bias_every=1`` the CBMC bias follows.
+    """
+
+    def __init__(self, calculator, slope: float, offsets: dict, charge_key: str = "charges"):
+        self.calculator = calculator
+        self.slope = float(slope)
+        self.offsets = {str(k): float(v) for k, v in offsets.items()}
+        self.charge_key = charge_key
+        self.history: list[dict] = []
+
+    def model_charges(self, framework: Atoms) -> np.ndarray:
+        a = framework.copy()
+        a.set_initial_charges(None)
+        a.calc = self.calculator
+        a.get_potential_energy()
+        return np.asarray(self.calculator.results[self.charge_key], dtype=float)
+
+    @classmethod
+    def fit(cls, calculator, framework: Atoms, reference: np.ndarray, charge_key: str = "charges"):
+        """Least-squares slope through the origin plus per-element offsets; returns (updater, stats)."""
+        upd = cls(calculator, 1.0, {}, charge_key)
+        qm = upd.model_charges(framework)
+        ref = np.asarray(reference, dtype=float)
+        sym = np.array(framework.get_chemical_symbols())
+        slope = float(qm @ ref / (qm @ qm))
+        offsets = {
+            el: float(ref[sym == el].mean() - slope * qm[sym == el].mean())
+            for el in sorted(set(sym))
+        }
+        upd.slope, upd.offsets = slope, offsets
+        q = upd.map(qm, sym)
+        stats = {
+            "r": float(np.corrcoef(qm, ref)[0, 1]),
+            "rmse": float(np.sqrt(np.mean((q - ref) ** 2))),
+            "slope": slope,
+            "offsets": offsets,
+        }
+        return upd, stats
+
+    def map(self, q_model: np.ndarray, symbols) -> np.ndarray:
+        q = self.slope * np.asarray(q_model, dtype=float) + np.array(
+            [self.offsets[str(e)] for e in symbols]
+        )
+        return q - q.mean()
+
+    def charges(self, framework: Atoms) -> np.ndarray:
+        return self.map(self.model_charges(framework), framework.get_chemical_symbols())
+
+    def __call__(self, sim) -> None:
+        n = sim.n_atoms_framework
+        fw = sim.current_system[:n].copy()
+        q = self.charges(fw)
+        system = sim.current_system.copy()
+        qs = system.get_initial_charges()
+        qs[:n] = q
+        system.set_initial_charges(qs)
+        fw.set_initial_charges(q)
+        sim.set_framework(
+            fw, build_supercell=False
+        )  # classical framework energy with the new charges
+        sim.set_state(system)  # classical total energy with the new charges
+        if getattr(sim, "incremental", None) is not None:
+            sim.incremental._ref_pos = None  # rebuild the single-molecule cache
+        self.history.append(
+            {
+                "md_segment": sim.md_segments,
+                "q_min": float(q.min()),
+                "q_max": float(q.max()),
+                "volume": float(system.get_volume()),
+            }
+        )

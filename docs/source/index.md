@@ -55,6 +55,7 @@ tutorials/calculators/ewald
 
 tutorials/advanced/hybrid_gcmc_md_mixed_calc
 tutorials/advanced/hybrid_tmmc_md
+tutorials/advanced/cbmc_gctmmc
 ```
 
 ```{toctree}
@@ -126,3 +127,4 @@ The tutorials section contains step-by-step guides on how to use FLAMES for diff
 
 - [Hybrid GCMC/MD with Mixed Calculators](tutorials/advanced/hybrid_gcmc_md_mixed_calc): A tutorial on how to perform hybrid GCMC/MD simulations with mixed calculators in FLAMES.
 - [Hybrid TMMC/MD Simulations](tutorials/advanced/hybrid_tmmc_md): A tutorial on how to perform hybrid TMMC/MD simulations using FLAMES.
+- [CBMC and GC-TMMC](tutorials/advanced/cbmc_gctmmc): Configurational-bias insertion for ultramicroporous materials (classical and MLFF models), single-molecule energies, bundled force fields, mixtures, single-chain GC-TMMC with Wang-Landau and the command-line drivers.

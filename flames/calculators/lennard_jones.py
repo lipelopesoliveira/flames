@@ -178,12 +178,13 @@ class CustomLennardJones(Calculator):
     unexpected results!
     """
 
-    def __init__(self, lj_parameters: dict, **kwargs):
+    def __init__(self, lj_parameters, **kwargs):
         """
         Parameters
         ----------
-        lj_parameters : dict
-            Dictionary containing the Lennard-Jones parameters.
+        lj_parameters : dict, str or ForceField
+            Dictionary containing the Lennard-Jones parameters, or a force field accepted by
+            :func:`flames.forcefield.load_force_field` (``"UFF"``, a RASPA directory, a JSON file).
             The parameters should be in the form:
             "O": {
                 "sigma": 3.03315,  # In Angstroms
@@ -199,7 +200,11 @@ class CustomLennardJones(Calculator):
 
         Calculator.__init__(self, **kwargs)
 
-        self.lj_params: dict = lj_parameters
+        if not isinstance(lj_parameters, dict):
+            from flames.forcefield import load_force_field
+
+            lj_parameters = load_force_field(lj_parameters)
+        self.lj_params = lj_parameters
         self.vdw_cutoff = kwargs.get("vdw_cutoff", 12.0)
         self.shifted = kwargs.get("shifted", False)
         self.implemented_properties = ["energy", "energies", "lennard_jones_energy"]
