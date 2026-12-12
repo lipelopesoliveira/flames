@@ -13,7 +13,7 @@ from ase.data import vdw_radii
 from ase.io import read
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.combined import NonBonded
+from flames.calculators.non_bonded import NonBonded
 from flames.gcmc import GCMC
 
 warnings.filterwarnings("ignore", category=UserWarning)

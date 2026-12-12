@@ -1,29 +1,42 @@
-"""
-Incremental (single-molecule) energy differences for the classical flames models.
+r"""
+Incremental (single-molecule) energy differences for classical ``flames`` calculators.
 
-flames evaluates the *full* system energy for every trial move. For a SumCalculator of
-``LennardJones`` and/or ``Ewald`` that is O(N^2) per trial (2000+ atoms in a
-typical MOF supercell), while only the interactions of the moved molecule change.
+Standard ASE energy evaluations compute the full system energy for every Monte Carlo trial
+move, which scales as :math:`\mathcal{O}(N^2)` in real space and
+:math:`\mathcal{O}(N N_k)` in reciprocal space. For a rigid adsorbate molecule :math:`M`
+inserted into, deleted from, or moved within a rest system :math:`R`, only the
+cross-interactions between :math:`M` and :math:`R` change:
 
-With the conventions of those calculators (all pairs incl. intramolecular ones, the
-molecule's self energy = ``adsorbate_energy``), the change of the total energy is exactly
-the cross interaction of the molecule M with the rest R of the system:
+.. math::
 
-    dE_cross = sum_{i in M, j in R} [u_LJ(r_ij) + q_i q_j erfc(alpha r_ij) / r_ij]
-             + (4 pi / V) sum_k exp(-k^2 / 4 alpha^2) / k^2 Re[S_R(k) S_M(k)*]
+    \Delta E_{\mathrm{cross}}(M, R)
+    = \Delta E_{\mathrm{LJ}}(M, R)
+    + \Delta E_{\mathrm{real}}(M, R)
+    + \Delta E_{\mathrm{recip}}(M, R)
+    + \Delta E_{\mathrm{bg}}(M, R)
 
-so that   insertion : E_new = E_old + E_ads + dE_cross(M_new, R)
-          deletion  : E_new = E_old - E_ads - dE_cross(M_old, R)
-          move      : E_new = E_old + dE_cross(M_new, R) - dE_cross(M_old, R)
+Because the total energy of the full system satisfies
+:math:`E(R \cup M) = E(R) + E(M) + \Delta E_{\mathrm{cross}}(M, R)` with
+:math:`E(M) = E_{\mathrm{ads}}`, the three GCMC move types reduce to:
 
-The total structure factor S(k) is cached and updated on accepted moves, so a trial costs
-O(n_M N + n_M N_k) instead of O(N^2 + N N_k). The same reciprocal grid, alpha, cutoffs and
-LJ mixing/shift as the flames calculators are used, so the results agree to round-off.
+* **Insertion:** :math:`E_{\mathrm{new}} = E_{\mathrm{old}} + E_{\mathrm{ads}} + \Delta E_{\mathrm{cross}}(M_{\mathrm{new}}, R)`
+* **Deletion:** :math:`E_{\mathrm{new}} = E_{\mathrm{old}} - E_{\mathrm{ads}} - \Delta E_{\mathrm{cross}}(M_{\mathrm{old}}, R)`
+* **Translation / Rotation / Reinsertion:** :math:`E_{\mathrm{new}} = E_{\mathrm{old}} + \Delta E_{\mathrm{cross}}(M_{\mathrm{new}}, R) - \Delta E_{\mathrm{cross}}(M_{\mathrm{old}}, R)`
+
+The total reciprocal-space structure factor :math:`S(\mathbf{k})` and net charge
+:math:`Q_{\mathrm{tot}}` are cached and updated in :math:`\mathcal{O}(n_M N_k)` on accepted
+moves. Using the exact same Lennard-Jones lookup tables, half-space spherical
+:math:`\mathbf{k}`-vector plan, Ewald :math:`\alpha`, cutoffs, and background correction
+as :class:`~flames.calculators.lennard_jones.LennardJones`,
+:class:`~flames.calculators.ewald.Ewald`, and
+:class:`~flames.calculators.non_bonded.NonBonded`, the incremental energies match full
+evaluations to floating-point round-off.
 """
 
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import ase
 import numpy as np
@@ -31,230 +44,522 @@ from ase import units
 from ase.calculators.mixing import SumCalculator
 from numba import njit, prange
 
-from flames.calculators.ewald import Ewald
+from flames.calculators.ewald import Ewald, _build_phase_tables
 from flames.calculators.lennard_jones import LennardJones
+from flames.calculators.non_bonded import NonBonded
 
-COULOMB = units.Hartree * units.Bohr  # e^2 / (4 pi eps0) in eV * A, as in Ewald
+_EV_A_PER_E2: float = units.Hartree * units.Bohr
 
 
 @njit(fastmath=True, parallel=True, cache=True)
-def _cross_real(
-    mol_pos,
-    mol_sig,
-    mol_eps,
-    mol_q,
-    pos,
-    sig,
-    eps,
-    q,
-    include,
-    cell,
-    inv_cell,
-    rc_lj,
-    rc_coul,
-    alpha,
-    shifted,
-    do_lj,
-    do_coul,
-):
-    """LJ and real-space Ewald energy between molecule atoms and the included system atoms."""
-    n = pos.shape[0]
-    m = mol_pos.shape[0]
+def _cross_real_tables(
+    mol_pos: np.ndarray,
+    mol_types: np.ndarray,
+    mol_q: np.ndarray,
+    sys_pos: np.ndarray,
+    sys_types: np.ndarray,
+    sys_q: np.ndarray,
+    include: np.ndarray,
+    cell: np.ndarray,
+    inv_cell: np.ndarray,
+    A_table: np.ndarray,
+    B_table: np.ndarray,
+    shift_table: np.ndarray,
+    rc_lj: float,
+    rc_coul: float,
+    alpha: float,
+    shifted: bool,
+    do_lj: bool,
+    do_coul: bool,
+) -> tuple[float, float]:
+    r"""
+    Evaluates the real-space Lennard-Jones and screened Coulomb cross-energies between a
+    single molecule and the included atoms of the rest of the system.
+
+    Applies the minimum-image convention in fractional coordinates (valid for both
+    orthorhombic and triclinic cells with perpendicular widths :math:`\ge 2 r_c`) and
+    accumulates:
+
+    .. math::
+
+        \Delta E_{\mathrm{LJ}} = \sum_{a \in M} \sum_{\substack{j \in R \\ r_{aj} \le r_c^{\mathrm{vdW}}}}
+        \left( \frac{A_{t_a t_j}}{r_{aj}^{12}} - \frac{B_{t_a t_j}}{r_{aj}^{6}} - U_{\mathrm{shift}, t_a t_j} \right),
+        \qquad
+        \Delta E_{\mathrm{real}} = \sum_{a \in M} \sum_{\substack{j \in R \\ r_{aj} \le r_c^{\mathrm{coul}}}}
+        \frac{q_a q_j \,\mathrm{erfc}(\alpha r_{aj})}{r_{aj}}
+
+    Parameters
+    ----------
+    mol_pos : np.ndarray
+        Contiguous ``(n_mol, 3)`` array of Cartesian coordinates of the molecule atoms.
+    mol_types : np.ndarray
+        1D ``int32`` array of Lennard-Jones type indices for the molecule atoms.
+    mol_q : np.ndarray
+        1D ``float64`` array of partial charges for the molecule atoms.
+    sys_pos : np.ndarray
+        Contiguous ``(N, 3)`` array of Cartesian coordinates of the cached system.
+    sys_types : np.ndarray
+        1D ``int32`` array of Lennard-Jones type indices for the cached system.
+    sys_q : np.ndarray
+        1D ``float64`` array of partial charges for the cached system.
+    include : np.ndarray
+        1D boolean mask of length ``N``; ``False`` excludes the molecule's own atoms.
+    cell : np.ndarray
+        The ``(3, 3)`` simulation cell matrix with lattice vectors as rows.
+    inv_cell : np.ndarray
+        Inverse of ``cell`` used to map Cartesian displacements to fractional coordinates.
+    A_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{12}` coefficients in eV.
+    B_table : np.ndarray
+        2D lookup table of precomputed :math:`4\epsilon\sigma^{6}` coefficients in eV.
+    shift_table : np.ndarray
+        2D lookup table of Lennard-Jones potential shifts at ``rc_lj`` in eV.
+    rc_lj : float
+        Van der Waals cutoff radius in Angstroms.
+    rc_coul : float
+        Real-space Ewald cutoff radius in Angstroms.
+    alpha : float
+        Ewald splitting parameter in :math:`\text{\AA}^{-1}`.
+    shifted : bool
+        If ``True``, subtracts ``shift_table[t_a, t_j]`` from each Lennard-Jones pair.
+    do_lj : bool
+        Whether to evaluate Lennard-Jones interactions.
+    do_coul : bool
+        Whether to evaluate real-space Ewald interactions.
+
+    Returns
+    -------
+    tuple[float, float]
+        Cross Lennard-Jones energy in eV and cross real-space Ewald energy in internal
+        Coulomb units (:math:`e^2 / \text{\AA}`).
+    """
+    n_sys = sys_pos.shape[0]
+    n_mol = mol_pos.shape[0]
     rc_lj2 = rc_lj * rc_lj
     rc_coul2 = rc_coul * rc_coul
+
     e_lj = 0.0
     e_real = 0.0
-    for j in prange(n):
+
+    for j in prange(n_sys):
         if not include[j]:
             continue
-        for a in range(m):
-            d0 = pos[j, 0] - mol_pos[a, 0]
-            d1 = pos[j, 1] - mol_pos[a, 1]
-            d2 = pos[j, 2] - mol_pos[a, 2]
+
+        xj = sys_pos[j, 0]
+        yj = sys_pos[j, 1]
+        zj = sys_pos[j, 2]
+        tj = sys_types[j]
+        qj = sys_q[j]
+
+        for a in range(n_mol):
+            d0 = xj - mol_pos[a, 0]
+            d1 = yj - mol_pos[a, 1]
+            d2 = zj - mol_pos[a, 2]
+
+            # Minimum-image convention in fractional coordinates
             s0 = d0 * inv_cell[0, 0] + d1 * inv_cell[1, 0] + d2 * inv_cell[2, 0]
             s1 = d0 * inv_cell[0, 1] + d1 * inv_cell[1, 1] + d2 * inv_cell[2, 1]
             s2 = d0 * inv_cell[0, 2] + d1 * inv_cell[1, 2] + d2 * inv_cell[2, 2]
+
             s0 -= round(s0)
             s1 -= round(s1)
             s2 -= round(s2)
+
             d0 = s0 * cell[0, 0] + s1 * cell[1, 0] + s2 * cell[2, 0]
             d1 = s0 * cell[0, 1] + s1 * cell[1, 1] + s2 * cell[2, 1]
             d2 = s0 * cell[0, 2] + s1 * cell[1, 2] + s2 * cell[2, 2]
+
             r2 = d0 * d0 + d1 * d1 + d2 * d2
+            if r2 <= 1e-16:
+                continue
+
             if do_lj and r2 <= rc_lj2:
-                sg = 0.5 * (mol_sig[a] + sig[j])
-                ep = math.sqrt(mol_eps[a] * eps[j])
-                s6 = (sg * sg / r2) ** 3
-                u = 4.0 * ep * (s6 * s6 - s6)
+                ta = mol_types[a]
+                inv_r2 = 1.0 / r2
+                inv_r6 = inv_r2 * inv_r2 * inv_r2
+                u = inv_r6 * (A_table[ta, tj] * inv_r6 - B_table[ta, tj])
                 if shifted:
-                    sc6 = (sg * sg / rc_lj2) ** 3
-                    u -= 4.0 * ep * (sc6 * sc6 - sc6)
+                    u -= shift_table[ta, tj]
                 e_lj += u
+
             if do_coul and r2 <= rc_coul2:
-                r = math.sqrt(r2)
-                e_real += mol_q[a] * q[j] * math.erfc(alpha * r) / r
+                qq = mol_q[a] * qj
+                if qq != 0.0:
+                    r = math.sqrt(r2)
+                    e_real += qq * math.erfc(alpha * r) / r
+
     return e_lj, e_real
 
 
 @njit(fastmath=True, parallel=True, cache=True)
-def _structure_factor(kvecs, pos, q):
-    nk = kvecs.shape[0]
-    s_re = np.zeros(nk)
-    s_im = np.zeros(nk)
-    for k in prange(nk):
-        re = 0.0
-        im = 0.0
-        for i in range(pos.shape[0]):
-            kr = kvecs[k, 0] * pos[i, 0] + kvecs[k, 1] * pos[i, 1] + kvecs[k, 2] * pos[i, 2]
-            re += q[i] * math.cos(kr)
-            im += q[i] * math.sin(kr)
-        s_re[k] = re
-        s_im[k] = im
-    return s_re, s_im
+def _structure_factor_halfspace(
+    positions: np.ndarray,
+    charges: np.ndarray,
+    recip_cell: np.ndarray,
+    nx: int,
+    ny: int,
+    nz: int,
+    hk_h: np.ndarray,
+    hk_k: np.ndarray,
+    hk_offsets: np.ndarray,
+    l_indices: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    r"""
+    Evaluates the charge structure factor :math:`S(\mathbf{k})` over the cached half-space
+    spherical :math:`\mathbf{k}`-vector plan.
 
+    Computes
 
-@njit(fastmath=True, parallel=True, cache=True)
-def _structure_factor_hkl(pos, q, recip, nx, ny, nz):
+    .. math::
+
+        S(\mathbf{k}) = \sum_{j=1}^{N} q_j e^{i \mathbf{k} \cdot \mathbf{r}_j},
+        \qquad \mathbf{k} \in \mathcal{H}_+
+
+    using separable 1D phase tables from :func:`~flames.calculators.ewald._build_phase_tables`
+    and the CSR-grouped ``(h, k)`` pencil layout shared with :class:`Ewald` and
+    :class:`NonBonded`.
+
+    Parameters
+    ----------
+    positions : np.ndarray
+        Contiguous ``(N, 3)`` array of charged atom coordinates.
+    charges : np.ndarray
+        Contiguous ``(N,)`` array of non-zero partial charges.
+    recip_cell : np.ndarray
+        The ``(3, 3)`` reciprocal lattice matrix with reciprocal vectors as rows.
+    nx, ny, nz : int
+        Maximum Miller index bounds along each reciprocal lattice axis.
+    hk_h : np.ndarray
+        1D ``int32`` array of :math:`h` indices for each non-empty ``(h, k)`` pencil.
+    hk_k : np.ndarray
+        1D ``int32`` array of shifted :math:`k + n_y` indices for each pencil.
+    hk_offsets : np.ndarray
+        CSR offset array mapping each pencil to its slice in ``l_indices``.
+    l_indices : np.ndarray
+        1D ``int32`` array of shifted :math:`l + n_z` indices for all valid half-space
+        :math:`\mathbf{k}`-vectors.
+
+    Returns
+    -------
+    tuple[np.ndarray, np.ndarray]
+        Real and imaginary parts ``(s_re, s_im)`` of :math:`S(\mathbf{k})`, each of
+        length ``len(l_indices)``.
     """
-    Structure factor on the full rectangular (h, k, l) grid of Ewald, in meshgrid 'ij'
-    order without (0, 0, 0), using exp(i k.r) = X_h(r) Y_k(r) Z_l(r): per atom only
-    2(nx+ny+nz)+3 cos/sin evaluations instead of one per k-vector.
-    """
-    dy, dz = 2 * ny + 1, 2 * nz + 1
-    n_at = pos.shape[0]
-    xr = np.empty((n_at, 2 * nx + 1))
-    xi = np.empty((n_at, 2 * nx + 1))
-    yr = np.empty((n_at, dy))
-    yi = np.empty((n_at, dy))
-    zr = np.empty((n_at, dz))
-    zi = np.empty((n_at, dz))
-    for a in range(n_at):
-        p1 = recip[0, 0] * pos[a, 0] + recip[0, 1] * pos[a, 1] + recip[0, 2] * pos[a, 2]
-        p2 = recip[1, 0] * pos[a, 0] + recip[1, 1] * pos[a, 1] + recip[1, 2] * pos[a, 2]
-        p3 = recip[2, 0] * pos[a, 0] + recip[2, 1] * pos[a, 1] + recip[2, 2] * pos[a, 2]
-        for h in range(-nx, nx + 1):
-            xr[a, h + nx] = q[a] * math.cos(h * p1)
-            xi[a, h + nx] = q[a] * math.sin(h * p1)
-        for k in range(-ny, ny + 1):
-            yr[a, k + ny] = math.cos(k * p2)
-            yi[a, k + ny] = math.sin(k * p2)
-        for l in range(-nz, nz + 1):
-            zr[a, l + nz] = math.cos(l * p3)
-            zi[a, l + nz] = math.sin(l * p3)
-    total = (2 * nx + 1) * dy * dz
-    zero = (nx * dy + ny) * dz + nz
-    s_re = np.zeros(total - 1)
-    s_im = np.zeros(total - 1)
-    for hh in prange(2 * nx + 1):
-        for kk in range(dy):
-            for ll in range(dz):
-                idx = (hh * dy + kk) * dz + ll
-                if idx == zero:
-                    continue
-                o = idx if idx < zero else idx - 1
-                re = 0.0
-                im = 0.0
-                for a in range(n_at):
-                    # (x) * (y) * (z) with complex numbers written out
-                    ar = xr[a, hh] * yr[a, kk] - xi[a, hh] * yi[a, kk]
-                    ai = xr[a, hh] * yi[a, kk] + xi[a, hh] * yr[a, kk]
-                    re += ar * zr[a, ll] - ai * zi[a, ll]
-                    im += ar * zi[a, ll] + ai * zr[a, ll]
-                s_re[o] = re
-                s_im[o] = im
+    n_k = len(l_indices)
+    s_re = np.zeros(n_k, dtype=np.float64)
+    s_im = np.zeros(n_k, dtype=np.float64)
+
+    n_atoms = len(charges)
+    if n_atoms == 0 or n_k == 0:
+        return s_re, s_im
+
+    ex_re, ex_im, ey_re, ey_im, ez_re, ez_im = _build_phase_tables(
+        positions, charges, recip_cell, nx, ny, nz
+    )
+
+    n_hk = len(hk_h)
+    for p in prange(n_hk):
+        h_idx = hk_h[p]
+        k_idx = hk_k[p]
+        start = hk_offsets[p]
+        end = hk_offsets[p + 1]
+
+        qxy_re = np.empty(n_atoms, dtype=np.float64)
+        qxy_im = np.empty(n_atoms, dtype=np.float64)
+        for j in range(n_atoms):
+            xr = ex_re[h_idx, j]
+            xi = ex_im[h_idx, j]
+            yr = ey_re[k_idx, j]
+            yi = ey_im[k_idx, j]
+            qxy_re[j] = xr * yr - xi * yi
+            qxy_im[j] = xr * yi + xi * yr
+
+        for m in range(start, end):
+            l_idx = l_indices[m]
+            sr = 0.0
+            si = 0.0
+            for j in range(n_atoms):
+                ar = qxy_re[j]
+                ai = qxy_im[j]
+                br = ez_re[l_idx, j]
+                bi = ez_im[l_idx, j]
+                sr += ar * br - ai * bi
+                si += ar * bi + ai * br
+            s_re[m] = sr
+            s_im[m] = si
+
     return s_re, s_im
 
 
 class IncrementalClassical:
-    """
-    Exact single-molecule energy differences for ``LennardJones`` / ``Ewald``.
+    r"""
+    Exact single-molecule energy differences for classical ``flames`` calculators.
 
-    Build it with :meth:`from_model`. The simulator calls :meth:`insertion`,
-    :meth:`deletion` or :meth:`move` for a trial and :meth:`commit` when it is accepted.
-    The cache re-synchronises itself whenever the system changed in any other way.
+    Supports :class:`LennardJones`, :class:`Ewald`, :class:`NonBonded`, and
+    :class:`~ase.calculators.mixing.SumCalculator` combinations thereof. Construct an
+    instance via :meth:`from_model`, then call :meth:`insertion`, :meth:`deletion`, or
+    :meth:`move` for each trial move and :meth:`commit` when a move is accepted.
+
+    For reciprocal-space Ewald electrostatics over the half-space sphere
+    :math:`\mathcal{H}_+`, writing :math:`S(\mathbf{k}) = S_R(\mathbf{k}) + S_M(\mathbf{k})`
+    yields the exact cross-interaction:
+
+    .. math::
+
+        \Delta E_{\mathrm{recip}}(M, R)
+        = 2 \sum_{\mathbf{k} \in \mathcal{H}_+} w(\mathbf{k}) \,
+          \mathrm{Re}\!\left[ S_R(\mathbf{k}) S_M^{*}(\mathbf{k}) \right],
+        \qquad
+        w(\mathbf{k}) = \frac{4\pi}{V} \frac{\exp(-k^2 / 4\alpha^2)}{k^2}
+
+    and for the neutralizing background plasma term
+    :math:`E_{\mathrm{bg}} = -\frac{\pi}{2\alpha^2 V} (Q_R + Q_M)^2`:
+
+    .. math::
+
+        \Delta E_{\mathrm{bg}}(M, R) = -\frac{\pi}{\alpha^2 V} Q_R Q_M
+
+    The cache automatically re-synchronizes if the system is modified outside
+    :meth:`commit` (e.g. after hybrid MD moves or restarts).
+
+    Parameters
+    ----------
+    lj : LennardJones | NonBonded | None
+        Calculator providing Lennard-Jones lookup tables and cutoff parameters.
+    ewald : Ewald | NonBonded | None
+        Calculator providing Ewald parameters and the half-space :math:`\mathbf{k}`-space plan.
     """
 
-    def __init__(self, lj: LennardJones | None, ewald: Ewald | None):
+    def __init__(
+        self,
+        lj: LennardJones | NonBonded | None,
+        ewald: Ewald | NonBonded | None,
+    ) -> None:
         if lj is None and ewald is None:
-            raise ValueError("Need at least one of LennardJones / Ewald.")
+            raise ValueError("Need at least one of LennardJones, Ewald, or NonBonded.")
+
         self.lj = lj
         self.ewald = ewald
-        self._ref_pos = None
-        self._ref_cell = None
-        self._ref_numbers = None
-        self.n_resync = 0
+
+        # Cached LJ lookup tables (dummy 1x1 arrays when LJ is disabled so Numba types stay uniform)
+        if self.lj is not None:
+            self.A_table: np.ndarray = self.lj.A_table
+            self.B_table: np.ndarray = self.lj.B_table
+            self.shift_table: np.ndarray = self.lj.shift_table
+            self.rc_lj: float = float(self.lj.vdw_cutoff)
+            self.shifted: bool = bool(self.lj.shifted)
+        else:
+            self.A_table = np.zeros((1, 1), dtype=np.float64)
+            self.B_table = np.zeros((1, 1), dtype=np.float64)
+            self.shift_table = np.zeros((1, 1), dtype=np.float64)
+            self.rc_lj = 0.0
+            self.shifted = False
+
+        # Cached Ewald cutoff
+        if isinstance(self.ewald, NonBonded):
+            self.rc_coul: float = float(self.ewald.coulomb_cutoff)
+        elif self.ewald is not None:
+            self.rc_coul = float(self.ewald.cutoff)
+        else:
+            self.rc_coul = 0.0
+
+        # Cell-dependent geometry and Ewald state (populated by _setup_cell)
+        self.cell: np.ndarray = np.zeros((3, 3), dtype=np.float64)
+        self.inv_cell: np.ndarray = np.zeros((3, 3), dtype=np.float64)
+        self.alpha: float = 0.0
+        self.volume: float = 0.0
+        self.bg_cross_prefactor: float = 0.0
+        self.grid_limits: tuple[int, int, int] = (1, 1, 1)
+        self.recip_cell: np.ndarray | None = None
+        self._hk_h: np.ndarray | None = None
+        self._hk_k: np.ndarray | None = None
+        self._hk_offsets: np.ndarray | None = None
+        self._l_indices: np.ndarray | None = None
+        self._k_weights: np.ndarray | None = None
+
+        # Cached system state
+        self._ref_pos: np.ndarray | None = None
+        self._ref_cell: np.ndarray | None = None
+        self._ref_numbers: np.ndarray | None = None
+        self._ref_tags: np.ndarray | None = None
+        self.atom_types: np.ndarray = np.empty(0, dtype=np.int32)
+        self.q: np.ndarray = np.empty(0, dtype=np.float64)
+        self.q_total: float = 0.0
+        self.s_re: np.ndarray = np.empty(0, dtype=np.float64)
+        self.s_im: np.ndarray = np.empty(0, dtype=np.float64)
+        self.n_resync: int = 0
 
     @classmethod
-    def from_model(cls, model) -> IncrementalClassical:
-        """Accept a LennardJones, a Ewald or a SumCalculator of them."""
+    def from_model(cls, model: Any) -> IncrementalClassical:
+        """
+        Construct an :class:`IncrementalClassical` instance from a classical ASE calculator.
+
+        Parameters
+        ----------
+        model : LennardJones | Ewald | NonBonded | SumCalculator
+            The calculator used by the GCMC simulator.
+
+        Returns
+        -------
+        IncrementalClassical
+            Configured incremental evaluator matching ``model``.
+        """
         calcs = list(model.mixer.calcs) if isinstance(model, SumCalculator) else [model]
+
+        non_bonded = [c for c in calcs if isinstance(c, NonBonded)]
         lj = [c for c in calcs if isinstance(c, LennardJones)]
         ew = [c for c in calcs if isinstance(c, Ewald)]
-        other = [c for c in calcs if not isinstance(c, (LennardJones, Ewald))]
-        if other or len(lj) > 1 or len(ew) > 1:
+        other = [c for c in calcs if not isinstance(c, (LennardJones, Ewald, NonBonded))]
+
+        if other:
             raise ValueError(
-                "Incremental energies are only available for LennardJones and/or "
-                f"Ewald models; got {[type(c).__name__ for c in calcs]}."
+                "Incremental energies are only available for LennardJones, Ewald, and "
+                f"NonBonded models; got {[type(c).__name__ for c in calcs]}."
             )
+
+        if non_bonded:
+            if len(non_bonded) > 1 or lj or ew:
+                raise ValueError(
+                    "Cannot combine multiple NonBonded/LennardJones/Ewald calculators; "
+                    f"got {[type(c).__name__ for c in calcs]}."
+                )
+            return cls(non_bonded[0], non_bonded[0])
+
+        if len(lj) > 1 or len(ew) > 1:
+            raise ValueError(
+                "Expected at most one LennardJones and one Ewald calculator; "
+                f"got {[type(c).__name__ for c in calcs]}."
+            )
+
         return cls(lj[0] if lj else None, ew[0] if ew else None)
 
-    # ----------------------------------------------------------------- helpers
-    def _params(self, atoms: ase.Atoms, idx=None):
-        """sigma, epsilon (eV), charges of `atoms` (optionally a subset), flames conventions."""
-        idx = np.arange(len(atoms)) if idx is None else np.asarray(idx)
-        symbols = atoms.symbols[idx] if len(idx) else []
-        if "labels" in atoms.arrays:
-            labels = [
-                str(sym) if str(lab) == "0" else str(lab)
-                for sym, lab in zip(symbols, atoms.arrays["labels"][idx])
-            ]
-        else:
-            labels = [str(x) for x in symbols]
-        q = atoms.get_initial_charges()[idx].astype(float)
-        if self.lj is not None:
-            p = self.lj.lj_params
-            sig = np.array([p[s]["sigma"] for s in labels], dtype=float)
-            eps = np.array([p[s]["epsilon"] * units.kB for s in labels], dtype=float)
-        else:
-            sig = eps = np.zeros(len(labels))
-        return sig, eps, q
+    # ------------------------------------------------------------------ helpers
+    def _extract_params(
+        self, atoms: ase.Atoms, idx: np.ndarray | None = None
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """
+        Extract Lennard-Jones integer type indices and partial charges for ``atoms``.
 
-    def _setup_cell(self, cell):
-        self.cell = np.array(cell, dtype=float)
-        self.inv_cell = np.linalg.inv(self.cell)
+        Parameters
+        ----------
+        atoms : ase.Atoms
+            Structure to inspect.
+        idx : np.ndarray | None, optional
+            Subset of atom indices. If ``None``, all atoms are extracted.
+
+        Returns
+        -------
+        tuple[np.ndarray, np.ndarray]
+            Contiguous ``int32`` atom-type array and ``float64`` partial-charge array.
+        """
+        subset = atoms if idx is None else atoms[idx]
+        q = np.ascontiguousarray(subset.get_initial_charges(), dtype=np.float64)
+
+        if self.lj is not None:
+            symbols = subset.get_chemical_symbols()
+            labels = subset.arrays.get("labels")
+            label_to_type = self.lj.label_to_type
+            if labels is None:
+                atom_types = np.array([label_to_type[s] for s in symbols], dtype=np.int32)
+            else:
+                atom_types = np.array(
+                    [
+                        label_to_type[lbl if lbl in label_to_type else sym]
+                        for lbl, sym in zip(labels.tolist(), symbols)
+                    ],
+                    dtype=np.int32,
+                )
+        else:
+            atom_types = np.zeros(len(subset), dtype=np.int32)
+
+        return atom_types, q
+
+    def _setup_cell(self, cell: np.ndarray) -> None:
+        """
+        Validate minimum-image cell widths and synchronize the Ewald reciprocal-space plan.
+
+        Parameters
+        ----------
+        cell : np.ndarray
+            The ``(3, 3)`` simulation cell matrix with lattice vectors as rows.
+        """
+        self.cell = np.ascontiguousarray(cell, dtype=np.float64)
+        self.inv_cell = np.ascontiguousarray(np.linalg.inv(self.cell), dtype=np.float64)
+
+        # Minimum-image convention requires perpendicular cell widths >= 2 * max_cutoff
         widths = 1.0 / np.linalg.norm(self.inv_cell, axis=0)
-        cut = max(self.lj.vdw_cutoff if self.lj else 0.0, self.ewald.cutoff if self.ewald else 0.0)
-        if np.any(widths < 2.0 * cut - 1e-8):
+        max_cut = max(self.rc_lj, self.rc_coul)
+        if np.any(widths < 2.0 * max_cut - 1e-8):
             raise ValueError(
-                f"Incremental energies need cell widths >= 2 x cutoff ({2 * cut:.2f} A); "
+                f"Incremental energies require cell widths >= 2 * cutoff ({2.0 * max_cut:.2f} A); "
                 f"got {np.round(widths, 2)}. Use automatic_supercell=True."
             )
+
         if self.ewald is not None:
-            # identical parameters and k-grid as Ewald
             self.ewald._tune_ewald_parameters(self.cell)
             self.alpha = float(self.ewald.alpha)
-            nx, ny, nz = self.ewald.grid_limits
-            hkl = (
-                np.array(
-                    np.meshgrid(
-                        np.arange(-nx, nx + 1),
-                        np.arange(-ny, ny + 1),
-                        np.arange(-nz, nz + 1),
-                        indexing="ij",
-                    )
-                )
-                .reshape(3, -1)
-                .T
-            )
-            hkl = hkl[np.any(hkl != 0, axis=1)]
-            self.kvecs = hkl @ self.ewald.recip_cell
-            k2 = (self.kvecs**2).sum(1)
-            self.kfac = (4.0 * np.pi / self.ewald.volume) * np.exp(-k2 / (4.0 * self.alpha**2)) / k2
+            self.volume = float(self.ewald.volume)  # type: ignore[arg-type]
+            self.bg_cross_prefactor = -math.pi / (self.alpha * self.alpha * self.volume)
+            self.grid_limits = self.ewald.grid_limits
+            self.recip_cell = self.ewald.recip_cell
+            self._hk_h = self.ewald._hk_h
+            self._hk_k = self.ewald._hk_k
+            self._hk_offsets = self.ewald._hk_offsets
+            self._l_indices = self.ewald._l_indices
+            self._k_weights = self.ewald._k_weights
         else:
             self.alpha = 0.0
+            self.volume = float(abs(np.linalg.det(self.cell)))
+            self.bg_cross_prefactor = 0.0
+
+    def _compute_sf(self, positions: np.ndarray, charges: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """
+        Compute the half-space structure factor ``(s_re, s_im)`` for the charged atoms.
+
+        Parameters
+        ----------
+        positions : np.ndarray
+            ``(M, 3)`` Cartesian coordinates.
+        charges : np.ndarray
+            ``(M,)`` partial charges.
+
+        Returns
+        -------
+        tuple[np.ndarray, np.ndarray]
+            Real and imaginary parts of :math:`S(\mathbf{k})` over :math:`\mathcal{H}_+`.
+        """
+        assert self._l_indices is not None
+        nz_mask = charges != 0.0
+        if not np.any(nz_mask):
+            n_k = len(self._l_indices)
+            return np.zeros(n_k, dtype=np.float64), np.zeros(n_k, dtype=np.float64)
+
+        pos_q = np.ascontiguousarray(positions[nz_mask], dtype=np.float64)
+        q_nz = np.ascontiguousarray(charges[nz_mask], dtype=np.float64)
+        nx, ny, nz = self.grid_limits
+
+        return _structure_factor_halfspace(
+            pos_q,
+            q_nz,
+            self.recip_cell,  # type: ignore[arg-type]
+            nx,
+            ny,
+            nz,
+            self._hk_h,  # type: ignore[arg-type]
+            self._hk_k,  # type: ignore[arg-type]
+            self._hk_offsets,  # type: ignore[arg-type]
+            self._l_indices,
+        )
 
     def sync(self, system: ase.Atoms) -> None:
-        """(Re)build the cache for `system` unless it already describes it exactly."""
+        """
+        Build or rebuild the internal cache if ``system`` differs from the cached state.
+
+        Parameters
+        ----------
+        system : ase.Atoms
+            Current simulation configuration.
+        """
         cell = system.cell.array
         if (
             self._ref_pos is not None
@@ -264,110 +569,206 @@ class IncrementalClassical:
             and np.array_equal(self._ref_numbers, system.numbers)
         ):
             return
-        if self._ref_cell is None or not np.array_equal(self._ref_cell, cell):
+
+        if self._ref_cell is None or not np.allclose(self._ref_cell, cell, rtol=1e-12, atol=1e-12):
             self._setup_cell(cell)
-        self.sig, self.eps, self.q = self._params(system)
+
+        self.atom_types, self.q = self._extract_params(system)
+        self.q_total = float(np.sum(self.q))
+
         if self.ewald is not None:
-            self.s_re, self.s_im = self._sf(system.positions, self.q)
-        self._ref_pos = system.positions.copy()
+            self.s_re, self.s_im = self._compute_sf(system.positions, self.q)
+
+        self._ref_pos = np.ascontiguousarray(system.positions, dtype=np.float64).copy()
         self._ref_cell = cell.copy()
         self._ref_numbers = system.numbers.copy()
         self._ref_tags = None if system.arrays.get("tags") is None else system.arrays["tags"].copy()
         self.n_resync += 1
 
-    def _cross(self, system, mol_pos, mol_sig, mol_eps, mol_q, exclude=None, s_exclude=None):
-        """Cross energy (eV) of a molecule with the system atoms not in `exclude`,
-        plus the molecule's structure factor. `s_exclude` is the (precomputed) structure
-        factor of the excluded atoms."""
-        include = np.ones(len(system), dtype=np.bool_)
+    def _cross(
+        self,
+        mol_pos: np.ndarray,
+        mol_types: np.ndarray,
+        mol_q: np.ndarray,
+        exclude: np.ndarray | None = None,
+        s_exclude: tuple[np.ndarray, np.ndarray] | None = None,
+    ) -> tuple[float, tuple[np.ndarray, np.ndarray] | None]:
+        """
+        Compute the cross-interaction energy (eV) between a molecule and the rest of the
+        cached system (excluding indices in ``exclude``).
+
+        Parameters
+        ----------
+        mol_pos : np.ndarray
+            ``(n_mol, 3)`` Cartesian coordinates of the molecule.
+        mol_types : np.ndarray
+            ``(n_mol,)`` ``int32`` Lennard-Jones type indices of the molecule.
+        mol_q : np.ndarray
+            ``(n_mol,)`` ``float64`` partial charges of the molecule.
+        exclude : np.ndarray | None, optional
+            Atom indices in the cached system to exclude (the molecule's old indices).
+        s_exclude : tuple[np.ndarray, np.ndarray] | None, optional
+            Precomputed structure factor of the excluded atoms, if already available.
+
+        Returns
+        -------
+        tuple[float, tuple[np.ndarray, np.ndarray] | None]
+            Cross-interaction energy in eV and the molecule's structure factor ``(s_re, s_im)``
+            (or ``None`` if Ewald is disabled).
+        """
+        assert self._ref_pos is not None
+        include = np.ones(len(self._ref_pos), dtype=np.bool_)
         if exclude is not None:
             include[exclude] = False
-        e_lj, e_real = _cross_real(
-            np.ascontiguousarray(mol_pos, dtype=float),
-            mol_sig,
-            mol_eps,
+
+        e_lj, e_real = _cross_real_tables(
+            np.ascontiguousarray(mol_pos, dtype=np.float64),
+            mol_types,
             mol_q,
             self._ref_pos,
-            self.sig,
-            self.eps,
+            self.atom_types,
             self.q,
             include,
             self.cell,
             self.inv_cell,
-            self.lj.vdw_cutoff if self.lj else 0.0,
-            self.ewald.cutoff if self.ewald else 0.0,
+            self.A_table,
+            self.B_table,
+            self.shift_table,
+            self.rc_lj,
+            self.rc_coul,
             self.alpha,
-            bool(self.lj.shifted) if self.lj else False,
+            self.shifted,
             self.lj is not None,
             self.ewald is not None,
         )
-        energy = e_lj + COULOMB * e_real
-        sm = None
+
+        energy_ev = e_lj + _EV_A_PER_E2 * e_real
+        s_mol: tuple[np.ndarray, np.ndarray] | None = None
+
         if self.ewald is not None:
-            sm = self._sf(mol_pos, mol_q)
+            assert self._k_weights is not None
+            s_mol = self._compute_sf(mol_pos, mol_q)
+
             r_re, r_im = self.s_re, self.s_im
+            q_rest = self.q_total
             if exclude is not None:
                 if s_exclude is None:
-                    s_exclude = self._sf(self._ref_pos[exclude], self.q[exclude])
-                r_re, r_im = r_re - s_exclude[0], r_im - s_exclude[1]
-            energy += COULOMB * float(np.dot(self.kfac, r_re * sm[0] + r_im * sm[1]))
-        return energy, sm
+                    s_exclude = self._compute_sf(self._ref_pos[exclude], self.q[exclude])
+                r_re = r_re - s_exclude[0]
+                r_im = r_im - s_exclude[1]
+                q_rest -= float(np.sum(self.q[exclude]))
 
-    def _sf(self, pos, q):
-        nx, ny, nz = self.ewald.grid_limits
-        return _structure_factor_hkl(
-            np.ascontiguousarray(pos, dtype=float),
-            np.ascontiguousarray(q, dtype=float),
-            np.ascontiguousarray(self.ewald.recip_cell, dtype=float),
-            nx,
-            ny,
-            nz,
-        )
+            # Factor of 2: |S_R + S_M|^2 - |S_R|^2 - |S_M|^2 = 2 Re[S_R S_M*]
+            e_recip_cross = 2.0 * float(
+                np.dot(self._k_weights, r_re * s_mol[0] + r_im * s_mol[1])
+            )
+            e_bg_cross = self.bg_cross_prefactor * q_rest * float(np.sum(mol_q))
+            energy_ev += _EV_A_PER_E2 * (e_recip_cross + e_bg_cross)
 
-    def _mol_sf(self, idx):
-        if self.ewald is None:
-            return None
-        return self._sf(self._ref_pos[idx], self.q[idx])
+        return energy_ev, s_mol
 
-    # ------------------------------------------------------------------- moves
-    def insertion(self, system: ase.Atoms, molecule: ase.Atoms):
-        """dE_cross of `molecule` (positions already placed) added to `system`."""
+    # -------------------------------------------------------------------- moves
+    def insertion(self, system: ase.Atoms, molecule: ase.Atoms) -> tuple[float, tuple]:
+        """
+        Compute :math:`\Delta E_{\mathrm{cross}}` for inserting ``molecule`` into ``system``.
+
+        Parameters
+        ----------
+        system : ase.Atoms
+            Current system before insertion.
+        molecule : ase.Atoms
+            Trial adsorbate molecule with placed coordinates.
+
+        Returns
+        -------
+        tuple[float, tuple]
+            Cross-interaction energy in eV and a commit token to pass to :meth:`commit`
+            if the insertion is accepted.
+        """
         self.sync(system)
-        sig, eps, q = self._params(molecule)
-        e, sm = self._cross(system, molecule.positions, sig, eps, q)
-        return e, (sm, None, ("insert", sig, eps, q))
+        mol_types, mol_q = self._extract_params(molecule)
+        e_cross, s_new = self._cross(molecule.positions, mol_types, mol_q)
+        return e_cross, (s_new, None, ("insert", mol_types, mol_q))
 
-    def deletion(self, system: ase.Atoms, idx: np.ndarray):
-        """dE_cross of the molecule with atom indices `idx` with the rest of `system`."""
+    def deletion(self, system: ase.Atoms, idx: np.ndarray) -> tuple[float, tuple]:
+        """
+        Compute :math:`\Delta E_{\mathrm{cross}}` of the molecule at ``idx`` with the rest
+        of ``system``.
+
+        Parameters
+        ----------
+        system : ase.Atoms
+            Current system before deletion.
+        idx : np.ndarray
+            Atom indices of the molecule to be deleted.
+
+        Returns
+        -------
+        tuple[float, tuple]
+            Cross-interaction energy in eV and a commit token to pass to :meth:`commit`
+            if the deletion is accepted.
+        """
         self.sync(system)
-        idx = np.asarray(idx)
-        s_old = self._mol_sf(idx)
-        e, _ = self._cross(
-            system,
+        assert self._ref_pos is not None
+        idx = np.asarray(idx, dtype=np.intp)
+        s_old = self._compute_sf(self._ref_pos[idx], self.q[idx]) if self.ewald is not None else None
+        e_cross, _ = self._cross(
             self._ref_pos[idx],
-            self.sig[idx],
-            self.eps[idx],
+            self.atom_types[idx],
             self.q[idx],
             exclude=idx,
             s_exclude=s_old,
         )
-        return e, (None, s_old, ("delete", idx))
+        return e_cross, (None, s_old, ("delete", idx))
 
-    def move(self, system: ase.Atoms, idx: np.ndarray, new_positions: np.ndarray):
-        """dE_cross(new) - dE_cross(old) for the rigid molecule `idx` moved to `new_positions`."""
+    def move(
+        self, system: ase.Atoms, idx: np.ndarray, new_positions: np.ndarray
+    ) -> tuple[float, tuple]:
+        """
+        Compute :math:`\Delta E_{\mathrm{cross}}(\mathrm{new}) - \Delta E_{\mathrm{cross}}(\mathrm{old})`
+        for displacing rigid molecule ``idx`` to ``new_positions``.
+
+        Parameters
+        ----------
+        system : ase.Atoms
+            Current system before the move.
+        idx : np.ndarray
+            Atom indices of the molecule being moved.
+        new_positions : np.ndarray
+            ``(n_mol, 3)`` trial Cartesian coordinates of the molecule.
+
+        Returns
+        -------
+        tuple[float, tuple]
+            Total energy change in eV and a commit token to pass to :meth:`commit`
+            if the move is accepted.
+        """
         self.sync(system)
-        idx = np.asarray(idx)
-        sig, eps, q = self.sig[idx], self.eps[idx], self.q[idx]
-        s_old = self._mol_sf(idx)
-        e_old, _ = self._cross(
-            system, self._ref_pos[idx], sig, eps, q, exclude=idx, s_exclude=s_old
-        )
-        e_new, s_new = self._cross(system, new_positions, sig, eps, q, exclude=idx, s_exclude=s_old)
+        assert self._ref_pos is not None
+        idx = np.asarray(idx, dtype=np.intp)
+        mol_types = self.atom_types[idx]
+        mol_q = self.q[idx]
+        s_old = self._compute_sf(self._ref_pos[idx], mol_q) if self.ewald is not None else None
+
+        e_old, _ = self._cross(self._ref_pos[idx], mol_types, mol_q, exclude=idx, s_exclude=s_old)
+        e_new, s_new = self._cross(new_positions, mol_types, mol_q, exclude=idx, s_exclude=s_old)
         return e_new - e_old, (s_new, s_old, ("move", idx))
 
-    def commit(self, new_system: ase.Atoms, token) -> None:
-        """Update the cache to `new_system` after an accepted move."""
+    def commit(self, new_system: ase.Atoms, token: tuple) -> None:
+        """
+        Update the cached coordinates, atom types, charges, and structure factor after an
+        accepted Monte Carlo move.
+
+        Parameters
+        ----------
+        new_system : ase.Atoms
+            Accepted system configuration.
+        token : tuple
+            Opaque token returned by :meth:`insertion`, :meth:`deletion`, or :meth:`move`.
+        """
+        assert self._ref_pos is not None
         s_add, s_sub, info = token
+
         if self.ewald is not None:
             if s_add is not None:
                 self.s_re = self.s_re + s_add[0]
@@ -375,23 +776,26 @@ class IncrementalClassical:
             if s_sub is not None:
                 self.s_re = self.s_re - s_sub[0]
                 self.s_im = self.s_im - s_sub[1]
+
         kind = info[0]
         if kind == "insert" and len(new_system) == len(self._ref_pos) + len(info[1]):
-            self.sig = np.concatenate([self.sig, info[1]])
-            self.eps = np.concatenate([self.eps, info[2]])
-            self.q = np.concatenate([self.q, info[3]])
+            self.atom_types = np.concatenate([self.atom_types, info[1]])
+            self.q = np.concatenate([self.q, info[2]])
+            self.q_total += float(np.sum(info[2]))
         elif kind == "delete" and len(new_system) == len(self._ref_pos) - len(info[1]):
-            self.sig = np.delete(self.sig, info[1])
-            self.eps = np.delete(self.eps, info[1])
+            self.q_total -= float(np.sum(self.q[info[1]]))
+            self.atom_types = np.delete(self.atom_types, info[1])
             self.q = np.delete(self.q, info[1])
         elif not (
             kind == "move"
             and np.array_equal(new_system.numbers, self._ref_numbers)
             and np.array_equal(new_system.arrays.get("tags"), self._ref_tags)
         ):
-            # atom order changed (e.g. reinsertion appends the molecule): rebuild
-            self.sig, self.eps, self.q = self._params(new_system)
-        self._ref_pos = new_system.positions.copy()
+            # Atom order changed (e.g. reinsertion appends the molecule): rebuild arrays
+            self.atom_types, self.q = self._extract_params(new_system)
+            self.q_total = float(np.sum(self.q))
+
+        self._ref_pos = np.ascontiguousarray(new_system.positions, dtype=np.float64).copy()
         self._ref_numbers = new_system.numbers.copy()
         self._ref_tags = (
             None if new_system.arrays.get("tags") is None else new_system.arrays["tags"].copy()

@@ -13,7 +13,7 @@ import numpy as np
 from ase.data import vdw_radii
 from ase.io import read
 
-from flames.calculators.combined import NonBonded
+from flames.calculators.non_bonded import NonBonded
 from flames.adsorbate import Adsorbate
 from flames.widom import Widom
 
