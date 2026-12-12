@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import datetime
 import os
 import sys
+from datetime import datetime, timezone
 from typing import TextIO
 
 import ase
@@ -116,7 +116,7 @@ def crystalOptimization(
 
     opt_history = []
 
-    start_time = datetime.datetime.now()
+    start_time = datetime.now(timezone.utc)
 
     def custom_ase_log():
 
@@ -156,7 +156,7 @@ def crystalOptimization(
                 rmsd_force,
                 pressure * 1e5,
                 atoms.get_volume() if opt_cell else 0.0,
-                (datetime.datetime.now() - start_time).total_seconds() / 60,
+                (datetime.now(timezone.utc) - start_time).total_seconds() / 60,
             ),
             file=out_file,
             flush=True,
@@ -193,7 +193,7 @@ def crystalOptimization(
         traj.close()
 
     print(
-        f"Optimization finished. Total time: {(datetime.datetime.now() - start_time).total_seconds() / 60:.2f} minutes",
+        f"Optimization finished. Total time: {(datetime.now(timezone.utc) - start_time).total_seconds() / 60:.2f} minutes",
         file=out_file,
         flush=True,
     )
@@ -206,10 +206,10 @@ def crystalOptimization(
         "warningList": [],
         "executionTime": {
             "unit": "s",
-            "value": (datetime.datetime.now() - start_time).total_seconds(),
+            "value": (datetime.now(timezone.utc) - start_time).total_seconds(),
         },
         "startTime": start_time.isoformat(),
-        "endTime": datetime.datetime.now().isoformat(),
+        "endTime": datetime.now(timezone.utc).isoformat(),
         "calculationResults": opt_history,
     }
 
@@ -365,7 +365,7 @@ def nVT_Berendsen(
         temp_K = atoms.get_temperature()
         stress = atoms.get_stress(include_ideal_gas=True) / units.GPa
         stress_ave = (stress[0] + stress[1] + stress[2]) / 3.0
-        elapsed_time = (datetime.datetime.now() - start_time).total_seconds()
+        elapsed_time = (datetime.now(timezone.utc) - start_time).total_seconds()
         print(
             f"  {step:>7}  | {epot:13.6f}  | {etot:13.6f}  |  {temp_K:11.3f}  |  {stress_ave:7.2f} | {elapsed_time:9.1f}",
             file=out_file,
@@ -379,7 +379,7 @@ def nVT_Berendsen(
     )
 
     # Now run the dynamics
-    start_time = datetime.datetime.now()
+    start_time = datetime.now(timezone.utc)
     print(
         "    Step   |  Pot. Energy   |  Total Energy  |  Temperature  |  Stress  | Elapsed Time ",
         file=out_file,
@@ -400,9 +400,9 @@ def nVT_Berendsen(
 
     footer = f"""
 ======================================================================================
-    NVT MD simulation completed at {datetime.datetime.now()}
+    NVT MD simulation completed at {datetime.now(timezone.utc)}
     Log file saved to: {log_filename}
-    Total simulation time: {(datetime.datetime.now() - start_time).total_seconds():.2f} seconds
+    Total simulation time: {(datetime.now(timezone.utc) - start_time).total_seconds():.2f} seconds
 ======================================================================================
     """
 
@@ -554,7 +554,7 @@ def nVT_NoseHoover(
         temp_K = atoms.get_temperature()
         stress = atoms.get_stress(include_ideal_gas=True) / units.GPa
         stress_ave = (stress[0] + stress[1] + stress[2]) / 3.0
-        elapsed_time = (datetime.datetime.now() - start_time).total_seconds()
+        elapsed_time = (datetime.now(timezone.utc) - start_time).total_seconds()
         print(
             f"  {step:>7}  | {epot:13.6f}  | {etot:13.6f}  |  {temp_K:11.3f}  |  {stress_ave:7.2f} | {elapsed_time:9.1f}",
             file=out_file,
@@ -568,7 +568,7 @@ def nVT_NoseHoover(
     )
 
     # Now run the dynamics
-    start_time = datetime.datetime.now()
+    start_time = datetime.now(timezone.utc)
     print(
         "    Step   |  Pot. Energy   |  Total Energy  |  Temperature  |  Stress  | Elapsed Time ",
         file=out_file,
@@ -589,9 +589,9 @@ def nVT_NoseHoover(
 
     footer = f"""
 ======================================================================================
-    NVT MD simulation completed at {datetime.datetime.now()}
+    NVT MD simulation completed at {datetime.now(timezone.utc)}
     Log file saved to: {log_filename}
-    Total simulation time: {(datetime.datetime.now() - start_time).total_seconds():.2f} seconds
+    Total simulation time: {(datetime.now(timezone.utc) - start_time).total_seconds():.2f} seconds
 ======================================================================================
     """
 
@@ -727,7 +727,7 @@ def nVT_Langevin(
         temp_K = atoms.get_temperature()
         stress = atoms.get_stress(include_ideal_gas=True) / units.GPa
         stress_ave = (stress[0] + stress[1] + stress[2]) / 3.0
-        elapsed_time = (datetime.datetime.now() - start_time).total_seconds()
+        elapsed_time = (datetime.now(timezone.utc) - start_time).total_seconds()
         print(
             f"  {step:>7}  | {epot:13.6f}  | {etot:13.6f}  |  {temp_K:11.3f}  |  {stress_ave:7.2f} | {elapsed_time:9.1f}",
             file=out_file,
@@ -741,7 +741,7 @@ def nVT_Langevin(
     )
 
     # Now run the dynamics
-    start_time = datetime.datetime.now()
+    start_time = datetime.now(timezone.utc)
     print(
         "    Step   |  Pot. Energy   |  Total Energy  |  Temperature  |  Stress  | Elapsed Time ",
         file=out_file,
@@ -762,9 +762,9 @@ def nVT_Langevin(
 
     footer = f"""
 ======================================================================================
-    NVT MD simulation completed at {datetime.datetime.now()}
+    NVT MD simulation completed at {datetime.now(timezone.utc)}
     Log file saved to: {log_filename}
-    Total simulation time: {(datetime.datetime.now() - start_time).total_seconds():.2f} seconds
+    Total simulation time: {(datetime.now(timezone.utc) - start_time).total_seconds():.2f} seconds
 ======================================================================================
     """
 
@@ -928,7 +928,7 @@ def nPT_Berendsen(
         stress = atoms.get_stress(include_ideal_gas=True) / units.GPa
         stress_ave = (stress[0] + stress[1] + stress[2]) / 3.0
         volume = atoms.get_volume()
-        elapsed_time = (datetime.datetime.now() - start_time).total_seconds()
+        elapsed_time = (datetime.now(timezone.utc) - start_time).total_seconds()
         print(
             f"  {step:>7}  | {epot:13.6f}  | {etot:13.6f}  |  {temp_K:11.3f}  |  {stress_ave:7.2f} | {volume:11.2f} | {elapsed_time:9.1f}",
             file=out_file,
@@ -942,15 +942,15 @@ def nPT_Berendsen(
     )
 
     # Now run the dynamics
-    start_time = datetime.datetime.now()
+    start_time = datetime.now(timezone.utc)
 
     dyn.run(num_md_steps)
 
     footer = f"""
 ======================================================================================
-    NPT MD simulation completed at {datetime.datetime.now()}
+    NPT MD simulation completed at {datetime.now(timezone.utc)}
     Log file saved to: {log_filename}
-    Total simulation time: {(datetime.datetime.now() - start_time).total_seconds():.2f} seconds
+    Total simulation time: {(datetime.now(timezone.utc) - start_time).total_seconds():.2f} seconds
 ======================================================================================
     """
 
@@ -1113,7 +1113,7 @@ def nPT_NoseHoover(
         stress = atoms.get_stress(include_ideal_gas=True) / units.GPa
         stress_ave = (stress[0] + stress[1] + stress[2]) / 3.0
         volume = atoms.get_volume()
-        elapsed_time = (datetime.datetime.now() - start_time).total_seconds()
+        elapsed_time = (datetime.now(timezone.utc) - start_time).total_seconds()
         print(
             f"  {step:>7}  | {epot:13.6f}  | {etot:13.6f}  |  {temp_K:11.3f}  |  {stress_ave:7.2f} | {volume:11.2f} | {elapsed_time:9.1f}",
             file=out_file,
@@ -1127,15 +1127,15 @@ def nPT_NoseHoover(
     )
 
     # Now run the dynamics
-    start_time = datetime.datetime.now()
+    start_time = datetime.now(timezone.utc)
 
     dyn.run(num_md_steps)
 
     footer = f"""
 ======================================================================================
-    NPT MD simulation completed at {datetime.datetime.now()}
+    NPT MD simulation completed at {datetime.now(timezone.utc)}
     Log file saved to: {log_filename}
-    Total simulation time: {(datetime.datetime.now() - start_time).total_seconds():.2f} seconds
+    Total simulation time: {(datetime.now(timezone.utc) - start_time).total_seconds():.2f} seconds
 ======================================================================================
     """
 
@@ -1316,7 +1316,7 @@ def nPT_MTKNPT(
         stress = atoms.get_stress(include_ideal_gas=True) / units.GPa
         stress_ave = (stress[0] + stress[1] + stress[2]) / 3.0
         volume = atoms.get_volume()
-        elapsed_time = (datetime.datetime.now() - start_time).total_seconds()
+        elapsed_time = (datetime.now(timezone.utc) - start_time).total_seconds()
         print(
             f"  {step:>7}  | {epot:13.6f}  | {etot:13.6f}  |  {temp_K:11.3f}  |  {stress_ave:7.2f} | {volume:11.2f} | {elapsed_time:9.1f}",
             file=out_file,
@@ -1330,15 +1330,15 @@ def nPT_MTKNPT(
     )
 
     # Now run the dynamics
-    start_time = datetime.datetime.now()
+    start_time = datetime.now(timezone.utc)
 
     dyn.run(num_md_steps)
 
     footer = f"""
 ======================================================================================
-    NPT MD simulation completed at {datetime.datetime.now()}
+    NPT MD simulation completed at {datetime.now(timezone.utc)}
     Log file saved to: {log_filename}
-    Total simulation time: {(datetime.datetime.now() - start_time).total_seconds():.2f} seconds
+    Total simulation time: {(datetime.now(timezone.utc) - start_time).total_seconds():.2f} seconds
 ======================================================================================
     """
 

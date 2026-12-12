@@ -13,7 +13,7 @@ import warnings
 import ase
 import torch
 from ase.data import vdw_radii
-from ase.io import Trajectory, read
+from ase.io import read
 from mace.calculators import MACECalculator
 
 from flames.adsorbate import Adsorbate

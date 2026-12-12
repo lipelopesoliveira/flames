@@ -7,7 +7,7 @@
 import logging
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 # -- Path setup --------------------------------------------------------------
 
@@ -23,7 +23,7 @@ from flames import VERSION, VERSION_SHORT
 # -- Project information -----------------------------------------------------
 
 project = "flames"
-copyright = f"{datetime.now().year}, Felipe Lopes de Oliveira"
+copyright = f"{datetime.now(timezone.utc).year}, Felipe Lopes de Oliveira"
 author = "Felipe Lopes de Oliveira"
 version = VERSION_SHORT
 release = VERSION

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import datetime
 import json
 import math
 import os
+from datetime import datetime, timezone
 
 import ase
 import numpy as np
@@ -166,7 +166,7 @@ class Widom(BaseSimulator):
 
         self.logger: WidomLogger = WidomLogger(simulation=self, output_file=self.out_file)
 
-        self.start_time = datetime.datetime.now()
+        self.start_time = datetime.now(timezone.utc)
 
         self.void_fraction = 1
 
@@ -407,7 +407,7 @@ class Widom(BaseSimulator):
         results = {
             "code_version": VERSION,
             "random_seed": self.random_seed,
-            "enlapsed_time_hours": (datetime.datetime.now() - self.start_time).total_seconds()
+            "enlapsed_time_hours": (datetime.now(timezone.utc) - self.start_time).total_seconds()
             / 3600,
             "total_insertions": len(self._int_energy_list),
             "temperature_K": self.T,
@@ -523,7 +523,7 @@ class Widom(BaseSimulator):
         """
         actual_iteration = iteration + self.base_iteration
 
-        step_time_start = datetime.datetime.now()
+        step_time_start = datetime.now(timezone.utc)
 
         deltaE, atoms_trial = self.try_insertion()
 
@@ -553,7 +553,7 @@ class Widom(BaseSimulator):
                     deltaE / (units.kJ / units.mol),
                     self.kH,
                     self.dH,
-                    (datetime.datetime.now() - step_time_start).total_seconds(),
+                    (datetime.now(timezone.utc) - step_time_start).total_seconds(),
                 ],
             )
 

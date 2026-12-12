@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import datetime
 import itertools
 import os
 import platform
 import sys
+from datetime import datetime, timezone
 from typing import TextIO
 
 import ase
@@ -278,8 +278,8 @@ Accepted: {rnd_number < acc}
         {warning_text}
         ===========================================================================
         
-        Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-        Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+        Simulation finished at {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")}
+        Simulation duration: {datetime.now(timezone.utc) - self.sim.start_time}
         ===========================================================================
         """)
 
@@ -453,8 +453,8 @@ GCMC simulation finished successfully!
 {warning_text}
 ===========================================================================
 
-Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+Simulation finished at {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")}
+Simulation duration: {datetime.now(timezone.utc) - self.sim.start_time}
 ===========================================================================
 """)
 
@@ -599,8 +599,8 @@ Simulation finished successfully!
 {len(self.warnings)} Warnings during the simulation.
 {warning_text}
 
-Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+Simulation finished at {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")}
+Simulation duration: {datetime.now(timezone.utc) - self.sim.start_time}
 ===========================================================================
 """)
 
@@ -670,8 +670,8 @@ Simulation finished successfully!
 {warning_text}
 ===========================================================================
 
-Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+Simulation finished at {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")}
+Simulation duration: {datetime.now(timezone.utc) - self.sim.start_time}
 ===========================================================================
 """)
 
