@@ -225,6 +225,8 @@ class CBMCBias:
         self.approve_zero_charge = bool(approve_zero_charge)
         self.charge_type = charge_type
         self.framework_charges = None  # bias-only framework charges (set by GCMC)
+        self._cur_cell = np.empty((0, 0))
+        self._cur_inv = np.empty((0, 0))
         self.k1 = int(n_trials_first_bead)
         self.k2 = int(n_trials_orientation)
         self.cutoff = cutoff
@@ -264,7 +266,7 @@ class CBMCBias:
 
         # guest pseudo-atom types (label, charge) over all adsorbates
         self.mol = {}
-        types = {}
+        types: dict[tuple[str, float], int] = {}
         for ads in adsorbates:
             labels = self._labels(ads.structure)
             q = (
@@ -294,7 +296,7 @@ class CBMCBias:
                 ),
                 "charges": q,
             }
-        self.type_keys = sorted(types, key=types.get)
+        self.type_keys = sorted(types, key=types.__getitem__)
         sig_g = np.array([self.lj[k[0]]["sigma"] for k in self.type_keys], dtype=float)
         eps_g = np.array([self.lj[k[0]]["epsilon"] * units.kB for k in self.type_keys], dtype=float)
         q_g = np.array([k[1] for k in self.type_keys], dtype=float)
@@ -358,7 +360,7 @@ class CBMCBias:
         """Evaluate the bias in the (possibly deformed) current cell: the grids are addressed
         by fractional coordinates, trial positions are uniform in the current cell."""
         cell = np.asarray(cell, dtype=float)
-        if getattr(self, "_cur_cell", None) is not None and np.array_equal(cell, self._cur_cell):
+        if np.array_equal(cell, self._cur_cell):
             return
         self._cur_cell = cell.copy()
         self._cur_inv = np.linalg.inv(cell)

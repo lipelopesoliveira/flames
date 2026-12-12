@@ -23,6 +23,7 @@ Examples::
 from __future__ import annotations
 
 import os
+from typing import Any
 
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")  # one walker per process; many processes share the CPU
@@ -320,7 +321,7 @@ def gctmmc_main(argv=None) -> int:
         raise SystemExit(f"component names must differ: {names} (use --name / MOLECULE:P:NAME)")
 
     model, classical = load_model(args, framework)
-    kw = {}
+    kw: dict[str, Any] = {}
     if others:
         w = args.species_weight
         kw = {
@@ -328,7 +329,11 @@ def gctmmc_main(argv=None) -> int:
             "species_weights": {ads[0].name: w, **{a.name: (1 - w) / len(others) for a in ads[1:]}},
         }
     if args.unbiased:
-        tkw = {"wl_lnf_initial": 0.0, "wl_lnf_final": 0.0, "tmmc_update_every": 10**12}
+        tkw: dict[str, Any] = {
+            "wl_lnf_initial": 0.0,
+            "wl_lnf_final": 0.0,
+            "tmmc_update_every": 10**12,
+        }
     else:
         tkw = {
             "wl_lnf_initial": args.wl_lnf_initial,
@@ -348,7 +353,7 @@ def gctmmc_main(argv=None) -> int:
         charge_type=args.charge_type,
     )
     sim = GCTMMC(
-        model=model,
+        calculator=model,
         framework_atoms=framework,
         adsorbates=ads,
         temperature=args.temperature,
@@ -356,7 +361,7 @@ def gctmmc_main(argv=None) -> int:
         device=args.device,
         vdw_radii=vdw_radii,
         vdw_factor=args.vdw_factor,
-        save_frequency=args.save_every,
+        save_every=args.save_every,
         debug=False,
         output_to_file=True,
         output_folder=args.out,

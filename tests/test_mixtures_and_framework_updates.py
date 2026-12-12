@@ -46,7 +46,7 @@ def gas(name, y, symbols="OCO"):
 def ideal_mixture(tmp_path, pressure=4e5, **kw):
     ads = [gas("A", 0.2), gas("B", 0.8, "NN")]
     return GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=framework(),
         adsorbates=ads,
         temperature=300.0,
@@ -101,7 +101,7 @@ def test_per_component_fugacity_coefficients(tmp_path):
 def test_trajectory_labels_stay_out_of_the_live_system(tmp_path):
     """The labels workaround writes them into the saved frame only (calculators that compare
     atoms.info between calls, e.g. fairchem/UMA, fail when the live system carries them)."""
-    g = ideal_mixture(tmp_path, save_frequency=1)
+    g = ideal_mixture(tmp_path, save_every=1)
     g.logger.print_step_info = lambda *a, **k: None
     g.run(20)
     assert "labels" not in g.current_system.info
@@ -115,7 +115,7 @@ def test_internal_framework_update_keeps_the_supercell(tmp_path):
     repeat the supercell again (the framework became 8x larger than the simulated system)."""
     uc = framework(a=3.05)  # 6.1 A cell, cutoff 6 -> 2x2x2 supercell of 12.2 A
     g = GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=uc,
         adsorbates=[gas("A", 1.0)],
         temperature=300.0,

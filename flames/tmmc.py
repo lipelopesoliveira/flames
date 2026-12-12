@@ -70,9 +70,13 @@ class TMMC(BaseSimulator):
         Factor to scale the Van der Waals radii. Default is ``0.6``.
     :type vdw_factor: float, optional
 
-    :param save_frequency:
+    :param save_every:
         Frequency at which to save the simulation state and results. Default is ``100``.
-    :type save_frequency: int, optional
+    :type save_every: int, optional
+
+    :param print_every:
+        Frequency at which to print simulation progress. Default is ``100``.
+    :type print_every: int, optional
 
     :param output_to_file:
         If ``True``, writes the output to a file named ``output_{temperature}_{pressure}.out`` in the ``results`` directory. Default is ``True``.

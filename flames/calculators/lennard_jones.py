@@ -5,8 +5,11 @@ import math
 import numpy as np
 from ase import units
 from ase.calculators.calculator import Calculator, all_changes
+from ase.data import chemical_symbols
 from numba import get_num_threads, njit, prange
 from vesin import NeighborList
+
+from flames.forcefield import ForceField, ForceFieldError, load_force_field
 
 
 @njit(fastmath=True, parallel=False, cache=True)
@@ -353,10 +356,20 @@ class LennardJones(Calculator):
         Default is ``30000``.
     """
 
-    def __init__(self, lj_parameters: dict, **kwargs) -> None:
+    def __init__(
+        self,
+        lj_parameters: str | ForceField | dict[str, dict[str, float]],
+        **kwargs,
+    ) -> None:
         super().__init__(**kwargs)
 
-        self.lj_params: dict = lj_parameters
+        force_field = load_force_field(lj_parameters)
+        self.lj_params = {}
+        for label in (*force_field, *chemical_symbols[1:]):
+            try:
+                self.lj_params[label] = force_field[label]
+            except ForceFieldError:
+                continue
         self.vdw_cutoff = float(self.parameters.get("vdw_cutoff", 12.0))  # type: ignore
         self.shifted = bool(self.parameters.get("shifted", False))  # type: ignore
         self.parallel_pair_threshold = int(
@@ -450,10 +463,15 @@ class LennardJones(Calculator):
 
         if labels is None:
             for sym in symbols:
-                type_ids.append(self.label_to_type[sym])
+                key = sym
+                if key not in self.label_to_type:
+                    raise ForceFieldError(f"atom type {key!r} is not defined in the force field")
+                type_ids.append(self.label_to_type[key])
         else:
             for lbl, sym in zip(labels.tolist(), symbols):
                 key = lbl if lbl in self.label_to_type else sym
+                if key not in self.label_to_type:
+                    raise ForceFieldError(f"atom type {key!r} is not defined in the force field")
                 type_ids.append(self.label_to_type[key])
 
         atom_types = np.array(type_ids, dtype=np.int32)

@@ -100,9 +100,9 @@ class GCMC(BaseSimulator):
         Maximum rotation angle (in radians). Default is ``90`` degrees (converted to radians).
     :type max_rotation: float, optional
 
-    :param save_frequency:
+    :param save_every:
         Frequency at which to save the simulation state and results. Default is ``100``.
-    :type save_frequency: int, optional
+    :type save_every: int, optional
 
     :param save_rejected:
         If ``True``, saves the rejected moves in a trajectory file. Default is ``False``.
@@ -180,7 +180,7 @@ class GCMC(BaseSimulator):
         vdw_factor: float = 0.6,
         overlap_tolerance: float = 0.0,
         framework_energy: float | None = None,
-        adsorbate_energy: float | None = None,
+        adsorbate_energy: float | list[float] | dict[str, float] | None = None,
         max_translation: float = 1.5,
         max_rotation: float = np.radians(90),
         max_deltaE: float = 1.555,
@@ -746,7 +746,9 @@ class GCMC(BaseSimulator):
 
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
 
-        n_ads = self.n_adsorbates[ads_name] if ads_name else 0
+        if ads_name is None:
+            return False
+        n_ads = self.n_adsorbates[ads_name]
 
         pre_factor = self.V * self.beta * self.fugacities[ads_name] / (n_ads + 1)
 
@@ -785,7 +787,9 @@ class GCMC(BaseSimulator):
         """
 
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
-        n_ads = self.n_adsorbates[ads_name] if ads_name else 0
+        if ads_name is None:
+            return False
+        n_ads = self.n_adsorbates[ads_name]
 
         pre_factor = n_ads / (self.V * self.beta * self.fugacities[ads_name])
 

@@ -85,7 +85,7 @@ def test_dummy_atoms_never_overlap(tmp_path):
 
     water, eos = molecule("TIP4P")
     g = GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=make_toy_framework(),
         adsorbates=Adsorbate("H2O", water, eos=eos),
         temperature=300.0,

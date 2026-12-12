@@ -17,7 +17,7 @@ MW = {"insertion": 0.5, "deletion": 0.5, "translation": 0.25, "rotation": 0.25}
 def _sim(framework, model, tmp_path, pressure, n_max, cbmc=None, **kw):
     co2 = Adsorbate.from_raspa("CO2", move_weights=MW)
     g = GCTMMC(
-        model=model,
+        calculator=model,
         framework_atoms=framework,
         adsorbates=[co2],
         temperature=300.0,
@@ -38,7 +38,7 @@ def _sim(framework, model, tmp_path, pressure, n_max, cbmc=None, **kw):
         tmmc_save_every=10**9,
         **kw,
     )
-    g.logger.print_step_info = lambda *a, **k: None
+    setattr(g.logger, "print_step_info", lambda *a, **k: None)
     return g
 
 
@@ -73,13 +73,14 @@ class BiasModel(Calculator):
     def __init__(self) -> None:
         super().__init__()
         self.implemented_properties = ["energy", "forces"]
-        self.cbmc = None
+        self.cbmc: CBMCBias | None = None
 
     def calculate(self, atoms=None, properties=("energy",), system_changes=all_changes):
         super().calculate(atoms, properties, system_changes)
         idx = np.flatnonzero(atoms.get_tags() != 0)
         e = 0.0
         if len(idx):
+            assert self.cbmc is not None
             self.cbmc._use_cell(atoms.cell.array)
             pos = atoms.positions[idx].reshape(-1, 3, 3)
             for mol in pos:
@@ -159,7 +160,7 @@ def test_mixture_tmmc_in_one_component(toy_framework, tmp_path):
     co2 = Adsorbate.from_raspa("CO2", mol_fraction=p_co2 / P, move_weights=MW)
     h2o = Adsorbate.from_raspa("TIP4P", name="H2O", mol_fraction=p_h2o / P, move_weights=MW)
     g = GCTMMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=toy_framework,
         adsorbates=[co2, h2o],
         temperature=300.0,
@@ -181,7 +182,7 @@ def test_mixture_tmmc_in_one_component(toy_framework, tmp_path):
         wl_lnf_initial=0.0,
         tmmc_save_every=10**9,
     )
-    g.logger.print_step_info = lambda *a, **k: None
+    setattr(g.logger, "print_step_info", lambda *a, **k: None)
     g.run(12000)
     lam_co2 = g.beta * g.V * g.fugacities["CO2"]
     _poisson_check(g, np.log(lam_co2), 0.15)
@@ -204,11 +205,16 @@ def test_after_md_hook_and_rigid_guest_refit(toy_framework, tmp_path, monkeypatc
 
     monkeypatch.setattr(g, "md_segment", flex_guests)
     calls, shifts = [], []
+
+    def after_md(sim):
+        calls.append(sim.md_segments)
+        shifts.append(sim.restore_rigid_guests())
+
     g.run_cycles(
         n_cycles=3,
         gc_steps=10,
         md_steps=1,
-        after_md=lambda s: (calls.append(s.md_segments), shifts.append(s.restore_rigid_guests())),
+        after_md=after_md,
     )
     assert calls == [1, 2, 3] and all(0.0 < x < 0.5 for x in shifts)
     ref = g.adsorbates[0].structure

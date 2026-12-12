@@ -88,9 +88,9 @@ class BaseSimulator:
         This is used to avoid overflow due to problematic calculations. Default is ``1.555`` eV (approx. 150 kJ/mol).
     :type max_deltaE: float, optional
 
-    :param save_frequency:
+    :param save_every:
         Frequency at which to save the simulation state and results. Default is ``100``.
-    :type save_frequency: int, optional
+    :type save_every: int, optional
 
     :param save_rejected:
         If ``True``, saves the rejected moves in a trajectory file. Default is ``False``.
@@ -145,7 +145,7 @@ class BaseSimulator:
         vdw_radii: np.ndarray,
         adsorbate_calculator: calculator.Calculator | None = None,
         framework_energy: float | None = None,
-        adsorbate_energy: float | None = None,
+        adsorbate_energy: float | list[float] | dict[str, float] | None = None,
         vdw_factor: float = 0.6,
         overlap_tolerance: float = 0.0,
         max_deltaE: float = 1.555,
@@ -443,7 +443,7 @@ class BaseSimulator:
     def set_adsorbates(
         self,
         adsorbates: Adsorbate | list[Adsorbate],
-        adsorbate_energy: float | list | dict[str, float] | None = None,
+        adsorbate_energy: float | list[float] | dict[str, float] | None = None,
     ) -> None:
         """
         Set the adsorbate structure for the simulation.

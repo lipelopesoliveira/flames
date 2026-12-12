@@ -105,7 +105,7 @@ def run_short_gcmc(steps: int = 200) -> float:
             incremental_energy=True,
             incremental_check_every=50,
         )
-        g.logger.print_step_info = lambda *a, **k: None
+        setattr(g.logger, "print_step_info", lambda *a, **k: None)
         t0 = time.perf_counter()
         g.run(steps)
         dt = (time.perf_counter() - t0) / steps * 1e3
