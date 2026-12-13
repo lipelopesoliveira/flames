@@ -38,7 +38,7 @@ def _sim(framework, model, tmp_path, pressure, n_max, cbmc=None, **kw):
         tmmc_save_every=10**9,
         **kw,
     )
-    setattr(g.logger, "print_step_info", lambda *a, **k: None)
+    g.logger.print_step_info = lambda *a, **k: None
     return g
 
 
@@ -182,7 +182,7 @@ def test_mixture_tmmc_in_one_component(toy_framework, tmp_path):
         wl_lnf_initial=0.0,
         tmmc_save_every=10**9,
     )
-    setattr(g.logger, "print_step_info", lambda *a, **k: None)
+    g.logger.print_step_info = lambda *a, **k: None
     g.run(12000)
     lam_co2 = g.beta * g.V * g.fugacities["CO2"]
     _poisson_check(g, np.log(lam_co2), 0.15)
