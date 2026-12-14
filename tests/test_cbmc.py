@@ -135,7 +135,7 @@ def test_cbmc_inserts_where_random_fails(toy_framework, tmp_path):
             automatic_supercell=False,
             cbmc=_cbmc(n_trials_first_bead=50, n_trials_orientation=10) if use else None,
         )
-        g.logger.print_step_info = lambda *a, **k: None
+        # g.logger.print_step_info = lambda *a, **k: None
         g.run(60)
         n[use] = int(np.asarray(g.uptake_list)[-1, 0])
     assert n[True] > n[False]
