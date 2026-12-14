@@ -14,8 +14,8 @@ from ase.io import read
 
 from flames.adsorbate import Adsorbate
 from flames.calculators.non_bonded import NonBonded
-from flames.gcmc import GCMC
 from flames.cbmc import CBMCBias
+from flames.gcmc import GCMC
 
 warnings.filterwarnings("ignore", category=UserWarning)
 warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -69,7 +69,13 @@ calc = NonBonded(
     {**uff_lj_params, **trappe_lj_params, **tip4ew_params}, vdw_cutoff=12.0, ewald_cutoff=12.0
 )
 
-cbmc = CBMCBias({**uff_lj_params, **trappe_lj_params, **tip4ew_params},  cutoff=12.0, grid_spacing=0.25, n_trials_first_bead=20, n_trials_orientation=20)
+cbmc = CBMCBias(
+    {**uff_lj_params, **trappe_lj_params, **tip4ew_params},
+    cutoff=12.0,
+    grid_spacing=0.25,
+    n_trials_first_bead=20,
+    n_trials_orientation=20,
+)
 
 
 Temperature = 298.0  # in Kelvin

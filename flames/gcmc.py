@@ -1894,8 +1894,6 @@ class GCMC(BaseSimulator):
             self.step(iteration)
 
         # Guarantee final arrays and trajectory stay synchronized for restart()
-        final_iteration = N + self.base_iteration
-        if final_iteration % self.save_every != 0:
-            self._save_state()
-            if self.save_snapshots:
-                self._save_trajectory(self.current_system)
+        self._save_state()
+        if self.save_snapshots:
+            self._save_trajectory(self.current_system)
