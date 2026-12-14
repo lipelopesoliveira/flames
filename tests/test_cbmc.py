@@ -9,15 +9,16 @@ from scipy.spatial.transform import Rotation
 
 from flames.calculators.ewald import Ewald
 from flames.calculators.lennard_jones import LennardJones
+from flames.calculators.zero_model import ZeroModel
 from flames.cbmc import CBMCBias
 from flames.gcmc import GCMC
 
-from .conftest import ZeroModel, co2_adsorbate, lj_parameters
+from .conftest import co2_adsorbate, lj_parameters
 
 EXCHANGE = {"insertion": 0.5, "deletion": 0.5, "translation": 0.0, "rotation": 0.0}
 
 
-def _cbmc(**kw):
+def _cbmc(**kw) -> CBMCBias:
     kw.setdefault("n_trials_first_bead", 20)
     kw.setdefault("n_trials_orientation", 5)
     return CBMCBias(lj_parameters(), cutoff=7.9, grid_spacing=0.25, **kw)

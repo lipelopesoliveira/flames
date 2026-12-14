@@ -8,6 +8,7 @@ from pathlib import Path
 
 import ase
 import numpy as np
+from numpy.typing import NDArray
 from ase import units
 from ase.calculators import calculator
 from ase.io import read
@@ -107,7 +108,7 @@ class TMMC(BaseSimulator):
         temperature: float,
         pressure: float,
         device: str,
-        vdw_radii: np.ndarray,
+        vdw_radii: NDArray[np.float64],
         adsorbate_calculator: calculator.Calculator | None = None,
         vdw_factor: float = 0.6,
         overlap_tolerance: float = 0.0,

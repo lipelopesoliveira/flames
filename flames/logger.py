@@ -43,7 +43,7 @@ class BaseLogger:
         """Internal warning function to direct warnings to file or console."""
 
         self.warnings.append(message)
-        print(f"WARNING: {message}", file=self.out_file, flush=True)
+        print(message, file=self.out_file, flush=True)
 
     def print_header(self) -> None:
         """Prints the header for the simulation output."""
@@ -135,21 +135,25 @@ fits the cutoff radius of {self.sim.cutoff} Å or manually create a supercell.\n
             header += warning_msg
 
         header += "Atomic positions:\n"
+        header += "Symbol       x            y            z      Tag    Charge\n"
 
         for atom in self.sim.framework:
-            header += "  {:2} {:12.7f} {:12.7f} {:12.7f}\n".format(atom.symbol, *atom.position)
+            header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}\n".format(atom.symbol, *atom.position, atom.tag, atom.charge)
 
         for adsorbate in self.sim.adsorbates:
             header += f"""
 ===========================================================================
 Adsorbate: {adsorbate.name} ({adsorbate.tag})
-Adsorbate: {self.sim.n_adsorbate_atoms[adsorbate.name]} atoms, {self.sim.adsorbate_mass[adsorbate.name]} kg
+Adsorbate: {self.sim.n_adsorbate_atoms[adsorbate.name]} atoms
+Adsorbate: {adsorbate.get_molar_mass()} [a.u.]
+Adsorbate mass: {self.sim.adsorbate_mass[adsorbate.name]} kg
 Adsorbate energy: {self.sim.adsorbate_energy[adsorbate.name]} eV
 
 Atomic positions:
+Symbol       x            y            z      Tag    Charge
 """
             for atom in adsorbate.structure:
-                header += "  {:2} {:12.7f} {:12.7f} {:12.7f}\n".format(atom.symbol, *atom.position)
+                header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}\n".format(atom.symbol, *atom.position, atom.tag, atom.charge)
 
             # Only prints if EOS parameters are set in the simulator
             if adsorbate.eos:
@@ -268,7 +272,7 @@ Accepted: {rnd_number < acc}
         This method is called at the end of the simulation to display the final results and elapsed time.
         """
 
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
         ===========================================================================
@@ -443,7 +447,7 @@ Finishing GCMC simulation
 
     Enthalpy of adsorption: [kJ/mol]                     {enthalpy:12.5f} +/- {enthalpy_sd:12.5f} [kJ/mol]
 """)
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
 ===========================================================================
@@ -584,7 +588,7 @@ Current macrostate: {n_ads_str}
         This method is called at the end of the simulation to display the final results and elapsed time.
         """
 
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
 ===========================================================================
@@ -608,7 +612,7 @@ Simulation duration: {datetime.now() - self.sim.start_time}
             print("\n".join(["=" * 75] * 3))
             print(f"{len(self.warnings)} Warnings during the simulation:")
             for warning in self.warnings:
-                self._print(f"WARNING: {warning}")
+                self._print(warning)
 
 
 class WidomLogger(BaseLogger):
@@ -647,7 +651,7 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
         This method is called at the end of the simulation to display the final results and elapsed time.
         """
 
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
 ==========================================================================
@@ -679,4 +683,4 @@ Simulation duration: {datetime.now() - self.sim.start_time}
             print("\n".join(["=" * 75] * 3))
             print(f"{len(self.warnings)} Warnings during the simulation:")
             for warning in self.warnings:
-                self._print(f"WARNING: {warning}")
+                self._print(warning)

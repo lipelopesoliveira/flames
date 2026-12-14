@@ -5,6 +5,7 @@ import os
 import ase
 import deprecation
 import numpy as np
+from numpy.typing import NDArray
 from ase import units
 from ase.build import make_supercell
 from ase.calculators import calculator
@@ -142,7 +143,7 @@ class BaseSimulator:
         temperature: float,
         pressure: float,
         device: str,
-        vdw_radii: np.ndarray,
+        vdw_radii: NDArray[np.float64],
         adsorbate_calculator: calculator.Calculator | None = None,
         framework_energy: float | None = None,
         adsorbate_energy: float | list[float] | dict[str, float] | None = None,
@@ -249,7 +250,7 @@ class BaseSimulator:
             self._get_ideal_supercell() if self.automatic_supercell else np.array([1, 1, 1])
         )
 
-        self.vdw_radii: np.ndarray = (
+        self.vdw_radii: NDArray[np.float64] = (
             np.array(vdw_radii) * vdw_factor
         )  # Adjust van der Waals radii to avoid overlap
 
@@ -412,7 +413,7 @@ class BaseSimulator:
             desynchronise the framework from the simulated system.
         """
         self.framework = framework_atoms.copy()
-        self.framework.set_tags(np.zeros(len(self.framework), dtype=int))
+        #self.framework.set_tags(np.zeros(len(self.framework), dtype=int)) 
 
         if build_supercell:
             self.ideal_supercell = self._get_ideal_supercell()
@@ -439,7 +440,7 @@ class BaseSimulator:
 
         # Get the framework density in g/cm^3
         self.framework_density = get_density(self.framework)
-
+        
     def set_adsorbates(
         self,
         adsorbates: Adsorbate | list[Adsorbate],

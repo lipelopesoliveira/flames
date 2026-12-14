@@ -6,7 +6,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 from ase import Atoms
-from ase.calculators.calculator import Calculator, all_changes
 
 import flames
 from flames.adsorbate import Adsorbate
@@ -20,7 +19,7 @@ CO2_EOS = {
 MOVES = {"insertion": 0.25, "deletion": 0.25, "translation": 0.25, "rotation": 0.25}
 
 
-def lj_parameters() -> dict:
+def lj_parameters() -> dict[str, dict[str, float]]:
     """UFF framework + TraPPE CO2 Lennard-Jones parameters shipped with flames."""
     params = json.loads((DATA / "UFF_lj_params.json").read_text())
     params.update(json.loads((DATA / "TraPPE_lj_params.json").read_text()))
@@ -49,16 +48,6 @@ def make_toy_framework(charged: bool = True, a: float = 5.0, reps: int = 2) -> A
     fw = fw.repeat((reps, reps, reps))
     fw.arrays["labels"] = np.array(fw.get_chemical_symbols(), dtype=object)
     return fw
-
-
-class ZeroModel(Calculator):
-    """Zero energy and forces: an ideal gas."""
-
-    implemented_properties = ["energy", "forces"]  # noqa: RUF012
-
-    def calculate(self, atoms=None, properties=("energy",), system_changes=all_changes):
-        super().calculate(atoms, properties, system_changes)
-        self.results = {"energy": 0.0, "forces": np.zeros((len(atoms), 3))}
 
 
 @pytest.fixture
