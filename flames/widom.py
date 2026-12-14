@@ -7,10 +7,10 @@ from datetime import datetime
 
 import ase
 import numpy as np
-from numpy.typing import NDArray
 from ase import units
 from ase.calculators import calculator
 from ase.io import write
+from numpy.typing import NDArray
 from tqdm import tqdm
 
 from flames import VERSION

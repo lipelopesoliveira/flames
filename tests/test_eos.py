@@ -2,9 +2,6 @@ import pytest
 
 from flames.eos import BaseEOS, PengRobinsonEOS
 
-# Assuming your code is saved in eos.py
-# from eos import BaseEOS, PengRobinsonEOS
-
 # --- Shared Test Data: CO2 at 298.15 K and 1 atm
 T_TEST = 298.15  # Kelvin
 P_TEST = 101325.0  # Pascals (1 atm)

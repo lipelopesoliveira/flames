@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from .conftest import ZeroModel
+from flames.calculators.zero_model import ZeroModel
+
 from .test_gctmmc import _sim
 
 

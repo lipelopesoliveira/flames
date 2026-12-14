@@ -246,10 +246,9 @@ def test_force_field_repr_and_mapping():
 def test_cbmc_bias_takes_force_field_names(toy_framework, tmp_path):
     from ase.data import vdw_radii
 
+    from flames.calculators.zero_model import ZeroModel
     from flames.cbmc import CBMCBias
     from flames.gcmc import GCMC
-
-    from .conftest import ZeroModel
 
     g = GCMC(
         calculator=ZeroModel(),
@@ -278,10 +277,9 @@ def test_cbmc_bias_takes_force_field_names(toy_framework, tmp_path):
 def test_cbmc_rejects_unknown_framework_types(tmp_path):
     from ase.data import vdw_radii
 
+    from flames.calculators.zero_model import ZeroModel
     from flames.cbmc import CBMCBias
     from flames.gcmc import GCMC
-
-    from .conftest import ZeroModel
 
     fw = Atoms(
         "Kr8", positions=np.random.default_rng(0).random((8, 3)) * 16, cell=[16] * 3, pbc=True

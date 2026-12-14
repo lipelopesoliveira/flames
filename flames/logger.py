@@ -138,7 +138,9 @@ fits the cutoff radius of {self.sim.cutoff} Å or manually create a supercell.\n
         header += "Symbol       x            y            z      Tag    Charge\n"
 
         for atom in self.sim.framework:
-            header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}\n".format(atom.symbol, *atom.position, atom.tag, atom.charge)
+            header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}\n".format(
+                atom.symbol, *atom.position, atom.tag, atom.charge
+            )
 
         for adsorbate in self.sim.adsorbates:
             header += f"""
@@ -153,7 +155,9 @@ Atomic positions:
 Symbol       x            y            z      Tag    Charge
 """
             for atom in adsorbate.structure:
-                header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}\n".format(atom.symbol, *atom.position, atom.tag, atom.charge)
+                header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}\n".format(
+                    atom.symbol, *atom.position, atom.tag, atom.charge
+                )
 
             # Only prints if EOS parameters are set in the simulator
             if adsorbate.eos:

@@ -7,12 +7,12 @@ from datetime import datetime
 
 import ase
 import numpy as np
-from numpy.typing import NDArray
 import pymser
 from ase import units
 from ase.calculators import calculator
 from ase.io import Trajectory, read
 from ase.md.velocitydistribution import MaxwellBoltzmannDistribution
+from numpy.typing import NDArray
 from tqdm import tqdm
 
 from flames import VERSION

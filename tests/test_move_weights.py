@@ -10,12 +10,15 @@ from flames.move_weights import InsertionDeletionError, MoveKeyError, MoveWeight
 def test_default_initialization_normalizes_correctly():
     """Test that default values (1,1,1,1,0,0) normalize to 0.25 each."""
     mw = MoveWeights()
-    assert mw.insertion == 0.5
-    assert mw.deletion == 0.5
-    assert mw.translation == 0.0
-    assert mw.rotation == 0.0
+    assert mw.insertion == 0.25
+    assert mw.deletion == 0.25
+    assert mw.translation == 0.25
+    assert mw.rotation == 0.25
     assert mw.reinsertion == 0.0
     assert mw.identity_swap == 0.0
+    assert mw.nve_md == 0.0
+    assert mw.nvt_md == 0.0
+    assert mw.npt_md == 0.0
 
 
 def test_custom_initialization_normalizes_correctly():
@@ -109,6 +112,7 @@ def test_from_dict_missing_keys_warns():
     assert mw.reinsertion == 0.0
     assert mw.identity_swap == 0.0
     assert mw.insertion == 2.0 / 8.0  # Normalized value
+    assert mw.translation == 4.0 / 8.0  # Normalized value
 
 
 def test_asdict_returns_correct_dictionary():

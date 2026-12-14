@@ -6,10 +6,9 @@ from ase.calculators.calculator import Calculator, all_changes
 from scipy.spatial.transform import Rotation
 
 from flames.adsorbate import Adsorbate
+from flames.calculators.zero_model import ZeroModel
 from flames.cbmc import CBMCBias
 from flames.gctmmc import GCTMMC, merge_gctmmc_states
-
-from .conftest import ZeroModel
 
 MW = {"insertion": 0.5, "deletion": 0.5, "translation": 0.25, "rotation": 0.25}
 

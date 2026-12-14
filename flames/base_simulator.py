@@ -1,16 +1,17 @@
 from __future__ import annotations
 
 import os
+from copy import deepcopy
 
 import ase
 import deprecation
 import numpy as np
-from numpy.typing import NDArray
 from ase import units
 from ase.build import make_supercell
 from ase.calculators import calculator
 from ase.io.trajectory import TrajectoryWriter
 from ase.optimize import LBFGS
+from numpy.typing import NDArray
 
 from flames.adsorbate import Adsorbate
 from flames.ase_utils import (
@@ -329,12 +330,10 @@ class BaseSimulator:
         if atoms is None:
             # Workaround to save the labels in Trajectory.info since ASE's Trajectory does not
             # support custom arrays.
-            # Done on a copy: per-atom arrays in the live system's info break calculators that
-            # compare atoms.info between calls (fairchem/UMA) once N changes.
-            atoms = self.current_system.copy()
-            atoms.calc = None
-            if "labels" in atoms.arrays:
-                atoms.info["labels"] = atoms.get_array("labels")
+            atoms = deepcopy(self.current_system)
+
+        if "labels" in atoms.arrays:
+            atoms.info["labels"] = atoms.get_array("labels")
 
         with TrajectoryWriter(self.trajectory, mode="a") as traj:
             traj.write(atoms)  # type: ignore
@@ -413,7 +412,7 @@ class BaseSimulator:
             desynchronise the framework from the simulated system.
         """
         self.framework = framework_atoms.copy()
-        #self.framework.set_tags(np.zeros(len(self.framework), dtype=int)) 
+        # self.framework.set_tags(np.zeros(len(self.framework), dtype=int))
 
         if build_supercell:
             self.ideal_supercell = self._get_ideal_supercell()
@@ -440,7 +439,7 @@ class BaseSimulator:
 
         # Get the framework density in g/cm^3
         self.framework_density = get_density(self.framework)
-        
+
     def set_adsorbates(
         self,
         adsorbates: Adsorbate | list[Adsorbate],

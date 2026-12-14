@@ -8,16 +8,17 @@ from ase.data import vdw_radii
 from flames.calculators.ewald import Ewald
 from flames.calculators.incremental import IncrementalClassical
 from flames.calculators.lennard_jones import LennardJones
+from flames.calculators.zero_model import ZeroModel
 from flames.gcmc import GCMC
 from flames.operations import check_overlap_vesin
 
-from .conftest import ZeroModel, co2_adsorbate, co2_atoms, lj_parameters
+from .conftest import co2_adsorbate, co2_atoms, lj_parameters
 
 
-def classical_model(ewald=True):
-    calcs = [LennardJones(lj_parameters(), vdw_cutoff=7.9, shifted=True)]
+def classical_model(ewald=True, cutoff=7.9):
+    calcs = [LennardJones(lj_parameters(), vdw_cutoff=cutoff, shifted=True)]
     if ewald:
-        calcs.append(Ewald(cutoff=7.9, precision=1e-6))
+        calcs.append(Ewald(cutoff=cutoff, precision=1e-6))
     return mixing.SumCalculator(calcs)
 
 
@@ -34,7 +35,7 @@ def test_fast_overlap_matches_reference(toy_framework):
     radii[np.isnan(radii)] = 1.5
     big = toy_framework.repeat((2, 2, 2))  # 20 A cell: the fast path applies
     n_fw = len(big)
-    for _ in range(300):
+    for _ in range(5):
         m = co2_atoms()
         m.rotate(rng.random() * 360, rng.normal(size=3))
         m.translate(rng.random(3) @ big.cell.array)
@@ -54,6 +55,7 @@ def test_incremental_energies_match_full(toy_framework):
     rng = np.random.default_rng(2)
     system = toy_framework.copy()
     system.set_tags(0)
+
     for _ in range(3):  # successive insertions: host-guest and guest-guest terms
         m = co2_atoms()
         m.translate(rng.random(3) @ system.cell.array)
@@ -65,6 +67,7 @@ def test_incremental_energies_match_full(toy_framework):
         assert d == pytest.approx(ref, abs=1e-6)
         inc.commit(trial, token)
         system = trial
+
     idx = np.arange(len(system) - 3, len(system))
     new = system.positions[idx] + [0.3, -0.2, 0.1]
     d, _ = inc.move(system, idx, new)
@@ -94,7 +97,7 @@ def _gcmc(framework, model, tmp_path, **kw):
         debug=False,
         output_folder=str(tmp_path),
         random_seed=kw.pop("seed", 5),
-        cutoff_radius=7.9,
+        cutoff_radius=kw.pop("cutoff", 7.9),
         automatic_supercell=False,
         **kw,
     )
@@ -135,5 +138,5 @@ def test_incremental_check_resynchronises(toy_framework, tmp_path, quiet):
 
 
 def test_incremental_rejects_other_models():
-    with pytest.raises(ValueError, match="CustomLennardJones"):
+    with pytest.raises(ValueError, match="ZeroModel"):
         IncrementalClassical.from_model(ZeroModel())

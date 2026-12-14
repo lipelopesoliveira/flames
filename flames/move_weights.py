@@ -70,10 +70,11 @@ class MoveWeights:
         if invalid_keys:
             raise MoveKeyError(list(invalid_keys))
 
-        # Replicate your original warning for missing keys
+        # Warning for missing keys
         missing_keys = valid_keys - set(data.keys())
         for key in missing_keys:
             warnings.warn(f"Warning: Missing the key '{key}'. Assuming weight 0 for this move.")
+            data[key] = 0.0  # Assign a default weight of 0 for missing keys
 
         return cls(**data)
 

@@ -1,5 +1,5 @@
-import numpy as np
 from ase.calculators.calculator import Calculator, all_changes
+
 
 class ZeroModel(Calculator):
     """Zero energy and forces: an ideal gas."""

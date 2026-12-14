@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from flames import charges
+from flames.calculators.zero_model import ZeroModel
 from flames.cbmc import CBMCBias
 from flames.charges import (
     ChargeError,
@@ -15,7 +16,7 @@ from flames.charges import (
 )
 from flames.gcmc import GCMC
 
-from .conftest import ZeroModel, co2_adsorbate, lj_parameters, make_toy_framework
+from .conftest import co2_adsorbate, lj_parameters, make_toy_framework
 
 
 @pytest.fixture
