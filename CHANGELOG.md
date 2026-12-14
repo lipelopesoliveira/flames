@@ -1,6 +1,6 @@
 # Changelog
 
-## v[0.5.0] - Unreleased
+## v[0.6.0] - (Unreleased)
 
 ### New Features 🎉
 
@@ -12,6 +12,31 @@
 - `species_weights` to choose how often each component is moved.
 - Command-line drivers `flames-gctmmc`, `flames-gctmmc-merge`, `flames-check`; `scripts/run_gctmmc_windows.sh`.
 - MACE checkpoints load with e3nn >= 0.5 (`flames.calculators.e3nn_compat`): MACE and UMA in one environment (`scripts/install_shared_env.sh`), Dockerfile.
+
+### Fixed 🐛
+
+- Mixtures used the total fugacity for every component in insertion / deletion (now the partial fugacities `y_i P phi_i`), and identity swaps only the ratio of fugacity coefficients.
+- `set_framework` rebuilt the automatic supercell on internal updates (after NPT MD, optimisation, restarts), so a slightly shrunk supercell was repeated again.
+- Trajectory labels were written into the live `atoms.info`, which broke fairchem/UMA calculators.
+- The data files in `flames/data` were not included in wheels.
+
+### Enhanced ✨
+
+- Now the parameters `save_every` and `print_every` controls the frequency of saving and printing the simulation results, respectively. This change allows users to customize the output frequency according to their needs, providing greater flexibility in managing the simulation data.
+
+### Documentation 📖
+
+- New page "CBMC and GC-TMMC" and the examples `examples/ISM_examples` (CO2 in KAUST-7 and MIL-120).
+
+### Modified 🛠
+
+### Removed 🗑️
+
+
+## v[0.5.0] - 2026-11-12
+
+### New Features 🎉
+
 - Added new MD-based GCMC movements (NVE, NPT, MVT) as possible moves that are subjected to acceptance/rejection criteria in the `GCMC` class. This allows for the integration of Molecular Dynamics (MD) simulations into the Markov chain Monte Carlo (MCMC) framework, enabling the exploration of the system's phase space through both Monte Carlo and Molecular Dynamics methods.
 - New `LennardJones`, `Ewald`, and `NonBonded` (combination of Lennard-Jones and Ewald) calculators based on numba's JIT for improved performance in calculating Lennard-Jones and electrostatic interactions, respectively. These calculators provide faster energy calculations during simulations, enhancing the overall efficiency of the code. The new version of the code was fully validated against LAMMPS calculations and present roughly 100x speedup when compared with the previous implementation.
 - Now the movements that raise a warning when the energy difference exceeds the maximum allowed threshold (`max_deltaE`) are rejected instead of accepted and saved in the `Trajectory_warning.traj` file. This change ensures that the simulation maintains numerical stability and avoids potential issues caused by large energy changes.
@@ -27,21 +52,15 @@
 - Added a `MaxInsertionTriesError` exception to be raised when the maximum number of insertion attempts is reached in the `GCMC` class.
 - Convert the `conv_factors` to a method in the `BaseSimulator` class to allow for better code reuse and flexibility. This the convertion factors adaptable to changes in the unit cell volume.
 - Added the `adsorbate_by_tag` and `get_adsorbates_index` methods in the `BaseSimulator` class for better clarity and reusability of the code.
-- Now the parameters `save_every` and `print_every` controls the frequency of saving and printing the simulation results, respectively. This change allows users to customize the output frequency according to their needs, providing greater flexibility in managing the simulation data.
+
 
 ### Fixed 🐛
 
 - Fixed a bug in the `EOS` class when it is initialized without pressure or temperature (or set to zero).
 - Fix incorrect unit conversion in the logger.
 - Fixed the save_frequency in the `TMMC` module that was saving all results at every step instead of the specified frequency. Now the results are saved according to the `save_frequency` parameter, speeding up considerably the TMMC simulations.
-- Mixtures used the total fugacity for every component in insertion / deletion (now the partial fugacities `y_i P phi_i`), and identity swaps only the ratio of fugacity coefficients.
-- `set_framework` rebuilt the automatic supercell on internal updates (after NPT MD, optimisation, restarts), so a slightly shrunk supercell was repeated again.
-- Trajectory labels were written into the live `atoms.info`, which broke fairchem/UMA calculators.
-- The data files in `flames/data` were not included in wheels.
 
 ### Documentation 📖
-
-- New page "CBMC and GC-TMMC" and the examples `examples/ISM_examples` (CO2 in KAUST-7 and MIL-120).
 
 - Added a new example for running TMMC simulations. This example demonstrates how to set up and execute a TMMC simulation using the `TMMC` class, providing users with practical guidance on its usage.
 - Improved the online documentation for the code with additional explanations and examples for the new features and enhancements introduced in this release.
