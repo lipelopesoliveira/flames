@@ -189,7 +189,6 @@ class Widom(BaseSimulator):
         self.dH_std_dv: float = 0.0
 
         # Single-molecule energy differences instead of full-system energies (classical LJ / Ewald models only)
-        # `incremental_check_every` > 0 compares the running energy with a full evaluation every that many steps (and resets it).
         self.incremental = (
             IncrementalClassical.from_model(calculator) if incremental_energy else None
         )

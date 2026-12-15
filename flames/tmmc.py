@@ -182,9 +182,7 @@ class TMMC(BaseSimulator):
         self.insertion_weights: dict[int, list[np.ndarray]] = {}
         self.deletion_weights: dict[int, list[np.ndarray]] = {}
 
-        # Single-molecule energy differences instead of full-system energies (classical
-        # LJ / Ewald models only). `incremental_check_every` > 0 compares the running
-        # energy with a full evaluation every that many steps (and resets it).
+        # Single-molecule energy differences instead of full-system energies (classical LJ / Ewald models only).
         self.incremental = (
             IncrementalClassical.from_model(calculator) if incremental_energy else None
         )
