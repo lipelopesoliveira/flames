@@ -18,6 +18,7 @@ from tqdm import tqdm
 from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
+from flames.calculators.incremental import IncrementalClassical
 from flames.logger import TMMCLogger
 from flames.operations import (
     check_overlap_vesin,
@@ -123,6 +124,7 @@ class TMMC(BaseSimulator):
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = False,
+        incremental_energy: bool = False,
     ) -> None:
         """
         Initialize the transition matrix Monte Carlo (TMMC) simulation.
@@ -179,6 +181,13 @@ class TMMC(BaseSimulator):
         # Pre-computed fugacity-independent Boltzmann weights for insertion and deletion moves
         self.insertion_weights: dict[int, list[np.ndarray]] = {}
         self.deletion_weights: dict[int, list[np.ndarray]] = {}
+
+        # Single-molecule energy differences instead of full-system energies (classical
+        # LJ / Ewald models only). `incremental_check_every` > 0 compares the running
+        # energy with a full evaluation every that many steps (and resets it).
+        self.incremental = (
+            IncrementalClassical.from_model(calculator) if incremental_energy else None
+        )
 
     @property
     def base_iteration(self) -> int:
@@ -343,8 +352,15 @@ class TMMC(BaseSimulator):
         if overlaped:
             return self.max_deltaE * 100, self.current_total_energy
 
-        atoms_trial.calc = self.calculator
-        e_new = atoms_trial.get_potential_energy()
+        # Energy calculation
+        if self.incremental is not None:
+            d_cross, _ = self.incremental.insertion(
+                self.current_system, atoms_trial[len(self.current_system) :]
+            )
+            e_new = self.current_total_energy + adsorbate_structure.get_potential_energy() + d_cross
+        else:
+            atoms_trial.calc = self.calculator
+            e_new = atoms_trial.get_potential_energy()
 
         # deltaE = E_new - E_old = E(AB) - (E(A) + E(B))
         deltaE = e_new - (self.current_total_energy + adsorbate_structure.get_potential_energy())
@@ -402,9 +418,22 @@ class TMMC(BaseSimulator):
         # Delete the selected adsorbate atoms from the trial structure
         del atoms_trial[ads_indices[0] : ads_indices[-1] + 1]  # type: ignore
 
+        # Calculate the new potential energy of the trial structure
+        if self.incremental is not None:
+            d_cross, _ = self.incremental.deletion(
+                self.current_system, np.arange(ads_indices[0], ads_indices[-1] + 1)
+            )
+            e_new = self.current_total_energy - to_delete_energy - d_cross
+        else:
+            e_new = atoms_trial.get_potential_energy()  # type: ignore
+
         # deltaE = E_new - E_old = (E(A) + E(B)) - E(AB)
-        e_new = atoms_trial.get_potential_energy()  # type: ignore
         deltaE = (e_new + to_delete_energy) - self.current_total_energy
+
+        if deltaE < -self.max_deltaE:
+            self.logger._print_warning(
+                f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
+            )
 
         return deltaE, e_new
 
