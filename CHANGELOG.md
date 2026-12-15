@@ -4,8 +4,11 @@
 
 ### New Features 🎉
 
+- Incremental energy calculation when using Classical force fields (`LennardJones` + `Ewald`, `SumCalculator([LennardJones, Ewald])`, and `NonBonded`).
+  - Single-molecule energy differences are calculated when passing `incremental_energy=True` to `GCMC`, `Widom`, or `TMMC` simulators.
+- A new faster overlap check for small molecules.
+
 - Configurational-bias (CBMC) insertion and deletion (`flames.cbmc.CBMCBias`, `GCMC(cbmc=...)`), exact for any model including MLFFs; for frameworks without charges the bias uses PACMAN DDEC6 charges (optional extra `charges`) or, if explicitly approved, no electrostatics.
-- Single-molecule energy differences for `CustomLennardJones` + `CustomEwald` (`GCMC(incremental_energy=True)`) and a fast overlap check for one molecule.
 - Single-chain GC-TMMC with Wang-Landau (`flames.gctmmc.GCTMMC`): windows and merging, isotherms and Q_st by reweighting, GC + NPT MD cycles, one TMMC component in mixtures, `after_md` hook, rigid refit of guests and model-predicted mapped charges for hybrid runs.
 - Bundled force fields and molecules (`flames/data/ForceFields`, `flames.forcefield`, `Adsorbate.from_raspa`), RASPA molecule files with massless charge sites (TIP4P, TIP5P), `StripVirtualSites` for MLFFs.
 - Bundled force-field fixes (also proposed to the ForceFields repository): UFF Cr sigma and Mo epsilon (Rappé et al. 1992), UFF Li, DREIDING wildcard order (Si and In no longer get the S / I parameters in RASPA), DREIDING Mg, alias labels for typed CIFs, TraPPE N2 / O2, neutral TIP4P/Ew, H2.def centre-of-mass label.

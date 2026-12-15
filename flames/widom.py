@@ -16,6 +16,7 @@ from tqdm import tqdm
 from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
+from flames.calculators.incremental import IncrementalClassical
 from flames.logger import WidomLogger
 from flames.operations import check_overlap_vesin, random_mol_insertion
 
@@ -135,6 +136,8 @@ class Widom(BaseSimulator):
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
+        incremental_energy: bool = False,
+        incremental_check_every: int = 0,
     ) -> None:
         """
         Initialize the Widom insertion simulation.
@@ -185,6 +188,14 @@ class Widom(BaseSimulator):
         self.kH_std_dv: float = 0.0
         self.dH: float = 0.0
         self.dH_std_dv: float = 0.0
+
+        # Single-molecule energy differences instead of full-system energies (classical LJ / Ewald models only)
+        # `incremental_check_every` > 0 compares the running energy with a full evaluation every that many steps (and resets it).
+        self.incremental = (
+            IncrementalClassical.from_model(calculator) if incremental_energy else None
+        )
+        self.incremental_check_every = int(incremental_check_every)
+        self.incremental_max_drift = 0.0
 
         self.MAX_ENERGY_ERROR = 1e10
         self.save_snapshots = save_snapshots
@@ -432,9 +443,9 @@ class Widom(BaseSimulator):
         # Check if the energy file exists
         energy_file_path = os.path.join(self.out_folder, f"int_energy_{self.P:.5f}.npy")
         if not os.path.exists(energy_file_path):
-            print(f"No saved state found at {energy_file_path}. Starting a new simulation.")
+            print(f"WARNING: No saved state found at {energy_file_path}. Starting a new simulation.")
             self.logger.warnings.append(
-                f"No saved state found at {energy_file_path}. Starting a new simulation."
+                f"WARNING: No saved state found at {energy_file_path}. Starting a new simulation."
             )
             return
 
@@ -475,18 +486,15 @@ class Widom(BaseSimulator):
         """
 
         atoms_trial = random_mol_insertion(
-            self.framework,
-            self.adsorbates[0].structure,
-            self.rnd_generator,
+            framework=self.framework,
+            molecule=self.adsorbates[0].structure,
+            rnd_generator=self.rnd_generator,
         )
 
         overlaped = check_overlap_vesin(
             atoms=atoms_trial,
-            group1_indices=np.arange(self.n_atoms_framework),
-            group2_indices=np.arange(
-                self.n_atoms_framework,
-                self.n_atoms_framework + next(iter(self.n_adsorbate_atoms.values())),
-            ),
+            group1_indices=np.arange(len(self.framework)),
+            group2_indices=np.arange(len(self.framework), len(atoms_trial)),
             vdw_radii=self.vdw_radii,
             overlap_tolerance=self.overlap_tolerance,
         )
@@ -499,12 +507,20 @@ class Widom(BaseSimulator):
         # Set the same calculator to the trial atoms
         atoms_trial.calc = self.calculator
 
+        # Energy calculation
+        ads_name = self.adsorbates[0].name
+        if self.incremental is not None:
+            d_cross, _ = self.incremental.insertion(
+                self.current_system, atoms_trial[len(self.current_system) :]
+            )
+            e_new = self.current_total_energy + self.adsorbate_energy[ads_name] + d_cross
+        else:
+            atoms_trial.calc = self.calculator
+            e_new = atoms_trial.get_potential_energy()
+
         # Calculate the interaction energy of the trial configuration
-        deltaE = (
-            atoms_trial.get_potential_energy()
-            - self.framework_energy
-            - self.adsorbate_energy[self.adsorbates[0].name]
-        )
+        # ΔE (N -> N + 1) = E_new - (E_old + E_adsorbate)
+        deltaE = e_new - (self.framework_energy + self.adsorbate_energy[self.adsorbates[0].name])
 
         # Add interaction energy to the info dictionary
         atoms_trial.info["interaction_energy"] = deltaE
