@@ -443,7 +443,9 @@ class Widom(BaseSimulator):
         # Check if the energy file exists
         energy_file_path = os.path.join(self.out_folder, f"int_energy_{self.P:.5f}.npy")
         if not os.path.exists(energy_file_path):
-            print(f"WARNING: No saved state found at {energy_file_path}. Starting a new simulation.")
+            print(
+                f"WARNING: No saved state found at {energy_file_path}. Starting a new simulation."
+            )
             self.logger.warnings.append(
                 f"WARNING: No saved state found at {energy_file_path}. Starting a new simulation."
             )

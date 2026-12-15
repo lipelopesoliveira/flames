@@ -139,7 +139,11 @@ fits the cutoff radius of {self.sim.cutoff} Å or manually create a supercell.\n
 
         for i, atom in enumerate(self.sim.framework):
             header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}     {:6}\n".format(
-                atom.symbol, *atom.position, atom.tag, atom.charge, self.sim.framework.arrays["labels"][i]
+                atom.symbol,
+                *atom.position,
+                atom.tag,
+                atom.charge,
+                self.sim.framework.arrays["labels"][i],
             )
 
         for adsorbate in self.sim.adsorbates:
@@ -156,7 +160,11 @@ Symbol       x            y            z      Tag    Charge      Label
 """
             for i, atom in enumerate(adsorbate.structure):
                 header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}     {:6}\n".format(
-                    atom.symbol, *atom.position, atom.tag, atom.charge, adsorbate.structure.arrays["labels"][i]
+                    atom.symbol,
+                    *atom.position,
+                    atom.tag,
+                    atom.charge,
+                    adsorbate.structure.arrays["labels"][i],
                 )
 
             # Only prints if EOS parameters are set in the simulator
