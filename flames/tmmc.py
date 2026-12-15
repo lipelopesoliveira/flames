@@ -251,7 +251,7 @@ class TMMC(BaseSimulator):
         Get the number of adsorbates in the current system.
         It considers the possibility of having multiple adsorbate species in the simulation.
         """
-        if not system:
+        if system is None:
             system = self.current_system
 
         n_adsorbate_by_type = {}
