@@ -1086,7 +1086,6 @@ class GCMC(BaseSimulator):
             molecule.set_positions(positions)
             atoms_trial = self.current_system.copy()
             atoms_trial += molecule
-            atoms_trial.wrap()
             log_bias = log_w + self.beta * u_bias
         else:
             atoms_trial = random_mol_insertion(
