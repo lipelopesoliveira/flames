@@ -27,6 +27,7 @@
 ### Enhanced ✨
 
 - Now the parameters `save_every` and `print_every` controls the frequency of saving and printing the simulation results, respectively. This change allows users to customize the output frequency according to their needs, providing greater flexibility in managing the simulation data.
+- Now the logger prints the tags, partial charges and labels of the framework and adsorbate atoms.
 
 ### Documentation 📖
 
