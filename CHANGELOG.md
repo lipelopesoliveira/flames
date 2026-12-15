@@ -19,6 +19,7 @@
 - `set_framework` rebuilt the automatic supercell on internal updates (after NPT MD, optimisation, restarts), so a slightly shrunk supercell was repeated again.
 - Trajectory labels were written into the live `atoms.info`, which broke fairchem/UMA calculators.
 - The data files in `flames/data` were not included in wheels.
+- Fix a bug in the `GCMC.identity_swap` method that caused the simulation to not follow detailed balance.
 
 ### Enhanced ✨
 

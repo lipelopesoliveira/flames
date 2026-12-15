@@ -845,7 +845,7 @@ class GCMC(BaseSimulator):
         # Apply Metropolis acceptance/rejection rule
         return rnd_number < acc
 
-    def _swap_acceptance(self, deltaE: float, adsorbate_tags: list[int]) -> bool:
+    def _identity_swap_acceptance(self, deltaE: float, adsorbate_tags: list[int]) -> bool:
         """
         Calculate the acceptance probability for translation or rotation of an adsorbate molecule as
 
@@ -1479,15 +1479,15 @@ class GCMC(BaseSimulator):
 
     def try_identity_swap(self, adsorbate_tag: int) -> bool:
         """
-        Try to swap the identity of an adsorbate A for B in the system.
+        Try to swap the identity of an adsorbate A for an adsorbate B.
         This method randomly selects an adsorbate type B, and replaces
-        a randomly selected adsorbate A with B, placint it at the same
-        center of mass position.
+        a randomly selected adsorbate A with it, placint the adsorbate 
+        B at the same center of mass position of the old A adsorbate.
 
         Parameters
         ----------
         adsorbate_tag : int
-            The tag of the first adsorbate molecule to be swapped.
+            The tag of the first adsorbate (A) molecule to be swapped.
 
         Returns
         -------
@@ -1501,22 +1501,25 @@ class GCMC(BaseSimulator):
             )
             return False
 
-        adsorbate1_tag = adsorbate_tag
-        adsorbate2_tag = int(
+        adsorbate_A_tag = adsorbate_tag
+        # Randomly select a different adsorbate type B for the swap
+        adsorbate_B_tag = int(
             self.rnd_generator.choice(
-                [ads.tag for ads in self.adsorbates if ads.tag != adsorbate1_tag]
+                a=[ads.tag for ads in self.adsorbates],
+                p=[ads.mol_fraction for ads in self.adsorbates],
             )
         )
 
-        ads1_name = next(ads.name for ads in self.adsorbates if ads.tag == adsorbate1_tag)
-        ads2_name = next(ads.name for ads in self.adsorbates if ads.tag == adsorbate2_tag)
+        ads_A_name = next(ads.name for ads in self.adsorbates if ads.tag == adsorbate_A_tag)
+        ads_B_name = next(ads.name for ads in self.adsorbates if ads.tag == adsorbate_B_tag)
 
         # Check if the first adsorbate tags are present in the system
-        if self.n_adsorbates[ads1_name] == 0:
+        if self.n_adsorbates[ads_A_name] == 0:
             return False
 
+        # Randomly select an adsorbate of type A to swap
         ads1_indices = self.rnd_generator.choice(
-            self.get_adsorbates_index(tag=adsorbate1_tag), axis=0
+            self.get_adsorbates_index(tag=adsorbate_A_tag), axis=0
         )
 
         atoms_trial = self.current_system.copy()
@@ -1525,7 +1528,7 @@ class GCMC(BaseSimulator):
         cm_position = atoms_trial[ads1_indices[0] : ads1_indices[-1] + 1].get_center_of_mass()  # type: ignore
 
         to_insert = next(
-            ads.structure.copy() for ads in self.adsorbates if ads.tag == adsorbate2_tag
+            ads.structure.copy() for ads in self.adsorbates if ads.tag == adsorbate_B_tag
         )
 
         # Generate a random rotation for the molecule
@@ -1564,7 +1567,7 @@ class GCMC(BaseSimulator):
         deltaE = (
             e_trial  # E_new
             - self.current_total_energy  # E_old
-            - self.adsorbate_energy[ads2_name]  # E_B
+            - self.adsorbate_energy[ads_B_name]  # E_B
             + to_delete_energy  # E_A
         )
 
@@ -1576,11 +1579,11 @@ class GCMC(BaseSimulator):
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
 
-        if self._swap_acceptance(deltaE=deltaE, adsorbate_tags=[adsorbate1_tag, adsorbate2_tag]):
+        if self._identity_swap_acceptance(deltaE=deltaE, adsorbate_tags=[adsorbate_A_tag, adsorbate_B_tag]):
             self.current_system = atoms_trial
             self.current_total_energy = e_trial
-            self.n_adsorbates[ads1_name] -= 1
-            self.n_adsorbates[ads2_name] += 1
+            self.n_adsorbates[ads_A_name] -= 1
+            self.n_adsorbates[ads_B_name] += 1
             return True
 
         self._save_rejected(atoms_trial)
