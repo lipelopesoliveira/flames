@@ -1117,7 +1117,8 @@ class GCMC(BaseSimulator):
             atoms_trial.calc = self.calculator
             e_new = atoms_trial.get_potential_energy()
 
-        deltaE = e_new - self.current_total_energy - self.adsorbate_energy[ads_name]
+        # ΔE (N -> N + 1) = E_new - (E_old + E_adsorbate)
+        deltaE = e_new - (self.current_total_energy + self.adsorbate_energy[ads_name])
 
         if deltaE < -self.max_deltaE:
             self.logger._print_warning(
@@ -1205,8 +1206,8 @@ class GCMC(BaseSimulator):
         else:
             e_new = atoms_trial.get_potential_energy()  # type: ignore
 
-        # ΔE (N -> N - 1) = E_new - (E_current - E_adsorbate)
-        deltaE = e_new - (self.current_total_energy - to_delete_energy)
+        # ΔE (N -> N - 1) = (E_new + E_adsorbate) - E_current
+        deltaE = (e_new + to_delete_energy) - self.current_total_energy
 
         if deltaE < -self.max_deltaE:
             self.logger._print_warning(
@@ -1290,7 +1291,7 @@ class GCMC(BaseSimulator):
             temp.calc = self.calculator  # type: ignore
             e_new = temp.get_potential_energy()
 
-        # ΔE (N -> N') = E_new - E_current
+        # ΔE (E_old -> E_new) = E_new - E_old
         deltaE = e_new - self.current_total_energy
 
         if deltaE < -self.max_deltaE:
@@ -1374,6 +1375,7 @@ class GCMC(BaseSimulator):
             atoms_trial.calc = self.calculator  # type: ignore
             e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
+        # ΔE (E_old -> E_new) = E_new - E_old
         deltaE = e_trial - self.current_total_energy
 
         if deltaE < -self.max_deltaE:
@@ -1456,6 +1458,7 @@ class GCMC(BaseSimulator):
             atoms_trial.calc = self.calculator  # type: ignore
             e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
+        # ΔE (E_old -> E_new) = E_new - E_old
         deltaE = e_trial - self.current_total_energy
 
         if deltaE < -self.max_deltaE:
@@ -1563,7 +1566,7 @@ class GCMC(BaseSimulator):
         atoms_trial.calc = self.calculator  # type: ignore
         e_trial = atoms_trial.get_potential_energy()  # type: ignore
 
-        # ΔE (A -> B) = (E_new - E_old) - E_B + E_A
+        # ΔE (A -> B) = (E_new - E_B) - (E_old - E_A) = (E_new - E_old) - E_B + E_A
         deltaE = (
             e_trial  # E_new
             - self.current_total_energy  # E_old
