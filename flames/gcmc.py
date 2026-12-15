@@ -1481,7 +1481,7 @@ class GCMC(BaseSimulator):
         """
         Try to swap the identity of an adsorbate A for an adsorbate B.
         This method randomly selects an adsorbate type B, and replaces
-        a randomly selected adsorbate A with it, placint the adsorbate 
+        a randomly selected adsorbate A with it, placint the adsorbate
         B at the same center of mass position of the old A adsorbate.
 
         Parameters
@@ -1579,7 +1579,9 @@ class GCMC(BaseSimulator):
             # Write the rejected configuration to a file for further analysis
             self._save_warning(atoms_trial)
 
-        if self._identity_swap_acceptance(deltaE=deltaE, adsorbate_tags=[adsorbate_A_tag, adsorbate_B_tag]):
+        if self._identity_swap_acceptance(
+            deltaE=deltaE, adsorbate_tags=[adsorbate_A_tag, adsorbate_B_tag]
+        ):
             self.current_system = atoms_trial
             self.current_total_energy = e_trial
             self.n_adsorbates[ads_A_name] -= 1
