@@ -506,19 +506,21 @@ class Widom(BaseSimulator):
         atoms_trial.calc = self.calculator
 
         # Energy calculation
-        ads_name = self.adsorbates[0].name
         if self.incremental is not None:
             d_cross, _ = self.incremental.insertion(
                 self.current_system, atoms_trial[len(self.current_system) :]
             )
-            e_new = self.current_total_energy + self.adsorbate_energy[ads_name] + d_cross
+            # ΔE is the interaction energy of the trial configuration
+            deltaE = d_cross
         else:
             atoms_trial.calc = self.calculator
             e_new = atoms_trial.get_potential_energy()
 
-        # Calculate the interaction energy of the trial configuration
-        # ΔE (N -> N + 1) = E_new - (E_old + E_adsorbate)
-        deltaE = e_new - (self.framework_energy + self.adsorbate_energy[self.adsorbates[0].name])
+            # Calculate the interaction energy of the trial configuration
+            # ΔE (N -> N + 1) = E_new - (E_old + E_adsorbate)
+            deltaE = e_new - (
+                self.framework_energy + self.adsorbate_energy[self.adsorbates[0].name]
+            )
 
         # Add interaction energy to the info dictionary
         atoms_trial.info["interaction_energy"] = deltaE
