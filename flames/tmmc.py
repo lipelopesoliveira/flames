@@ -19,6 +19,8 @@ from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
 from flames.calculators.incremental import IncrementalClassical
+from flames.cbmc import CBMCBias
+from flames.charges import bias_framework_charges, map_to_supercell
 from flames.logger import TMMCLogger
 from flames.operations import (
     check_overlap_vesin,
@@ -125,10 +127,28 @@ class TMMC(BaseSimulator):
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = False,
         incremental_energy: bool = False,
+        cbmc: CBMCBias | None = None,
     ) -> None:
         """
         Initialize the transition matrix Monte Carlo (TMMC) simulation.
         """
+
+        # cell of the framework as given (before any automatic supercell), for the CBMC grids
+        unit_cell = np.array(framework_atoms.get_cell(), dtype=float)
+
+        # the CBMC bias needs framework charges for charged guests: a CIF without charges gets
+        # PACMAN DDEC6 charges (with a warning), or an error unless zero charges are approved
+        # (used by the bias only; the framework and the model are left unchanged)
+        bias_charges = None
+        if cbmc is not None and cbmc.use_charges:
+            bias_charges = bias_framework_charges(
+                framework_atoms,
+                adsorbates if isinstance(adsorbates, (list, tuple)) else [adsorbates],
+                approve_zero_charge=cbmc.approve_zero_charge,
+                charge_type=cbmc.charge_type,
+                log=lambda msg: print(msg, flush=True),
+            )
+        given_framework = framework_atoms.copy()
 
         super().__init__(
             calculator=calculator,
@@ -167,9 +187,11 @@ class TMMC(BaseSimulator):
         self.total_ins_energy_list: dict[str, list[float]] = {
             ads.name: [] for ads in self.adsorbates
         }
+        self.ins_bias_list: dict[str, list[float]] = {ads.name: [] for ads in self.adsorbates}
         self.total_del_energy_list: dict[str, list[float]] = {
             ads.name: [] for ads in self.adsorbates
         }
+        self.del_bias_list: dict[str, list[float]] = {ads.name: [] for ads in self.adsorbates}
         self.total_energy_list: dict[str, list[list[float]]] = {
             ads.name: [] for ads in self.adsorbates
         }
@@ -186,6 +208,19 @@ class TMMC(BaseSimulator):
         self.incremental = (
             IncrementalClassical.from_model(calculator) if incremental_energy else None
         )
+
+        # Configurational-bias insertion / deletion (RASPA-like). The bias grids are built
+        # on the (super)cell actually simulated, hence after the framework has been set.
+        self.cbmc = cbmc
+        if self.cbmc is not None:
+            # repetitions of the given cell in the simulated one (ideal_supercell is
+            # recomputed on the supercell by BaseSimulator, so it cannot be used here)
+            reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
+            if bias_charges is not None:
+                self.cbmc.framework_charges = map_to_supercell(  # type: ignore
+                    bias_charges, given_framework, self.framework
+                )
+            self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
     @property
     def base_iteration(self) -> int:
@@ -296,8 +331,16 @@ class TMMC(BaseSimulator):
                     np.array(self.total_ins_energy_list[ads.name]),
                 )
                 np.save(
+                    os.path.join(self.out_folder, f"ins_bias_{ads.name}_{macrostate_str}.npy"),
+                    np.array(self.ins_bias_list[ads.name]),
+                )
+                np.save(
                     os.path.join(self.out_folder, f"del_energy_{ads.name}_{macrostate_str}.npy"),
                     np.array(self.total_del_energy_list[ads.name]),
+                )
+                np.save(
+                    os.path.join(self.out_folder, f"del_bias_{ads.name}_{macrostate_str}.npy"),
+                    np.array(self.del_bias_list[ads.name]),
                 )
                 np.save(
                     os.path.join(self.out_folder, f"total_energy_{ads.name}_{macrostate_str}.npy"),
@@ -309,7 +352,7 @@ class TMMC(BaseSimulator):
                 np.array(self.volume_list),
             )
 
-    def try_virtual_insertion(self, adsorbate_tag: int) -> tuple[float, float]:
+    def try_virtual_insertion(self, adsorbate_tag: int) -> tuple[float, float, float]:
         """
         Try to insert a new adsorbate molecule into the framework.
         This method randomly places the adsorbate in the framework and checks for van der Waals overlap.
@@ -327,6 +370,8 @@ class TMMC(BaseSimulator):
             Insertion energy.
         e_new: float
             New total energy.
+        log_bias: float
+            Logarithm of the bias factor.
         """
         adsorbate = next((ads for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
 
@@ -336,9 +381,27 @@ class TMMC(BaseSimulator):
         # Get the structure to be safe in case adsorbate has several conformers or structures
         adsorbate_structure = adsorbate.structure
 
-        atoms_trial = random_mol_insertion(
-            self.current_system, adsorbate_structure, self.rnd_generator
-        )
+        log_bias = 0.0
+        if self.cbmc is not None:
+            # CBMC: k1 first-bead positions x k2 orientations, Boltzmann-selected with the bias
+            name = adsorbate.name
+            positions, u_bias, log_w = self.cbmc.grow(
+                name,
+                self.cbmc.others(self.current_system),
+                self.rnd_generator,
+                cell=self.current_system.cell.array,
+            )
+            molecule = adsorbate_structure.copy()
+            molecule.set_positions(positions)
+            atoms_trial = self.current_system.copy()
+            atoms_trial += molecule
+            log_bias = log_w + self.beta * u_bias
+        else:
+            atoms_trial = random_mol_insertion(
+                framework=self.current_system,
+                molecule=adsorbate_structure,
+                rnd_generator=self.rnd_generator,
+            )
 
         overlaped = check_overlap_vesin(
             atoms=atoms_trial,
@@ -348,7 +411,7 @@ class TMMC(BaseSimulator):
             overlap_tolerance=self.overlap_tolerance,
         )
         if overlaped:
-            return self.max_deltaE * 100, self.current_total_energy
+            return self.max_deltaE * 100, self.current_total_energy, log_bias
 
         # Energy calculation
         if self.incremental is not None:
@@ -368,11 +431,11 @@ class TMMC(BaseSimulator):
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
 
-        return deltaE, e_new
+        return deltaE, e_new, log_bias
 
     def try_virtual_deletion(
         self, adsorbate_tag: int, ads_index: list | None = None
-    ) -> tuple[float, float]:
+    ) -> tuple[float, float, float]:
         """
         Try to delete an adsorbate molecule from the framework.
         This method randomly selects an adsorbate molecule and attempts deletion.
@@ -388,6 +451,8 @@ class TMMC(BaseSimulator):
             Deletion energy.
         e_new
             New total energy.
+        log_bias
+            Logarithm of the bias factor.
         """
         ads_name = next((ads.name for ads in self.adsorbates if ads.tag == adsorbate_tag), None)
 
@@ -395,7 +460,7 @@ class TMMC(BaseSimulator):
             raise ValueError(f"Adsorbate with tag {adsorbate_tag} not found.")
 
         if self.n_adsorbates[ads_name] == 0:
-            return self.max_deltaE * 100, self.current_total_energy
+            return self.max_deltaE * 100, self.current_total_energy, 0.0
 
         # Randomly select an adsorbate molecule of this specific tag to delete if ads_index is not provided
         if not ads_index:
@@ -412,6 +477,19 @@ class TMMC(BaseSimulator):
         to_delete = atoms_trial[ads_indices[0] : ads_indices[-1] + 1]  # type: ignore
         to_delete.calc = self.adsorbate_calculator  # type: ignore
         to_delete_energy = to_delete.get_potential_energy()  # type: ignore
+
+        log_bias = 0.0
+        if self.cbmc is not None:
+            # Rosenbluth weight of the molecule to be removed (old configuration = trial 0)
+            idx = np.arange(ads_indices[0], ads_indices[-1] + 1)
+            u_bias, log_w = self.cbmc.retrace(
+                ads_name,
+                self.current_system.positions[idx],
+                self.cbmc.others(self.current_system, exclude=idx),
+                self.rnd_generator,
+                cell=self.current_system.cell.array,
+            )
+            log_bias = -log_w - self.beta * u_bias
 
         # Delete the selected adsorbate atoms from the trial structure
         del atoms_trial[ads_indices[0] : ads_indices[-1] + 1]  # type: ignore
@@ -433,7 +511,7 @@ class TMMC(BaseSimulator):
                 f"WARNING: Energy difference {deltaE:.4f} eV exceeds the maximum allowed {self.max_deltaE:.4f} eV."
             )
 
-        return deltaE, e_new
+        return deltaE, e_new, log_bias
 
     def check_tmmc_files_exist(
         self, file_path: str, max_loading: int, replicas: list | range = range(1, 5)
@@ -551,22 +629,42 @@ class TMMC(BaseSimulator):
                         f"{prefix}/ins_energy_{self.adsorbates[0].name}_{n_mol:04d}.npy"
                     )
 
+                    if os.path.exists(
+                        f"{prefix}/ins_bias_{self.adsorbates[0].name}_{n_mol:04d}.npy"
+                    ):
+                        rep_log_bias_ins = np.load(
+                            f"{prefix}/ins_bias_{self.adsorbates[0].name}_{n_mol:04d}.npy"
+                        )
+                    else:
+                        rep_log_bias_ins = np.zeros_like(rep_ins_energies)
+
                     # Load and mask deletion energies
                     rep_del_energies = np.load(
                         f"{prefix}/del_energy_{self.adsorbates[0].name}_{n_mol:04d}.npy"
                     )
+
+                    if os.path.exists(
+                        f"{prefix}/del_bias_{self.adsorbates[0].name}_{n_mol:04d}.npy"
+                    ):
+                        rep_log_bias_del = np.load(
+                            f"{prefix}/del_bias_{self.adsorbates[0].name}_{n_mol:04d}.npy"
+                        )
+                    else:
+                        rep_log_bias_del = np.zeros_like(rep_del_energies)
 
                     # Load volumes
                     volumes = np.load(f"{prefix}/volume_{n_mol:04d}.npy")
 
                     # Precompute fugacity-independent part of insertion acceptance
                     w_ins = (volumes * self.beta / (n_mol + 1)) * np.exp(
-                        -self.beta * rep_ins_energies
+                        -self.beta * rep_ins_energies + rep_log_bias_ins
                     )
                     ins_weights[replica].append(w_ins)
 
                     # Precompute fugacity-independent part of deletion acceptance
-                    w_del = (n_mol / (volumes * self.beta)) * np.exp(-self.beta * rep_del_energies)
+                    w_del = (n_mol / (volumes * self.beta)) * np.exp(
+                        -self.beta * rep_del_energies + rep_log_bias_del
+                    )
                     del_weights[replica].append(w_del)
 
                 # Save weights to disk for future use as compressed numpy arrays
@@ -1324,23 +1422,26 @@ class TMMC(BaseSimulator):
 
             # Pre-compute the deletion energies for all adsorbates in the current frame
             del_energy_temp_list = []
+            del_bias_temp_list = []
             total_energy_temp_list = []
 
-            for ads_idx in tqdm(
-                ads_indices_list,
-                disable=(self.out_file is None),
-                desc=f"TMMC Deletions on frame  {frame_number:05d}",
-            ):
-                del_energy, e_new = self.try_virtual_deletion(
-                    self.adsorbates[0].tag, ads_index=ads_idx
-                )
-                del_energy_temp_list.append(del_energy)
-                total_energy_temp_list.append(e_new)
+            if self.cbmc is None:
+                for ads_idx in tqdm(
+                    ads_indices_list,
+                    disable=(self.out_file is None),
+                    desc=f"TMMC Deletions on frame  {frame_number:05d}",
+                ):
+                    del_energy, e_new, log_bias = self.try_virtual_deletion(
+                        self.adsorbates[0].tag, ads_index=ads_idx
+                    )
+                    del_energy_temp_list.append(del_energy)
+                    del_bias_temp_list.append(log_bias)
+                    total_energy_temp_list.append(e_new)
 
-            # If there are no adsorbates in the current frame, set a default deletion energy to avoid empty lists
-            if not del_energy_temp_list:
-                del_energy_temp_list = [self.max_deltaE * 100]
-                total_energy_temp_list = [self.current_total_energy]
+                # If there are no adsorbates in the current frame, set a default deletion energy to avoid empty lists
+                if not del_energy_temp_list:
+                    del_energy_temp_list = [self.max_deltaE * 100]
+                    total_energy_temp_list = [self.current_total_energy]
 
             # Perform N virtual insertions of the adsorbate
             for iteration in tqdm(
@@ -1351,16 +1452,27 @@ class TMMC(BaseSimulator):
                 step_time_start = datetime.now()
 
                 # Perform a virtual insertion of the adsorbate and record the insertion energy
-                ins_energy, e_new_ins = self.try_virtual_insertion(self.adsorbates[0].tag)
+                ins_energy, e_new_ins, log_bias_ins = self.try_virtual_insertion(
+                    self.adsorbates[0].tag
+                )
                 self.total_ins_energy_list[self.adsorbates[0].name].append(ins_energy)
+                self.ins_bias_list[self.adsorbates[0].name].append(log_bias_ins)
 
-                # Perform a virtual deletion of a randomly selected adsorbate and record the deletion energy
-                del_energy_index = self.rnd_generator.choice(range(len(del_energy_temp_list)))
-                del_energy = del_energy_temp_list[del_energy_index]
-                e_new_del = total_energy_temp_list[del_energy_index]
+                if self.cbmc is not None:
+                    # Perform a virtual deletion of the adsorbate that was just inserted and record the deletion energy
+                    del_energy, e_new_del, del_bias = self.try_virtual_deletion(
+                        self.adsorbates[0].tag, ads_index=None
+                    )
+                else:
+                    # Perform a virtual deletion of a randomly selected adsorbate and record the deletion energy
+                    del_energy_index = self.rnd_generator.choice(range(len(del_energy_temp_list)))
+                    del_energy = del_energy_temp_list[del_energy_index]
+                    del_bias = del_bias_temp_list[del_energy_index]
+                    e_new_del = total_energy_temp_list[del_energy_index]
 
                 self.total_del_energy_list[self.adsorbates[0].name].append(del_energy)
                 self.total_energy_list[self.adsorbates[0].name].append([e_new_ins, e_new_del])
+                self.del_bias_list[self.adsorbates[0].name].append(del_bias)
 
                 # Record the volume of the current system for this iteration
                 self.volume_list.append(frame_volume)
@@ -1369,10 +1481,11 @@ class TMMC(BaseSimulator):
                 self._save_state(iteration + frame_number * N_per_frame)
 
                 # Print the current step information to the output file
-                self.logger.print_tmmc_step_info(
-                    step=(iteration + frame_number * N_per_frame),
-                    del_energy={self.adsorbates[0].name: del_energy},
-                    ins_energy={self.adsorbates[0].name: ins_energy},
-                    step_time=(datetime.now() - step_time_start).total_seconds(),
-                )
+                if iteration % self.print_every == 0:
+                    self.logger.print_tmmc_step_info(
+                        step=(iteration + frame_number * N_per_frame),
+                        del_energy={self.adsorbates[0].name: del_energy},
+                        ins_energy={self.adsorbates[0].name: ins_energy},
+                        step_time=(datetime.now() - step_time_start).total_seconds(),
+                    )
         self._save_state()

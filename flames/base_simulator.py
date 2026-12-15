@@ -600,6 +600,7 @@ class BaseSimulator:
 
         # Pick an adsorbate: by default with the mol fractions; `species_weights` decouples the
         # move frequencies from the gas composition (any fixed choice is valid)
+        # Can be used for extra-framework atoms, e.g. couterions.
         if self.species_weights:
             weights = np.array(
                 [self.species_weights.get(ads.name, 0.0) for ads in self.adsorbates], dtype=float
