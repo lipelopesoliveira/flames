@@ -137,7 +137,6 @@ class Widom(BaseSimulator):
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
         incremental_energy: bool = False,
-        incremental_check_every: int = 0,
     ) -> None:
         """
         Initialize the Widom insertion simulation.
@@ -194,8 +193,6 @@ class Widom(BaseSimulator):
         self.incremental = (
             IncrementalClassical.from_model(calculator) if incremental_energy else None
         )
-        self.incremental_check_every = int(incremental_check_every)
-        self.incremental_max_drift = 0.0
 
         self.MAX_ENERGY_ERROR = 1e10
         self.save_snapshots = save_snapshots
