@@ -23,6 +23,7 @@
 - Trajectory labels were written into the live `atoms.info`, which broke fairchem/UMA calculators.
 - The data files in `flames/data` were not included in wheels.
 - Fix a bug in the `GCMC.identity_swap` method that caused the simulation to not follow detailed balance.
+- Now the labels of the state (structure and adsorbates) are saved in the trajectory (as an info of the system) file and loaded back into the `Atoms` object (as and atom array) when reading the trajectory. This is necessary for classical force fields calculations.
 
 ### Enhanced ✨
 

@@ -1406,12 +1406,18 @@ class TMMC(BaseSimulator):
 
         self.logger.print_tmmc_run_header()
 
-        if Path(trajectory_path).suffix in [".xyz", ".pdb"]:
-            trajectory = read(trajectory_path, index=":")
+        if Path(trajectory_path).suffix in [".xyz", ".pdb", ".extxyz"]:
+            trajectory: list[ase.Atoms] = read(trajectory_path, index=":")  # type: ignore
         elif Path(trajectory_path).suffix == ".traj":
-            trajectory = TrajectoryReader(trajectory_path)
+            trajectory: list[ase.Atoms] = TrajectoryReader(trajectory_path)  # type: ignore
         else:
             raise TypeError("Unsupported trajectory file format")
+
+        trajectory = [frame for frame in trajectory]
+        
+        for frame_number, frame in enumerate(trajectory):
+            if "labels" in frame.info:
+                frame.set_array("labels", np.array(frame.info["labels"], dtype=object))
 
         # Iterate over each frame in the trajectory and perform N_per_frame virtual insertions and deletions
         for frame_number, frame in enumerate(trajectory):
@@ -1441,6 +1447,7 @@ class TMMC(BaseSimulator):
                 # If there are no adsorbates in the current frame, set a default deletion energy to avoid empty lists
                 if not del_energy_temp_list:
                     del_energy_temp_list = [self.max_deltaE * 100]
+                    del_bias_temp_list = [0.0]
                     total_energy_temp_list = [self.current_total_energy]
 
             # Perform N virtual insertions of the adsorbate
