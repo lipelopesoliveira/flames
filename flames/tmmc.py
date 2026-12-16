@@ -1414,7 +1414,7 @@ class TMMC(BaseSimulator):
             raise TypeError("Unsupported trajectory file format")
 
         trajectory = [frame for frame in trajectory]
-        
+
         for frame_number, frame in enumerate(trajectory):
             if "labels" in frame.info:
                 frame.set_array("labels", np.array(frame.info["labels"], dtype=object))
