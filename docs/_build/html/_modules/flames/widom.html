@@ -6,8 +6,8 @@
         <link rel="prefetch" href="../../_static/logo-light-mode.png" as="image">
         <link rel="prefetch" href="../../_static/logo-dark-mode.png" as="image">
 
-    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 7.3.7 and Furo 2025.12.19 -->
-        <title>flames.widom - FLAMES v0.5.0</title>
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+        <title>flames.widom - FLAMES v0.6.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">FLAMES v0.5.0</div></a>
+      <a href="../../index.html"><div class="brand">FLAMES v0.6.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -253,8 +253,6 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://raw.githubusercontent.com/lipelopesoliveira/flames/main/LICENSE">License</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/lipelopesoliveira/flames">GitHub Repository</a></li>
 </ul>
@@ -292,10 +290,10 @@
           <h1>Source code for flames.widom</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">ase</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -308,6 +306,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames</span><span class="w"> </span><span class="kn">import</span> <span class="n">VERSION</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.adsorbate</span><span class="w"> </span><span class="kn">import</span> <span class="n">Adsorbate</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.base_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSimulator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flames.calculators.incremental</span><span class="w"> </span><span class="kn">import</span> <span class="n">IncrementalClassical</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">WidomLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames.operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_overlap_vesin</span><span class="p">,</span> <span class="n">random_mol_insertion</span>
 
@@ -429,6 +428,7 @@
         <span class="n">random_seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cutoff_radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">6.0</span><span class="p">,</span>
         <span class="n">automatic_supercell</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">incremental_energy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Initialize the Widom insertion simulation.</span>
@@ -460,7 +460,7 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">:</span> <span class="n">WidomLogger</span> <span class="o">=</span> <span class="n">WidomLogger</span><span class="p">(</span><span class="n">simulation</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">out_file</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">void_fraction</span> <span class="o">=</span> <span class="mi">1</span>
 
@@ -479,6 +479,11 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">kH_std_dv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dH</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dH_std_dv</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="c1"># Single-molecule energy differences instead of full-system energies (classical LJ / Ewald models only)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">incremental</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">IncrementalClassical</span><span class="o">.</span><span class="n">from_model</span><span class="p">(</span><span class="n">calculator</span><span class="p">)</span> <span class="k">if</span> <span class="n">incremental_energy</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">MAX_ENERGY_ERROR</span> <span class="o">=</span> <span class="mf">1e10</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">save_snapshots</span> <span class="o">=</span> <span class="n">save_snapshots</span>
@@ -706,8 +711,7 @@
         <span class="n">results</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"code_version"</span><span class="p">:</span> <span class="n">VERSION</span><span class="p">,</span>
             <span class="s2">"random_seed"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">random_seed</span><span class="p">,</span>
-            <span class="s2">"enlapsed_time_hours"</span><span class="p">:</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
-            <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
+            <span class="s2">"enlapsed_time_hours"</span><span class="p">:</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
             <span class="s2">"total_insertions"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_int_energy_list</span><span class="p">),</span>
             <span class="s2">"temperature_K"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
             <span class="s2">"henry_coefficient_mol_kg-1_Pa-1"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">kH</span><span class="p">,</span>
@@ -735,9 +739,11 @@
         <span class="c1"># Check if the energy file exists</span>
         <span class="n">energy_file_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">out_folder</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"int_energy_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">P</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">.npy"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">energy_file_path</span><span class="p">):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No saved state found at </span><span class="si">{</span><span class="n">energy_file_path</span><span class="si">}</span><span class="s2">. Starting a new simulation."</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"WARNING: No saved state found at </span><span class="si">{</span><span class="n">energy_file_path</span><span class="si">}</span><span class="s2">. Starting a new simulation."</span>
+            <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"No saved state found at </span><span class="si">{</span><span class="n">energy_file_path</span><span class="si">}</span><span class="s2">. Starting a new simulation."</span>
+                <span class="sa">f</span><span class="s2">"WARNING: No saved state found at </span><span class="si">{</span><span class="n">energy_file_path</span><span class="si">}</span><span class="s2">. Starting a new simulation."</span>
             <span class="p">)</span>
             <span class="k">return</span>
 
@@ -781,18 +787,15 @@
 <span class="sd">        """</span>
 
         <span class="n">atoms_trial</span> <span class="o">=</span> <span class="n">random_mol_insertion</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">framework</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">structure</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span><span class="p">,</span>
+            <span class="n">framework</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">framework</span><span class="p">,</span>
+            <span class="n">molecule</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">structure</span><span class="p">,</span>
+            <span class="n">rnd_generator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">overlaped</span> <span class="o">=</span> <span class="n">check_overlap_vesin</span><span class="p">(</span>
             <span class="n">atoms</span><span class="o">=</span><span class="n">atoms_trial</span><span class="p">,</span>
-            <span class="n">group1_indices</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_atoms_framework</span><span class="p">),</span>
-            <span class="n">group2_indices</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms_framework</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms_framework</span> <span class="o">+</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbate_atoms</span><span class="o">.</span><span class="n">values</span><span class="p">())),</span>
-            <span class="p">),</span>
+            <span class="n">group1_indices</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">framework</span><span class="p">)),</span>
+            <span class="n">group2_indices</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">framework</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">atoms_trial</span><span class="p">)),</span>
             <span class="n">vdw_radii</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">vdw_radii</span><span class="p">,</span>
             <span class="n">overlap_tolerance</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">overlap_tolerance</span><span class="p">,</span>
         <span class="p">)</span>
@@ -805,12 +808,22 @@
         <span class="c1"># Set the same calculator to the trial atoms</span>
         <span class="n">atoms_trial</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculator</span>
 
-        <span class="c1"># Calculate the interaction energy of the trial configuration</span>
-        <span class="n">deltaE</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">atoms_trial</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>
-            <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">framework_energy</span>
-            <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbate_energy</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
-        <span class="p">)</span>
+        <span class="c1"># Energy calculation</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">incremental</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">d_cross</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">incremental</span><span class="o">.</span><span class="n">insertion</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="p">,</span> <span class="n">atoms_trial</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="p">)</span> <span class="p">:]</span>
+            <span class="p">)</span>
+            <span class="c1"># ΔE is the interaction energy of the trial configuration</span>
+            <span class="n">deltaE</span> <span class="o">=</span> <span class="n">d_cross</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">atoms_trial</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculator</span>
+            <span class="n">e_new</span> <span class="o">=</span> <span class="n">atoms_trial</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>
+
+            <span class="c1"># Calculate the interaction energy of the trial configuration</span>
+            <span class="c1"># ΔE (N -&gt; N + 1) = E_new - (E_old + E_adsorbate)</span>
+            <span class="n">deltaE</span> <span class="o">=</span> <span class="n">e_new</span> <span class="o">-</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">framework_energy</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbate_energy</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
+            <span class="p">)</span>
 
         <span class="c1"># Add interaction energy to the info dictionary</span>
         <span class="n">atoms_trial</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"interaction_energy"</span><span class="p">]</span> <span class="o">=</span> <span class="n">deltaE</span>
@@ -831,7 +844,7 @@
 <span class="sd">        """</span>
         <span class="n">actual_iteration</span> <span class="o">=</span> <span class="n">iteration</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_iteration</span>
 
-        <span class="n">step_time_start</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="n">step_time_start</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
 
         <span class="n">deltaE</span><span class="p">,</span> <span class="n">atoms_trial</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">try_insertion</span><span class="p">()</span>
 
@@ -861,7 +874,7 @@
                     <span class="n">deltaE</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">kJ</span> <span class="o">/</span> <span class="n">units</span><span class="o">.</span><span class="n">mol</span><span class="p">),</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">kH</span><span class="p">,</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">dH</span><span class="p">,</span>
-                    <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">step_time_start</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">(),</span>
+                    <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">step_time_start</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">(),</span>
                 <span class="p">],</span>
             <span class="p">)</span></div>
 
@@ -928,8 +941,8 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=1dd76d02"></script>
-    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+</div><script src="../../_static/documentation_options.js?v=8fa8b3e9"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

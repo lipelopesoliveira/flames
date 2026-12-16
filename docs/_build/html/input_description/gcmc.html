@@ -7,8 +7,8 @@
         <link rel="prefetch" href="../_static/logo-light-mode.png" as="image">
         <link rel="prefetch" href="../_static/logo-dark-mode.png" as="image">
 
-    <link rel="shortcut icon" href="../_static/favicon.ico"><!-- Generated with Sphinx 7.3.7 and Furo 2025.12.19 -->
-        <title>GCMC Class - FLAMES v0.5.0</title>
+    <link rel="shortcut icon" href="../_static/favicon.ico"><!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+        <title>GCMC Class - FLAMES v0.6.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -165,7 +165,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">FLAMES v0.5.0</div></a>
+      <a href="../index.html"><div class="brand">FLAMES v0.6.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -254,8 +254,6 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../CHANGELOG.html">Changelog</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../CONTRIBUTING.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://raw.githubusercontent.com/lipelopesoliveira/flames/main/LICENSE">License</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/lipelopesoliveira/flames">GitHub Repository</a></li>
 </ul>
@@ -328,7 +326,7 @@ This is used to avoid overflow due to problematic calculations. Default is <code
 <li><p><strong>adsorbate_energy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>optional</em>) – Pre-calculated potential energy of the adsorbate molecule in eV. If not provided, it will be calculated during initialization.</p></li>
 <li><p><strong>max_translation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum translation distance. Default is <code class="docutils literal notranslate"><span class="pre">1.5</span></code>.</p></li>
 <li><p><strong>max_rotation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum rotation angle (in radians). Default is <code class="docutils literal notranslate"><span class="pre">90</span></code> degrees (converted to radians).</p></li>
-<li><p><strong>save_frequency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Frequency at which to save the simulation state and results. Default is <code class="docutils literal notranslate"><span class="pre">100</span></code>.</p></li>
+<li><p><strong>save_every</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Frequency at which to save the simulation state and results. Default is <code class="docutils literal notranslate"><span class="pre">100</span></code>.</p></li>
 <li><p><strong>save_rejected</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, saves the rejected moves in a trajectory file. Default is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 <li><p><strong>output_to_file</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, writes the output to a file named <code class="docutils literal notranslate"><span class="pre">output_{temperature}_{pressure}.out</span></code> in the <code class="docutils literal notranslate"><span class="pre">results</span></code> directory. Default is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
 <li><p><strong>output_folder</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>optional</em>) – Folder to save the output files. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, a folder named <code class="docutils literal notranslate"><span class="pre">results_&lt;T&gt;_&lt;P&gt;</span></code> will be created.</p></li>
@@ -928,13 +926,13 @@ This method randomly selects an adsorbate molecule and try to apply the deletion
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">try_identity_swap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">adsorbate_tag</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/flames/gcmc.html#GCMC.try_identity_swap"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Try to swap the identity of an adsorbate A for B in the system.
+<dd><p>Try to swap the identity of an adsorbate A for an adsorbate B.
 This method randomly selects an adsorbate type B, and replaces
-a randomly selected adsorbate A with B, placint it at the same
-center of mass position.</p>
+a randomly selected adsorbate A with it, placint the adsorbate
+B at the same center of mass position of the old A adsorbate.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>adsorbate_tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The tag of the first adsorbate molecule to be swapped.</p>
+<dd class="field-odd"><p><strong>adsorbate_tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The tag of the first adsorbate (A) molecule to be swapped.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>True if the swap was accepted, False otherwise.</p>
@@ -1162,8 +1160,8 @@ It checks for van der Waals overlap and calculates the new potential energy.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=1dd76d02"></script>
-    <script src="../_static/doctools.js?v=9a2dae69"></script>
+</div><script src="../_static/documentation_options.js?v=8fa8b3e9"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

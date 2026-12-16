@@ -7,27 +7,40 @@ Brief introduction about TMMC simulation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The transition matrix Monte Carlo (TMMC) scheme is based on the determination of the system's transition probabilities going from one macrostate (referring to a fixed number of adsorbates inside the porous material) to another.
+For each macrostate, i.e. a fixed number of adsorbates, virtual movements are performed to evaluate the energy change associated with the the transition for neighboring macrostatesstates, i.e. N+1 (insertion) and N-1 (deletion).
 The change of the total energy for a virtual insertion and virtual deletion moves is recorded and used to construct the transition matrix (more details are given in the theoretical background) from which all ensemble properties can be derived.
-The TMMC simulation needs to be run in combination with a Grand Canonical Monte Carlo (GCMC) or Molecular Dynamics (MD) simulation to propagate the system. The simulation follows five steps:
+To improve the sampling of the system, the TMMC simulation can be run in combination with a Grand Canonical Monte Carlo (GCMC) and/or Molecular Dynamics (MD) simulation to propagate the system and generate a set of equilibrated configurations for each macrostate.
 
-1. Initiate the system with a fixed number of adsorbates in the pore;
-2. Equilibrate the system using MC moves, MD moves, or a combination of both;
-3. Generate a set of equilibrated configurations;
-4. Perform virtual insertions and deletions on the equilibrated configurations to construct the transition matrix.
-5. Analyze the results to obtain the macrostate probability distribution (MPD) and all ensemble properties (adsorption isotherm).
+The main steps of a hybrid TMMC/MD simulation are as follows:
+
+1. `Initiate the system with a fixed number of adsorbates inside the pore <step1_>`__
+2. `Equilibrate the system using MC moves, MD moves, or a combination of both <step2_>`__
+3. `Generate a set of equilibrated configurations <step3_>`__
+4. `Perform virtual insertions and deletions on the equilibrated configurations to construct the transition matrix <step4_>`__
+5. `Analyze the results to obtain the macrostate probability distribution (MPD) and all ensemble properties (adsorption isotherm) <step5_>`__
+
+To further improve the sampling of the system, it is possible to run multiple replicas of the same macrostate, that can be combined to obtain a better estimate of the transition matrix and the ensemble properties.
+
+The tutorial below will guide you through the main steps of a hybrid TMMC/MD simulation using the FLAMES package. We will use MIP-211 as an example, but the same steps can be applied to any other porous material, and reproduce the water adsorption results presented in the paper `Achieving Accurate Prediction of Water Adsorption in Mildly Hydrophobic MOFs <_Chemrxiv>`_ [1]_.
+
+.. _Chemrxiv: http://chemrxiv.org/doi/abs/10.26434/chemrxiv.15011663
 
 ----
+
+.. _step1:
 
 Step 1. Initializing the simulation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In this example, we will investigate water adsorption in MOF-303, a promising candidate material for water harvesting due to its large water uptake at low relative pressures.
-Specifically, the seeding molecules are stabilized by a slight reorientation of the ligands, allowing the water molecule to form strong hydrogen-bonds with the framework.
+In this example, we will investigate water adsorption in MIP-211, a promising candidate material for water harvesting due to its large water uptake at low relative pressures.
 
-The MOF and adsorbate geometry can be found in ``flames/examples/Advanced/02-TMMC/MOF-303_symm.cif`` and ``flames/examples/Advanced/02-TMMC/H2O.xyz``, respectively.
-For this example, we will use a basepoke MACE [1]_ machine learning potential is located at ``flames/examples/Advanced/02-TMMC/MOF-303_mace.model``.
+The main files required for the simulation are available in the `Zenodo <_zenododb>`_ repository or in the GitHub of FLAMES. We will use the ``mip211_revpbe.model`` model, which is a MACE machine learning potential trained on DFT data for MIP-211 and water molecules using the RevPBE exchange-correlation functional with D3(BJ) dispersion corrections.
 
-.. warning:: In this example, we will only run a TMMC simulation for the macrostate of 5 molecules, to obtain the full picture every possible macrostates needs to be sufficiently covered.
+.. _zenododb: https://zenodo.org/records/23806742
+
+The MOF and adsorbate geometry can be found in ``flames/examples/Advanced/02-TMMC/MIP-211.cif`` and ``flames/examples/Advanced/02-TMMC/water_revpbe.xyz``, respectively. The MACE model is located at ``flames/examples/Advanced/02-TMMC/mip211_revpbe.model``.
+
+.. warning:: In this example, we will only run a TMMC simulation for a set of macrostates and linearly interpolate the results, to obtain the full picture every possible macrostates needs to be sufficiently covered.
 
 .. code:: python
 
@@ -38,7 +51,7 @@ For this example, we will use a basepoke MACE [1]_ machine learning potential is
     import torch
     from ase.data import vdw_radii
     from ase.io import read
-    from mace.calculators import mace_mp
+    from mace.calculators import MACECalculator
 
     from flames.tmmc import TMMC
     from flames.gcmc import GCMC
@@ -48,70 +61,134 @@ For this example, we will use a basepoke MACE [1]_ machine learning potential is
     warnings.filterwarnings("ignore", category=RuntimeWarning)
 
     os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE" # Only required for windows users
-
+    
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
+    vdw_radii = vdw_radii.copy()
+    vdw_radii[1] = 1.0
+    vdw_radii[7] = 1.25
+    vdw_radii[8] = 1.25
+
     model = MACECalculator(
-        model_path="MOF-303_mace.model",
+        model_paths="mip211_revpbe.model",
         device=device,
         default_dtype="float64"
         )
 
-    FrameworkPath = "MOF-303_symm.cif"
-    AdsorbatePath = "H2O.xyz"
+    FrameworkPath = "MIP-211.cif"
+    AdsorbatePath = "water_revpbe.xyz"
 
     # Load the framework structure
-    framework = read(FrameworkPath) 
+    framework = read(FrameworkPath)  # type: ignore
 
     # Load the adsorbate structure
     adsorbate = Adsorbate(
         name="H2O",
-        structure=read(AdsorbatePath),
+        structure=AdsorbatePath,
         move_weights={
             "insertion": 0.0,
             "deletion": 0.0,
             "translation": 0.5,
             "rotation": 0.5,
             "reinsertion": 0.0
-            },
-        eos={
-        "criticalTemperature": 647.096,
-        "criticalPressure": 22064000.0,
-        "acentricFactor": 0.3449
-        }
+            }
     )
 
-    NMolecules = 5
+    MCSteps = 500_000
+    MDSteps = 400_000
+
     ExternalTemperature = 298.0  # in Kelvin
+
     # The pressure below is used only for the MD steps, the pressures for generating the isotherm will be used later
-    ExternalPressure = 100_000  # in Pa = 1 bar 
+    ExternalPressure = 100_000  # in Pa = 1 bar
 
-    outputFolder = f'results_{ExternalTemperature:.2f}_{ExternalPressure:.2f}_{NMolecules:03d}'
+    Macrostates = [0, 1, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96, 99, 102, 105, 108, 109]
 
-    gcmc = GCMC(
-        model=model,
-        framework_atoms=framework,
-        adsorbates=adsorbate,
-        temperature=ExternalTemperature,
-        pressure=ExternalPressure,
-        device=device,
-        vdw_radii=vdw_radii,
-        vdw_factor = 0.6,
-        adsorbate_energy=-467.837350,
-        max_deltaE = 1.555,
-        save_frequency = 100,
-        save_rejected = False,
-        output_to_file = True,
-        fugacity_coeff = 1.0,
-        random_seed = None,
-        cutoff_radius = 5.0,
-        automatic_supercell = False,
-        output_folder=outputFolder
+    for NMolecules in Macrostates:
+
+        print(f"\n\nRunning simulation for {NMolecules} molecules...\n")
+
+        outputFolder = f'results_{ExternalTemperature:.2f}_{ExternalPressure:.2f}_{NMolecules:03d}'
+
+        previous_state = os.path.exists(f"Trajectory_{NMolecules - 1:04d}.traj")
+
+        gcmc = GCMC(
+            calculator=model,
+            framework_atoms=framework,
+            adsorbates=adsorbate,
+            temperature=ExternalTemperature,
+            pressure=ExternalPressure,
+            device=device,
+            vdw_radii=vdw_radii,
+            vdw_factor=1.0,
+            overlap_tolerance=0.7,
+            max_deltaE = 1.555,
+            save_every = 10000,
+            print_every = 1000,
+            save_rejected = False,
+            output_to_file = True,
+            fugacity_coeff = 1.0,
+            random_seed = None,
+            cutoff_radius = 5.0,
+            automatic_supercell = False,
+            output_folder=outputFolder
+            )
+
+
+        gcmc.logger.print_header()
+
+        if previous_state:
+            gcmc.load_state(f"Trajectory_{NMolecules - 1:04d}.traj")
+            gcmc.insert_adsorbates(ads_name=adsorbate.name, n_adsorbates=1, max_attempts=10000)
+        else:
+            gcmc.insert_adsorbates(ads_name=adsorbate.name, n_adsorbates=NMolecules, max_attempts=10000)
+
+        gcmc.run(MCSteps)
+
+        md_traj = Trajectory(f"{outputFolder}/Movies/Trajectory_MD_{NMolecules:04d}.traj", "w")
+
+        gcmc.md(
+            nsteps=MDSteps,
+            time_step=0.5,
+            ensemble="NPT",
+            thermostat="MTK",
+            movie_interval=2000,
+            trajectory_file=md_traj
         )
 
-    gcmc.logger.print_header()
+        # We will discart the first 80 frames of the MD trajectory to avoid any equilibration effects in the TMMC simulation
+        traj = Trajectory(f"{outputFolder}/Movies/Trajectory_MD_{NMolecules:04d}.traj", "r")[80:]
 
-    gcmc.insert_adsorbates(ads_name=adsorbate.name, n_adsorbates=NMolecules, max_attempts=10000)
+        # Write the final trajectory to a new file for the TMMC simulation
+        writer = Trajectory(f"Trajectory_{NMolecules:04d}.traj", 'a')
+
+        for atoms in traj:
+            writer.write(atoms)
+
+        writer.close()
+
+        tmmc = TMMC(
+            calculator=model,
+            framework_atoms=framework,
+            adsorbates=adsorbate,
+            temperature=args.ExternalTemperature,
+            pressure=args.ExternalPressure,
+            device=device,
+            vdw_radii=vdw_radii,
+            vdw_factor=1.0,
+            overlap_tolerance=0.7,
+            save_every=1000,
+            print_every=100,
+            automatic_supercell=False,
+            output_folder=outputFolder
+        )
+
+        tmmc.logger.print_header()
+
+        tmmc.run_tmmc(8000, f"Trajectory_{NMolecules:04d}.traj")
+
+        tmmc.logger.print_summary()
+        tmmc.save_results()
 
 
 ----
@@ -120,109 +197,119 @@ Breaking down the input script
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 The first block of the code is similar to the one used in the Widom insertion tutorial, where we import the necessary libraries, set up the device, load the model and read the framework and adsorbate structures.
 
-Initializing the simulator
---------------------------
+The block below runs over the range of macrostates, from 0 to 110 molecules, with a step of 3. For each macrostate, we check if there is a previous state available, and if so, we load it and insert one more adsorbate. If not, we insert the number of adsorbates corresponding to the current macrostate.
+
+Starting one macrostate step from the results of the previous one helps to speed up the equilibration considerably.
 
 .. code:: python
 
-    NMolecules = 5
-    ExternalTemperature = 298.0  # in Kelvin
-    # The pressure below is used only for the MD steps, the pressures for generating the isotherm will be used later
-    ExternalPressure = 100_000  # in Pa = 1 bar 
+    Macrostates = [0, 1, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96, 99, 102, 105, 108, 109]
 
-    outputFolder = f'results_{ExternalTemperature:.2f}_{ExternalPressure:.2f}_{NMolecules:03d}'
+    for NMolecules in Macrostates:
 
-    gcmc = GCMC(
-        model=model,
-        framework_atoms=framework,
-        adsorbates=adsorbate,
-        temperature=ExternalTemperature,
-        pressure=ExternalPressure,
-        device=device,
-        vdw_radii=vdw_radii,
-        vdw_factor = 0.6,
-        adsorbate_energy=-467.837350,
-        max_deltaE = 1.555,
-        save_frequency = 100,
-        save_rejected = False,
-        output_to_file = True,
-        fugacity_coeff = 1.0,
-        random_seed = None,
-        cutoff_radius = 5.0,
-        automatic_supercell = False,
-        output_folder=outputFolder
-        )
+        print(f"\n\nRunning simulation for {NMolecules} molecules...\n")
 
-    gcmc.logger.print_header()
+        outputFolder = f'results_{ExternalTemperature:.2f}_{ExternalPressure:.2f}_{NMolecules:03d}'
 
-    gcmc.insert_adsorbates(ads_name=adsorbate.name, n_adsorbates=NMolecules, max_attempts=10000)
+        previous_state = os.path.exists(f"Trajectory_{NMolecules - 1:04d}.traj")
 
-Here, we are starting the system with 5 water molecules ramdonly inserted in the MOF-303 framework. At this point, we also add the DFT energy of a single water molecule (``-467.837350``) to the input since the used model was not trained on single molecules or the bulk water phase.
+        gcmc = GCMC(
+            calculator=model,
+            framework_atoms=framework,
+            adsorbates=adsorbate,
+            temperature=ExternalTemperature,
+            pressure=ExternalPressure,
+            device=device,
+            vdw_radii=vdw_radii,
+            vdw_factor=1.0,
+            overlap_tolerance=0.7,
+            max_deltaE = 1.555,
+            save_every = 10000,
+            print_every = 1000,
+            save_rejected = False,
+            output_to_file = True,
+            fugacity_coeff = 1.0,
+            random_seed = None,
+            cutoff_radius = 5.0,
+            automatic_supercell = False,
+            output_folder=outputFolder
+            )
+
+        if previous_state:
+            gcmc.load_state(f"Trajectory_{NMolecules - 1:04d}.traj")
+            gcmc.insert_adsorbates(ads_name=adsorbate.name, n_adsorbates=1, max_attempts=10000)
+        else:
+            gcmc.insert_adsorbates(ads_name=adsorbate.name, n_adsorbates=NMolecules, max_attempts=10000)
 
 
-2. Equilibrating the system
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. _step2:
+
+Step 2. Equilibrating the system
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 
 .. code:: python
 
-    MDSteps = 1000
-    MCSteps = 1000
-
-    for i in range(5):
     gcmc.run(MCSteps)
+
+    md_traj = Trajectory(f"{outputFolder}/Movies/Trajectory_MD_{NMolecules:04d}.traj", "w")
 
     gcmc.md(
         nsteps=MDSteps,
         time_step=0.5,
         ensemble="NPT",
         thermostat="MTK",
-        movie_interval=100
+        movie_interval=2000,
+        trajectory_file=md_traj
     )
 
 Here we will run cycles of MC steps followed by MD steps to equilibrate the system. The number of MC and MD steps can be adjusted based on the system and the desired level of equilibration.
-We will run 10 cycles of 5000 MC steps followed by 5000 MD steps, which should be sufficient to equilibrate the system. The MD simulation is run in the NPT ensemble with a time step of 0.5 fs and a MTK thermostat.
+Here we are using 500.000 MC steps and 400.000 MD steps, that with a 0.5 fs time step will generate a 200 ps MD simulation. Both should be sufficient to equilibrate the system. The MD simulation is run in the NPT ensemble with a time step of 0.5 fs and a MTK thermostat.
 
 
-3. Generating equilibrated configurations
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _step3:
+
+Step 3. Generating equilibrated configurations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 
 .. code:: python
 
-    md_traj = Trajectory(f"Trajectory_{NMolecules:04d}.traj", "w")
+    # We will discart the first 80 frames of the MD trajectory to avoid any equilibration effects in the TMMC simulation
+    traj = Trajectory(f"{outputFolder}/Movies/Trajectory_MD_{NMolecules:04d}.traj", "r")[80:]
 
-    gcmc.md(
-        nsteps=1000,
-        time_step=0.5,
-        ensemble="NPT",
-        thermostat="MTK",
-        movie_interval=100,
-        set_momenta=False,
-        trajectory_file=md_traj
-        )
+    # Write the final trajectory to a new file for the TMMC simulation
+    writer = Trajectory(f"Trajectory_{NMolecules:04d}.traj", 'a')
 
-Here we will generate the equilibrated configurations by running a longer MD simulation in the NPT ensemble. The trajectory will be saved to a file for later analysis.
-We are saving the trajectory to a file named ``Trajectory_0005.traj`` for later analysis. The MD simulation is run for 1000 steps with a time step of 0.5 fs and a MTK thermostat, saving 
-the trajectory every 100 steps, generating a total of 10 frames to run the TMMC simulation on.
-The momenta are not reset at the beginning of the simulation to maintain the system's dynamics from the previous equilibration step.
+    for atoms in traj:
+        writer.write(atoms)
 
-.. warning:: For production calculations, the system needs to be well equilibrated for the simulations to be accurate. The number of MC and MD steps should be adjusted with considerably higher values based on the system and the desired level of equilibration.
+    writer.close()
 
-4. Running the TMMC simulation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Here we will select the equilibrated configurations that will be used to run the TMMC simulation. We will discard the first 80 frames of the MD trajectory to avoid any equilibration effects in the TMMC simulation. The remaining frames will be saved to a new trajectory file that will be used as input for the TMMC simulation.
+
+We will save the trajectory in a separated file for simplicity. This procedure also facilitates the analysis of the results, as we can easily visualize the equilibrated configurations and check if the system is well equilibrated.
+
+.. _step4:
+
+Step 4. Running the TMMC simulation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code:: python
 
     tmmc = TMMC(
-        model,
-        framework,
-        adsorbate,
-        temperature=ExternalTemperature,
+        calculator=model,
+        framework_atoms=framework,
+        adsorbates=adsorbate,
+        temperature=args.ExternalTemperature,
         pressure=ExternalPressure,
         device=device,
         vdw_radii=vdw_radii,
-        adsorbate_energy=-467.837350,
-        vdw_factor=0.6,
-        save_frequency=1,
+        vdw_factor=1.0,
+        overlap_tolerance=0.7,
+        save_every=1000,
+        print_every=100,
         automatic_supercell=False,
         output_folder=outputFolder
     )
@@ -230,33 +317,24 @@ The momenta are not reset at the beginning of the simulation to maintain the sys
     tmmc.logger.print_header()
 
 
-    tmmc.run_tmmc(100, f"Trajectory_{args.NMolecules:04d}.traj")
+    tmmc.run_tmmc(8000, f"Trajectory_{NMolecules:04d}.traj")
 
     tmmc.logger.print_summary()
     tmmc.save_results()
 
-Here 100 virtual insertions and deletions will be performed on each of the 10 frames generated in the previous step, generating in total 1.000 evaluations per macrostate, and 45.000 in total.
+Here 8000 virtual insertions and deletions will be performed on each of the 120 frames generated in the previous step, generating in total 960.000 evaluations per macrostate, and 35.200.000 in total.
 This will allow the construction of the transition matrix and allowing to calculate the macrostate probability distribution (MPD) and all ensemble properties.
 
-After this step, three new files will be created in the output folder: ``del_ernergy_0005.npy``, ``ins_ernergy_0005.npy``, and ``volume_0005.npy``, containing the deletion energies, insertion energies and volumes, respectively.
+After this step, three new files will be created in the output folder: ``del_ernergy_{NMolecules:04d}.npy``, ``ins_ernergy_{NMolecules:04d}.npy``, and ``volume_{NMolecules:04d}.npy``, containing the deletion energies, insertion energies and volumes, respectively.
 
-.. warning:: For the results analysis it is necessary to have data for all macrostates, which is not the case in this example. The following code snippet is only for demonstration purposes. For the MOF-303, it is necessary to run from N=0 to N=45 to obtain the full adsorption isotherm.
-
-Each macrostate can be executed in parallel, allowing to speed up the calculations.
-
-In case you plan to run them serially (if you only have access to one GPU), you can start the each new step from the results of the previous one to speed up the equilibration.
-For example, you can start the N=6 macrostate from the final configuration of the N=5 macrostate, and so on:
-
-.. code:: python
-
-    PreviousN = 5
-    gcmc.load_state(os.path.join(f'results_{ExternalTemperature:.2f}_{ExternalPressure:.2f}_{PreviousN:03d}', 'Movies', 'Trajectory.traj'))
-
+.. tip:: Each macrostate can be executed in parallel, in case you have multiple GPUs available, allowing to speed-up the calculations. However, it will require way more MC and MD steps to equilibrate the system, as each macrostate will be started from scratch. In this case, you can alternate MC and MD steps to equilibrate the system, and then run a final production MD step to gather the equilibrated configurations for the TMMC simulation.
 
 In the example folder, there are two python scripts, ``run_tmmc_paralell.py`` and ``run_tmmc_serial.py``. In the second one, each point is started from the final configuration of the previous macrostate, while in the first one, each macrostate runs independently.
 
-5. Analyzing the output
-~~~~~~~~~~~~~~~~~~~~~~~
+.. _step5:
+
+Step 5. Analyzing the output
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The stored values now allow to calculate the macrostate probability distribution (MPD), given access to all ensemble properties. Specifically, we can calculate the adsorption isotherm as follows.
 
@@ -272,22 +350,23 @@ The stored values now allow to calculate the macrostate probability distribution
     import numpy as np
     from ase.data import vdw_radii
 
+    from pathlib import Path
+
     from flames.adsorbate import Adsorbate
     from flames.tmmc import TMMC
     from ase.calculators.singlepoint import SinglePointCalculator
 
     ads = Adsorbate(
         name='H2O',
-        structure=read('H2O.xyz'),
+        structure=read('water_revpbe.xyz'),
         eos={
             "criticalTemperature": 647.096,
             "criticalPressure": 22064000,
-            "acentricFactor": 0.3449,
-
+            "acentricFactor": 0.3449
         }
     )
 
-    framework = read('MOF-303_symm.cif')
+    framework = read("MIP-211.cif")
 
     # Create a dummy calculator to be able to use the TMMC class
     calc = SinglePointCalculator(
@@ -304,131 +383,49 @@ The stored values now allow to calculate the macrostate probability distribution
         temperature=298.0,
         device='cpu',
         pressure=1e5,
-        vdw_radii=vdw_radii,
-        vdw_factor=0.6,
-        framework_energy=0.0,
-        adsorbate_energy=0.0,
         automatic_supercell=False,
     )
 
-    max_loading = 45
+    max_loading = 110
 
     os.makedirs('replica_1', exist_ok=True)
+    replica_1_dir = Path('replica_1')
 
-    for i in tqdm(range(0, max_loading + 1)):
+    for folder in Path('.').glob("results_298.00_*"):
+        for file in folder.glob("*.npy"):
+            shutil.copy(file, replica_1_dir / file.name)
 
-        folder = f'results_298.00_100000.00_{i:03d}'
-
-        os.makedirs(folder, exist_ok=True)
-        shutil.copy(os.path.join(folder, f'del_energy_H2O_{i:04d}.npy'), f'replica_1/del_energy_H2O_{i:04d}.npy', )
-        shutil.copy(os.path.join(folder, f'ins_energy_H2O_{i:04d}.npy'), f'replica_1/ins_energy_H2O_{i:04d}.npy')
-        shutil.copy(os.path.join(folder, f'volume_{i:04d}.npy'), f'replica_1/volume_{i:04d}.npy')
+    subset_loadings = [int(file.stem.split('_')[1]) for file in Path('replica_1').glob("volume*.npy")]
     
     press_list = np.concatenate(
         [np.arange(1, 300, 10),
         np.arange(300, 5000, 50)]
         )
 
-    fugacity = np.array([ads.eos.get_fugacity_coefficient(298.15, pressure_pa) * pressure_pa for pressure_pa in press_list])
-
-    ins_w, del_w  = simulator.load_tmmc_weights(
-        file_path='replica',
-        max_loading=max_loading,
-        replicas=range(1, 2),
-        show_progress=True
-    )
-
-    uptake_list, uptake_sd, pi_list = simulator.compute_isotherm(
-        fugacities_Pa=fugacity,
-        uptake_units='nmol',
-        show_progress=True
-    )
-
+    # Calculate the fugacity for each pressure in the list using the PR-EOS of the adsorbate
+    fugacity_list = np.array([ads.eos.get_fugacity_coefficient(298.0, pressure_pa) * pressure_pa for pressure_pa in press_list])
     
-    def plot_isotherm(
-            fugacity: np.ndarray,
-            uptake: np.ndarray,
-            uptake_sd: np.ndarray,
-            pi_list: np.ndarray,
-            conversion_factor: float,
-            max_loading: int,
-            p_sat=3169,
-            experimental_data_path=None,
-            highlight_points=None) -> tuple:
+    ins_w, del_w = simulator.load_tmmc_weights_interpolated(
+        loadings=subset_loadings,
+        file_path="replica",
+        replicas=range(1, 2),
+    )
 
-        fig, ax = plt.subplots(1, 2, figsize=(9, 5), width_ratios=[2, 1.2], sharey=False)
+    uptake_avg_log, uptake_sd_log, pi_avg_log = simulator.compute_isotherm_interpolated(
+        fugacities_Pa=fugacity_list,
+    )
 
-        ax[0].plot(fugacity / p_sat, uptake * conversion_factor, '-', lw=3, label="TMMC Simulation", color="blue", alpha=0.5)
-
-        ax[0].fill_between(fugacity / p_sat, (uptake - uptake_sd) * conversion_factor, (uptake + uptake_sd) * conversion_factor, color="blue", alpha=0.2)
-
-        #ax[0].errorbar(fugacity / p_sat, uptake, yerr=uptake_sd, fmt='o', ecolor='blue', color='blue', label="TMMC Adsorption", alpha=0.5, capsize=2, markersize=3)
-
-        if experimental_data_path is not None:
-            exp_data = np.genfromtxt(experimental_data_path, delimiter=",").T
-            ax[0].scatter(exp_data[0], exp_data[1], color="dimgrey", s=30, label="Experimental Data", zorder=10)
-
-        ax[0].set_xlabel("Relative Pressure (P/P0)", fontsize=14)
-        ax[0].set_ylabel("H$_2$O uptake (g/g)", fontsize=14)
-
-
-        color_list = ["red", "green", "orange", "blue"]
-
-        if highlight_points is not None:
-            # Find the index that is closer to the specified highlight points
-            points_position = [np.argmin(np.abs(fugacity / p_sat - point)) for point in highlight_points]
-
-            for i, point in enumerate(points_position):
-                ax[0].plot(fugacity[point] / p_sat, uptake[point] * conversion_factor, 'o', color=color_list[i], markersize=5, zorder=10)
-
-            for i, point in enumerate(points_position):
-                    ax[1].barh(
-                        np.array(range(0, (max_loading))) * conversion_factor, pi_list[point],
-                        label=f"P/P0 = {fugacity[point] / p_sat:.2f}",
-                        color=color_list[i],
-                        alpha=0.3, height=conversion_factor, edgecolor=color_list[i]
-                        )
-
-        ax[0].set_ylim(0, 0.65)
-
-        ax[0].legend(framealpha=0, fontsize=10)    
-
-        ax[1].set_ylim(0, 0.65)
-        #ax[1].set_xlim(0, 0.3)
-
-        ax[1].legend(framealpha=0)
-
-        ax[1].set_xlabel(r"Normalized MPD ($\Pi$)", fontsize=14)
-
-        # Remove the top and right spines from both subplots
-        for a in ax:
-            a.spines['top'].set_visible(False)
-            a.spines['right'].set_visible(False)
-
-        ax[1].spines['left'].set_visible(False)
-
-        # Turn off scientific notation for the x-axis of the second subplot
-        ax[0].ticklabel_format(style='plain', axis='y')
-
-        # Remove left ticks and labels from the second subplot
-        ax[1].tick_params(axis='y', which='both', left=False, labelleft=False)
-
-        ax[0].set_xticks(np.arange(0, 1.0, 0.1))
-
-        plt.tight_layout()
-
-        return fig, ax
+    from plot import plot_isotherm
 
     fig, ax = plot_isotherm(
-        fugacity=fugacity,
-        uptake=uptake_list,
-        uptake_sd=uptake_sd,
+        fugacity=fugacity_list,
+        uptake=uptake_avg_log,
+        uptake_sd=uptake_sd_log,
         conversion_factor=simulator.conv_factors['mg/g']['H2O'] * 1e-3,
-        pi_list=pi_list,
+        pi_list=pi_avg_log,
         max_loading=max_loading,
         p_sat=3169,
-        experimental_data_path="MOF-303_298K_exp.csv",
-        highlight_points=[0.05, 0.2, 0.3, 0.6]
+        highlight_points=[0.05, 0.25, 0.41, 0.84],
     )
 
     plt.show()
@@ -454,9 +451,6 @@ Breaking down the input script
         temperature=298.0,
         device='cpu',
         pressure=1e5,
-        vdw_radii=vdw_radii,
-        framework_energy=0.0,
-        adsorbate_energy=0.0,
         automatic_supercell=False,
     )
 
@@ -466,25 +460,22 @@ The TMMC class requires a calculator to be passed as an argument, but since we a
 
 .. code:: python
 
-    max_loading = 45
+    max_loading = 110
 
     os.makedirs('replica_1', exist_ok=True)
+    replica_1_dir = Path('replica_1')
 
-    for i in tqdm(range(0, max_loading + 1)):
+    for folder in Path('.').glob("results_298.00_*"):
+        for file in folder.glob("*.npy"):
+            shutil.copy(file, replica_1_dir / file.name)
 
-        folder = f'results_298.00_100000.00_{i:03d}'
-
-        os.makedirs(folder, exist_ok=True)
-        shutil.copy(os.path.join(folder, f'del_energy_H2O_{i:04d}.npy'), f'replica_1/del_energy_H2O_{i:04d}.npy', )
-        shutil.copy(os.path.join(folder, f'ins_energy_H2O_{i:04d}.npy'), f'replica_1/ins_energy_H2O_{i:04d}.npy')
-        shutil.copy(os.path.join(folder, f'volume_{i:04d}.npy'), f'replica_1/volume_{i:04d}.npy')
+    subset_loadings = [int(file.stem.split('_')[1]) for file in Path('replica_1').glob("volume*.npy")]
 
 
 This part of the script is used to copy the results from each macrostate to a new folder called ``replica_1``.
 This is done to facilitate the analysis of the results, as usually we will have multiple replicas of the same macrostate, and we want to analyze them together.
 
-Ideally, we would have multiple replicas of each macrostate (usually 5), and we would want to analyze them together. In this example, we only have one replica for each macrostate, but the code is written in a way that it can handle multiple replicas.
-
+Ideally, we would have multiple replicas of each macrostate (usually around 5), and we would want to analyze them together. In this example, we only have one replica for each macrostate, but the code is written in a way that it can handle multiple replicas.
 
 .. code:: python
 
@@ -493,21 +484,17 @@ Ideally, we would have multiple replicas of each macrostate (usually 5), and we 
         np.arange(300, 5000, 50)]
         )
 
-    fugacity = np.array([ads.eos.get_fugacity_coefficient(298.15, pressure_pa) * pressure_pa for pressure_pa in press_list])
-
-    os.makedirs('tmmc_weights', exist_ok=True)
-
-    ins_w, del_w  = simulator.load_tmmc_weights(
-        file_path='replica',
-        max_loading=max_loading,
+    # Calculate the fugacity for each pressure in the list using the PR-EOS of the adsorbate
+    fugacity_list = np.array([ads.eos.get_fugacity_coefficient(298.0, pressure_pa) * pressure_pa for pressure_pa in press_list])
+    
+    ins_w, del_w = simulator.load_tmmc_weights_interpolated(
+        loadings=subset_loadings,
+        file_path="replica",
         replicas=range(1, 2),
-        show_progress=True
     )
 
-    uptake_list, uptake_sd, pi_list = simulator.compute_isotherm(
-        fugacities_Pa=fugacity,
-        uptake_units='nmol',
-        show_progress=True
+    uptake_avg_log, uptake_sd_log, pi_avg_log = simulator.compute_isotherm_interpolated(
+        fugacities_Pa=fugacity_list,
     )
 
 This part of the script is used to load the TMMC weights from the results of the simulations and compute the adsorption isotherm.
@@ -516,38 +503,35 @@ compute the macrostate probability distribution (MPD) and the adsorption isother
 a new folder called ``tmmc_weights`` to store the TMMC weights for each replica. This is done to avoid loading the data from the results folder every time we want to compute the isotherm, which can be time-consuming.
 The weights are stored as ``{replica}_del_weights.npz``, ``{replica}_ins_weights.npz``.
 
-Then, we compute the adsorption isotherm by passing the fugacities to the ``compute_isotherm`` method of the TMMC class. The uptake is returned in ``nmol``, which represents the number of molecules adsorbed per unit cell, and we can convert it to other units using the conversion factors provided by the TMMC class.
+Then, we compute the adsorption isotherm by passing the fugacities to the ``compute_isotherm_interpolated`` method of the TMMC class. The uptake is returned in ``nmol``, which represents the number of molecules adsorbed per simulation box, and we can convert it to other units using the conversion factors provided by the TMMC class.
+
+Here we are using the experimental value for the saturation pressure of water at 298 K, which is 3169 Pa.
 
 .. code:: python
 
     fig, ax = plot_isotherm(
-        fugacity=fugacity,
-        uptake=uptake_list,
-        uptake_sd=uptake_sd,
+        fugacity=fugacity_list,
+        uptake=uptake_avg_log,
+        uptake_sd=uptake_sd_log,
         conversion_factor=simulator.conv_factors['mg/g']['H2O'] * 1e-3,
-        pi_list=pi_list,
+        pi_list=pi_avg_log,
         max_loading=max_loading,
         p_sat=3169,
-        experimental_data_path="MOF-303_298K_exp.csv",
-        highlight_points=[0.05, 0.2, 0.3, 0.6]
-    )
+        highlight_points=[0.05, 0.25, 0.41, 0.84],
+        )
 
     plt.show()
 
-Finally, we can plot the adsorption isotherm and the macrostate probability distribution (MPD) using the ``plot_isotherm`` function defined in the script. This also plots the experimental data for comparison. The experimental data is loaded from a CSV file, which contains the relative pressure and the corresponding uptake values.
+Finally, we can plot the adsorption isotherm and the macrostate probability distribution (MPD) using the ``plot_isotherm`` function defined in the script.
 
 
-.. warning:: This ``plot_isotherm`` function is a simple example of how to plot the results, and it should be modified to suit the user's needs.
+.. tip:: This ``plot_isotherm`` function is a simple example of how to plot the results, and it should be modified to suit the user's needs.
 
-The resulting isotherm should be similar to the one shown in the figure below, where the TMMC simulation results are compared with the experimental data.
+The resulting isotherm should be similar to the one shown in the figure below.
 
-.. image:: ../../_static/img/MOF-303_298K_TMMC.png
-
-It is important to keep in mind that the results shown here are only for demonstration purposes, and the simulation needs to be run with a considerably higher number of samples to obtain more accurate results.
-
-
+.. image:: ../../_static/img/isotherm_MIP-211.png
 
 References
 ~~~~~~~~~~
 
-.. [1] Batatia, I., Kovacs, D. P., Simm, G. N. C., Ortner, C., and Csanyi, G., 2022. MACE: Higher order equivariant message passing neural networks for fast and accurate force fields. Advances in Neural Information Processing Systems, edited by A. H. Oh, A. Agarwal, D. Belgrave, and K. Cho (2022). https://openreview.net/forum?id=YPpSngE-ZU
+.. [1] GRIGOLETTO, Sabrina, GOEMINNE, Ruben, WAHIDUZZAMAN, Mohammad, et al. Achieving Accurate Prediction of Water Adsorption in Mildly Hydrophobic MOFs. 2026.

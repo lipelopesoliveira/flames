@@ -6,8 +6,8 @@
         <link rel="prefetch" href="../../_static/logo-light-mode.png" as="image">
         <link rel="prefetch" href="../../_static/logo-dark-mode.png" as="image">
 
-    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 7.3.7 and Furo 2025.12.19 -->
-        <title>flames.gcmc - FLAMES v0.5.0</title>
+    <link rel="shortcut icon" href="../../_static/favicon.ico"><!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+        <title>flames.gcmc - FLAMES v0.6.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">FLAMES v0.5.0</div></a>
+      <a href="../../index.html"><div class="brand">FLAMES v0.6.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -253,8 +253,6 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://raw.githubusercontent.com/lipelopesoliveira/flames/main/LICENSE">License</a></li>
 <li class="toctree-l1"><a class="reference external" href="https://github.com/lipelopesoliveira/flames">GitHub Repository</a></li>
 </ul>
@@ -292,10 +290,10 @@
           <h1>Source code for flames.gcmc</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">ase</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -304,6 +302,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">calculator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trajectory</span><span class="p">,</span> <span class="n">read</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ase.md.velocitydistribution</span><span class="w"> </span><span class="kn">import</span> <span class="n">MaxwellBoltzmannDistribution</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">flames</span><span class="w"> </span><span class="kn">import</span> <span class="n">VERSION</span>
@@ -394,9 +393,9 @@
 <span class="sd">        Maximum rotation angle (in radians). Default is ``90`` degrees (converted to radians).</span>
 <span class="sd">    :type max_rotation: float, optional</span>
 
-<span class="sd">    :param save_frequency:</span>
+<span class="sd">    :param save_every:</span>
 <span class="sd">        Frequency at which to save the simulation state and results. Default is ``100``.</span>
-<span class="sd">    :type save_frequency: int, optional</span>
+<span class="sd">    :type save_every: int, optional</span>
 
 <span class="sd">    :param save_rejected:</span>
 <span class="sd">        If ``True``, saves the rejected moves in a trajectory file. Default is ``False``.</span>
@@ -469,12 +468,12 @@
         <span class="n">temperature</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">pressure</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">vdw_radii</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+        <span class="n">vdw_radii</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
         <span class="n">adsorbate_calculator</span><span class="p">:</span> <span class="n">calculator</span><span class="o">.</span><span class="n">Calculator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">vdw_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.6</span><span class="p">,</span>
         <span class="n">overlap_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">framework_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">adsorbate_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">adsorbate_energy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">max_translation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.5</span><span class="p">,</span>
         <span class="n">max_rotation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">90</span><span class="p">),</span>
         <span class="n">max_deltaE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.555</span><span class="p">,</span>
@@ -545,7 +544,7 @@
         <span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">:</span> <span class="n">GCMCLogger</span> <span class="o">=</span> <span class="n">GCMCLogger</span><span class="p">(</span><span class="n">simulation</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">out_file</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">save_snapshots</span> <span class="o">=</span> <span class="n">save_snapshots</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_tag_to_adsorbate</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Adsorbate</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">ads</span><span class="o">.</span><span class="n">tag</span><span class="p">:</span> <span class="n">ads</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">}</span>
@@ -992,8 +991,7 @@
                 <span class="s2">"move_weights"</span><span class="p">:</span> <span class="p">{</span><span class="n">ads</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">ads</span><span class="o">.</span><span class="n">move_weights</span><span class="o">.</span><span class="vm">__dict__</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">},</span>
                 <span class="s2">"mol_fractions"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">mol_fractions</span><span class="p">,</span>
                 <span class="s2">"n_steps"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">uptake_list</span><span class="p">),</span>
-                <span class="s2">"enlapsed_time_hours"</span><span class="p">:</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
-                <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
+                <span class="s2">"enlapsed_time_hours"</span><span class="p">:</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
             <span class="p">},</span>
             <span class="s2">"equilibration"</span><span class="p">:</span> <span class="p">{</span>
                 <span class="s2">"LLM"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">equilibrated_results</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"LLM"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
@@ -1059,8 +1057,9 @@
 
         <span class="n">ads_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">ads</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate_tag</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
 
-        <span class="n">n_ads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads_name</span><span class="p">]</span> <span class="k">if</span> <span class="n">ads_name</span> <span class="k">else</span> <span class="mi">0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">adsorbate_by_tag</span><span class="p">(</span><span class="n">adsorbate_tag</span><span class="p">)</span><span class="o">.</span><span class="n">mol_fraction</span>
+        <span class="k">if</span> <span class="n">ads_name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">n_ads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads_name</span><span class="p">]</span>
 
         <span class="n">pre_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">V</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">fugacities</span><span class="p">[</span><span class="n">ads_name</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_ads</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
 
@@ -1099,7 +1098,9 @@
 <span class="sd">        """</span>
 
         <span class="n">ads_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">ads</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate_tag</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="n">n_ads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads_name</span><span class="p">]</span> <span class="k">if</span> <span class="n">ads_name</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="n">ads_name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">n_ads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads_name</span><span class="p">]</span>
 
         <span class="n">pre_factor</span> <span class="o">=</span> <span class="n">n_ads</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">V</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">fugacities</span><span class="p">[</span><span class="n">ads_name</span><span class="p">])</span>
 
@@ -1154,7 +1155,7 @@
         <span class="c1"># Apply Metropolis acceptance/rejection rule</span>
         <span class="k">return</span> <span class="n">rnd_number</span> <span class="o">&lt;</span> <span class="n">acc</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_swap_acceptance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">deltaE</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">adsorbate_tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_identity_swap_acceptance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">deltaE</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">adsorbate_tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Calculate the acceptance probability for translation or rotation of an adsorbate molecule as</span>
 
@@ -1397,7 +1398,6 @@
             <span class="n">molecule</span><span class="o">.</span><span class="n">set_positions</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
             <span class="n">atoms_trial</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
             <span class="n">atoms_trial</span> <span class="o">+=</span> <span class="n">molecule</span>
-            <span class="n">atoms_trial</span><span class="o">.</span><span class="n">wrap</span><span class="p">()</span>
             <span class="n">log_bias</span> <span class="o">=</span> <span class="n">log_w</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">*</span> <span class="n">u_bias</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">atoms_trial</span> <span class="o">=</span> <span class="n">random_mol_insertion</span><span class="p">(</span>
@@ -1428,7 +1428,8 @@
             <span class="n">atoms_trial</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculator</span>
             <span class="n">e_new</span> <span class="o">=</span> <span class="n">atoms_trial</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>
 
-        <span class="n">deltaE</span> <span class="o">=</span> <span class="n">e_new</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbate_energy</span><span class="p">[</span><span class="n">ads_name</span><span class="p">]</span>
+        <span class="c1"># ΔE (N -&gt; N + 1) = E_new - (E_old + E_adsorbate)</span>
+        <span class="n">deltaE</span> <span class="o">=</span> <span class="n">e_new</span> <span class="o">-</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbate_energy</span><span class="p">[</span><span class="n">ads_name</span><span class="p">])</span>
 
         <span class="k">if</span> <span class="n">deltaE</span> <span class="o">&lt;</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">max_deltaE</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">_print_warning</span><span class="p">(</span>
@@ -1519,8 +1520,8 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">e_new</span> <span class="o">=</span> <span class="n">atoms_trial</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>  <span class="c1"># type: ignore</span>
 
-        <span class="c1"># ΔE (N -&gt; N - 1) = E_new - (E_current - E_adsorbate)</span>
-        <span class="n">deltaE</span> <span class="o">=</span> <span class="n">e_new</span> <span class="o">-</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span> <span class="o">-</span> <span class="n">to_delete_energy</span><span class="p">)</span>
+        <span class="c1"># ΔE (N -&gt; N - 1) = (E_new + E_adsorbate) - E_current</span>
+        <span class="n">deltaE</span> <span class="o">=</span> <span class="p">(</span><span class="n">e_new</span> <span class="o">+</span> <span class="n">to_delete_energy</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span>
 
         <span class="k">if</span> <span class="n">deltaE</span> <span class="o">&lt;</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">max_deltaE</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">_print_warning</span><span class="p">(</span>
@@ -1607,7 +1608,7 @@
             <span class="n">temp</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculator</span>  <span class="c1"># type: ignore</span>
             <span class="n">e_new</span> <span class="o">=</span> <span class="n">temp</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>
 
-        <span class="c1"># ΔE (N -&gt; N') = E_new - E_current</span>
+        <span class="c1"># ΔE (E_old -&gt; E_new) = E_new - E_old</span>
         <span class="n">deltaE</span> <span class="o">=</span> <span class="n">e_new</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span>
 
         <span class="k">if</span> <span class="n">deltaE</span> <span class="o">&lt;</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">max_deltaE</span><span class="p">:</span>
@@ -1694,6 +1695,7 @@
             <span class="n">atoms_trial</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculator</span>  <span class="c1"># type: ignore</span>
             <span class="n">e_trial</span> <span class="o">=</span> <span class="n">atoms_trial</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>  <span class="c1"># type: ignore</span>
 
+        <span class="c1"># ΔE (E_old -&gt; E_new) = E_new - E_old</span>
         <span class="n">deltaE</span> <span class="o">=</span> <span class="n">e_trial</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span>
 
         <span class="k">if</span> <span class="n">deltaE</span> <span class="o">&lt;</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">max_deltaE</span><span class="p">:</span>
@@ -1779,6 +1781,7 @@
             <span class="n">atoms_trial</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculator</span>  <span class="c1"># type: ignore</span>
             <span class="n">e_trial</span> <span class="o">=</span> <span class="n">atoms_trial</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>  <span class="c1"># type: ignore</span>
 
+        <span class="c1"># ΔE (E_old -&gt; E_new) = E_new - E_old</span>
         <span class="n">deltaE</span> <span class="o">=</span> <span class="n">e_trial</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span>
 
         <span class="k">if</span> <span class="n">deltaE</span> <span class="o">&lt;</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">max_deltaE</span><span class="p">:</span>
@@ -1805,15 +1808,15 @@
 <a class="viewcode-back" href="../../input_description/gcmc.html#flames.gcmc.GCMC.try_identity_swap">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">try_identity_swap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">adsorbate_tag</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Try to swap the identity of an adsorbate A for B in the system.</span>
+<span class="sd">        Try to swap the identity of an adsorbate A for an adsorbate B.</span>
 <span class="sd">        This method randomly selects an adsorbate type B, and replaces</span>
-<span class="sd">        a randomly selected adsorbate A with B, placint it at the same</span>
-<span class="sd">        center of mass position.</span>
+<span class="sd">        a randomly selected adsorbate A with it, placint the adsorbate</span>
+<span class="sd">        B at the same center of mass position of the old A adsorbate.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        adsorbate_tag : int</span>
-<span class="sd">            The tag of the first adsorbate molecule to be swapped.</span>
+<span class="sd">            The tag of the first adsorbate (A) molecule to be swapped.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1827,22 +1830,25 @@
             <span class="p">)</span>
             <span class="k">return</span> <span class="kc">False</span>
 
-        <span class="n">adsorbate1_tag</span> <span class="o">=</span> <span class="n">adsorbate_tag</span>
-        <span class="n">adsorbate2_tag</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+        <span class="n">adsorbate_A_tag</span> <span class="o">=</span> <span class="n">adsorbate_tag</span>
+        <span class="c1"># Randomly select a different adsorbate type B for the swap</span>
+        <span class="n">adsorbate_B_tag</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
-                <span class="p">[</span><span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">!=</span> <span class="n">adsorbate1_tag</span><span class="p">]</span>
+                <span class="n">a</span><span class="o">=</span><span class="p">[</span><span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">],</span>
+                <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="n">ads</span><span class="o">.</span><span class="n">mol_fraction</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span><span class="p">],</span>
             <span class="p">)</span>
         <span class="p">)</span>
 
-        <span class="n">ads1_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">ads</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate1_tag</span><span class="p">)</span>
-        <span class="n">ads2_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">ads</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate2_tag</span><span class="p">)</span>
+        <span class="n">ads_A_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">ads</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate_A_tag</span><span class="p">)</span>
+        <span class="n">ads_B_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">ads</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate_B_tag</span><span class="p">)</span>
 
         <span class="c1"># Check if the first adsorbate tags are present in the system</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads1_name</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads_A_name</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>
 
+        <span class="c1"># Randomly select an adsorbate of type A to swap</span>
         <span class="n">ads1_indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rnd_generator</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">get_adsorbates_index</span><span class="p">(</span><span class="n">tag</span><span class="o">=</span><span class="n">adsorbate1_tag</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">get_adsorbates_index</span><span class="p">(</span><span class="n">tag</span><span class="o">=</span><span class="n">adsorbate_A_tag</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span>
         <span class="p">)</span>
 
         <span class="n">atoms_trial</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -1851,7 +1857,7 @@
         <span class="n">cm_position</span> <span class="o">=</span> <span class="n">atoms_trial</span><span class="p">[</span><span class="n">ads1_indices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">:</span> <span class="n">ads1_indices</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">get_center_of_mass</span><span class="p">()</span>  <span class="c1"># type: ignore</span>
 
         <span class="n">to_insert</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-            <span class="n">ads</span><span class="o">.</span><span class="n">structure</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate2_tag</span>
+            <span class="n">ads</span><span class="o">.</span><span class="n">structure</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">for</span> <span class="n">ads</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbates</span> <span class="k">if</span> <span class="n">ads</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">adsorbate_B_tag</span>
         <span class="p">)</span>
 
         <span class="c1"># Generate a random rotation for the molecule</span>
@@ -1886,11 +1892,11 @@
         <span class="n">atoms_trial</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculator</span>  <span class="c1"># type: ignore</span>
         <span class="n">e_trial</span> <span class="o">=</span> <span class="n">atoms_trial</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">()</span>  <span class="c1"># type: ignore</span>
 
-        <span class="c1"># ΔE (A -&gt; B) = (E_new - E_old) - E_B + E_A</span>
+        <span class="c1"># ΔE (A -&gt; B) = (E_new - E_B) - (E_old - E_A) = (E_new - E_old) - E_B + E_A</span>
         <span class="n">deltaE</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">e_trial</span>  <span class="c1"># E_new</span>
             <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span>  <span class="c1"># E_old</span>
-            <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbate_energy</span><span class="p">[</span><span class="n">ads2_name</span><span class="p">]</span>  <span class="c1"># E_B</span>
+            <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">adsorbate_energy</span><span class="p">[</span><span class="n">ads_B_name</span><span class="p">]</span>  <span class="c1"># E_B</span>
             <span class="o">+</span> <span class="n">to_delete_energy</span>  <span class="c1"># E_A</span>
         <span class="p">)</span>
 
@@ -1902,11 +1908,13 @@
             <span class="c1"># Write the rejected configuration to a file for further analysis</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_save_warning</span><span class="p">(</span><span class="n">atoms_trial</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_swap_acceptance</span><span class="p">(</span><span class="n">deltaE</span><span class="o">=</span><span class="n">deltaE</span><span class="p">,</span> <span class="n">adsorbate_tags</span><span class="o">=</span><span class="p">[</span><span class="n">adsorbate1_tag</span><span class="p">,</span> <span class="n">adsorbate2_tag</span><span class="p">]):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_identity_swap_acceptance</span><span class="p">(</span>
+            <span class="n">deltaE</span><span class="o">=</span><span class="n">deltaE</span><span class="p">,</span> <span class="n">adsorbate_tags</span><span class="o">=</span><span class="p">[</span><span class="n">adsorbate_A_tag</span><span class="p">,</span> <span class="n">adsorbate_B_tag</span><span class="p">]</span>
+        <span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">current_system</span> <span class="o">=</span> <span class="n">atoms_trial</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">current_total_energy</span> <span class="o">=</span> <span class="n">e_trial</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads1_name</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads2_name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads_A_name</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_adsorbates</span><span class="p">[</span><span class="n">ads_B_name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="k">return</span> <span class="kc">True</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_save_rejected</span><span class="p">(</span><span class="n">atoms_trial</span><span class="p">)</span>
@@ -2173,7 +2181,7 @@
 
         <span class="n">actual_iteration</span> <span class="o">=</span> <span class="n">iteration</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_iteration</span>
 
-        <span class="n">step_time_start</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="n">step_time_start</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
 
         <span class="c1"># Randomly select a move based on the move weights</span>
         <span class="n">ads_tag</span><span class="p">,</span> <span class="n">move</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pick_random_move</span><span class="p">()</span>
@@ -2215,7 +2223,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">print_step_info</span><span class="p">(</span>
                 <span class="n">step</span><span class="o">=</span><span class="n">actual_iteration</span><span class="p">,</span>
                 <span class="n">average_ads_energy</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">get_average_ads_energy</span><span class="p">(),</span>
-                <span class="n">step_time</span><span class="o">=</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">step_time_start</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">(),</span>
+                <span class="n">step_time</span><span class="o">=</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">step_time_start</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">(),</span>
                 <span class="n">adsorbate_name</span><span class="o">=</span><span class="n">ads_name</span><span class="p">,</span>
             <span class="p">)</span></div>
 
@@ -2241,11 +2249,9 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">iteration</span><span class="p">)</span>
 
         <span class="c1"># Guarantee final arrays and trajectory stay synchronized for restart()</span>
-        <span class="n">final_iteration</span> <span class="o">=</span> <span class="n">N</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_iteration</span>
-        <span class="k">if</span> <span class="n">final_iteration</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_every</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span><span class="p">()</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_snapshots</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_save_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_snapshots</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_save_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">current_system</span><span class="p">)</span></div>
 </div>
 
 </pre></div>
@@ -2287,8 +2293,8 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=1dd76d02"></script>
-    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+</div><script src="../../_static/documentation_options.js?v=8fa8b3e9"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
