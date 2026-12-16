@@ -134,6 +134,8 @@ fits the cutoff radius of {self.sim.cutoff} Å or manually create a supercell.\n
             self.warnings.append(warning_msg)
             header += warning_msg
 
+        labels = self.sim.framework.arrays.get("labels", self.sim.framework.get_chemical_symbols())
+
         header += "Atomic positions:\n"
         header += "Symbol       x            y            z      Tag    Charge      Label\n"
 
@@ -143,7 +145,7 @@ fits the cutoff radius of {self.sim.cutoff} Å or manually create a supercell.\n
                 *atom.position,
                 atom.tag,
                 atom.charge,
-                self.sim.framework.arrays["labels"][i],
+                labels[i],
             )
 
         for adsorbate in self.sim.adsorbates:
@@ -158,13 +160,17 @@ Adsorbate energy: {self.sim.adsorbate_energy[adsorbate.name]} eV
 Atomic positions:
 Symbol       x            y            z      Tag    Charge      Label
 """
+            labels = adsorbate.structure.arrays.get(
+                "labels", adsorbate.structure.get_chemical_symbols()
+            )
+
             for i, atom in enumerate(adsorbate.structure):
                 header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}     {:6}\n".format(
                     atom.symbol,
                     *atom.position,
                     atom.tag,
                     atom.charge,
-                    adsorbate.structure.arrays["labels"][i],
+                    labels[i],
                 )
 
             # Only prints if EOS parameters are set in the simulator
