@@ -7,14 +7,8 @@
 - Incremental energy calculation when using Classical force fields (`LennardJones` + `Ewald`, `SumCalculator([LennardJones, Ewald])`, and `NonBonded`).
   - Single-molecule energy differences are calculated when passing `incremental_energy=True` to `GCMC`, `Widom`, or `TMMC` simulators.
 - A new faster overlap check for small molecules.
-- Configurational-bias Monte Carlo (CBMC) (`flames.cbmc.CBMCBias`) method for insertion and deletion movements in the system that works with any calculator model, including MLIPs. For bias with classical force fields, on frameworks without charges the bias uses PACMAN DDEC6 charges (optional extra `charges`) or, if explicitly approved, no electrostatics.
+- Configurational-bias Monte Carlo (CBMC) (`flames.cbmc.CBMCBias`) method for insertion and deletion movements in the system. The current version works with classical force fields
 - Now there is an `species_weights` parameter to choose how often each component is moved. This will be used instead of the mole fractions to select the adsorbate for insertion/deletion/identity swap moves. This allows for extra-framework atoms, e.g., counterions, to be moved with a given frequency.
-
-- Single-chain GC-TMMC with Wang-Landau (`flames.gctmmc.GCTMMC`): windows and merging, isotherms and Q_st by reweighting, GC + NPT MD cycles, one TMMC component in mixtures, `after_md` hook, rigid refit of guests and model-predicted mapped charges for hybrid runs.
-- Bundled force fields and molecules (`flames/data/ForceFields`, `flames.forcefield`, `Adsorbate.from_raspa`), RASPA molecule files with massless charge sites (TIP4P, TIP5P), `StripVirtualSites` for MLFFs.
-- Bundled force-field fixes (also proposed to the ForceFields repository): UFF Cr sigma and Mo epsilon (Rappé et al. 1992), UFF Li, DREIDING wildcard order (Si and In no longer get the S / I parameters in RASPA), DREIDING Mg, alias labels for typed CIFs, TraPPE N2 / O2, neutral TIP4P/Ew, H2.def centre-of-mass label.
-- Command-line drivers `flames-gctmmc`, `flames-gctmmc-merge`, `flames-check`; `scripts/run_gctmmc_windows.sh`.
-- MACE checkpoints load with e3nn >= 0.5 (`flames.calculators.e3nn_compat`): MACE and UMA in one environment (`scripts/install_shared_env.sh`), Dockerfile.
 
 ### Fixed 🐛
 
@@ -31,8 +25,6 @@
 - Now the logger prints the tags, partial charges and labels of the framework and adsorbate atoms.
 
 ### Documentation 📖
-
-- New page "CBMC and GC-TMMC" and the examples `examples/ISM_examples` (CO2 in KAUST-7 and MIL-120).
 
 ### Modified 🛠
 
