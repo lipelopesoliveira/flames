@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import datetime
 import itertools
 import os
 import platform
 import sys
+from datetime import datetime
 from typing import TextIO
 
 import ase
@@ -43,7 +43,7 @@ class BaseLogger:
         """Internal warning function to direct warnings to file or console."""
 
         self.warnings.append(message)
-        print(f"WARNING: {message}", file=self.out_file, flush=True)
+        print(message, file=self.out_file, flush=True)
 
     def print_header(self) -> None:
         """Prints the header for the simulation output."""
@@ -134,22 +134,44 @@ fits the cutoff radius of {self.sim.cutoff} Å or manually create a supercell.\n
             self.warnings.append(warning_msg)
             header += warning_msg
 
-        header += "Atomic positions:\n"
+        labels = self.sim.framework.arrays.get("labels", self.sim.framework.get_chemical_symbols())
 
-        for atom in self.sim.framework:
-            header += "  {:2} {:12.7f} {:12.7f} {:12.7f}\n".format(atom.symbol, *atom.position)
+        header += "Atomic positions:\n"
+        header += "Symbol       x            y            z      Tag    Charge      Label\n"
+
+        for i, atom in enumerate(self.sim.framework):
+            header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}     {:6}\n".format(
+                atom.symbol,
+                *atom.position,
+                atom.tag,
+                atom.charge,
+                labels[i],
+            )
 
         for adsorbate in self.sim.adsorbates:
             header += f"""
 ===========================================================================
 Adsorbate: {adsorbate.name} ({adsorbate.tag})
-Adsorbate: {self.sim.n_adsorbate_atoms[adsorbate.name]} atoms, {self.sim.adsorbate_mass[adsorbate.name]} kg
+Adsorbate: {self.sim.n_adsorbate_atoms[adsorbate.name]} atoms
+Adsorbate: {adsorbate.get_molar_mass()} [a.u.]
+Adsorbate mass: {self.sim.adsorbate_mass[adsorbate.name]} kg
 Adsorbate energy: {self.sim.adsorbate_energy[adsorbate.name]} eV
 
 Atomic positions:
+Symbol       x            y            z      Tag    Charge      Label
 """
-            for atom in adsorbate.structure:
-                header += "  {:2} {:12.7f} {:12.7f} {:12.7f}\n".format(atom.symbol, *atom.position)
+            labels = adsorbate.structure.arrays.get(
+                "labels", adsorbate.structure.get_chemical_symbols()
+            )
+
+            for i, atom in enumerate(adsorbate.structure):
+                header += "  {:2} {:12.7f} {:12.7f} {:12.7f}  {:3d}  {:12.7f}     {:6}\n".format(
+                    atom.symbol,
+                    *atom.position,
+                    atom.tag,
+                    atom.charge,
+                    labels[i],
+                )
 
             # Only prints if EOS parameters are set in the simulator
             if adsorbate.eos:
@@ -204,7 +226,7 @@ Shortest distances:
 """
 
         for i, j in list(itertools.combinations(atomic_numbers, 2)):
-            header += f"  {ase.Atom(i).symbol:2} - {ase.Atom(j).symbol:2}: {self.sim.vdw[i] + self.sim.vdw[j] - self.sim.overlap_tolerance:.3f} Å\n"
+            header += f"  {ase.Atom(i).symbol:2} - {ase.Atom(j).symbol:2}: {self.sim.vdw_radii[i] + self.sim.vdw_radii[j] - self.sim.overlap_tolerance:.3f} Å\n"
 
         self._print(header)
 
@@ -268,7 +290,7 @@ Accepted: {rnd_number < acc}
         This method is called at the end of the simulation to display the final results and elapsed time.
         """
 
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
         ===========================================================================
@@ -278,8 +300,8 @@ Accepted: {rnd_number < acc}
         {warning_text}
         ===========================================================================
         
-        Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-        Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+        Simulation finished at {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+        Simulation duration: {datetime.now() - self.sim.start_time}
         ===========================================================================
         """)
 
@@ -443,7 +465,7 @@ Finishing GCMC simulation
 
     Enthalpy of adsorption: [kJ/mol]                     {enthalpy:12.5f} +/- {enthalpy_sd:12.5f} [kJ/mol]
 """)
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
 ===========================================================================
@@ -453,8 +475,8 @@ GCMC simulation finished successfully!
 {warning_text}
 ===========================================================================
 
-Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+Simulation finished at {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+Simulation duration: {datetime.now() - self.sim.start_time}
 ===========================================================================
 """)
 
@@ -584,7 +606,7 @@ Current macrostate: {n_ads_str}
         This method is called at the end of the simulation to display the final results and elapsed time.
         """
 
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
 ===========================================================================
@@ -599,8 +621,8 @@ Simulation finished successfully!
 {len(self.warnings)} Warnings during the simulation.
 {warning_text}
 
-Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+Simulation finished at {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+Simulation duration: {datetime.now() - self.sim.start_time}
 ===========================================================================
 """)
 
@@ -608,7 +630,7 @@ Simulation duration: {datetime.datetime.now() - self.sim.start_time}
             print("\n".join(["=" * 75] * 3))
             print(f"{len(self.warnings)} Warnings during the simulation:")
             for warning in self.warnings:
-                self._print(f"WARNING: {warning}")
+                self._print(warning)
 
 
 class WidomLogger(BaseLogger):
@@ -634,8 +656,10 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
 -------------------------------------------------------------------------------------------"""
         self._print(header)
 
-    def print_iteration_info(self, iteration_data: list) -> None:
+    def print_iteration_info(self, iteration_data: list[float]) -> None:
         """Prints a single log line for a Widom iteration."""
+        if iteration_data[2] == self.sim.MAX_ENERGY_ERROR / (units.kJ / units.mol):
+            iteration_data[2] = float("nan")
         line_str = "{:^10} | {:>14.6e} | {:>13.2f} | {:>19.3e} | {:12.2f} | {:8.2f}"
         self._print(line_str.format(*iteration_data))
 
@@ -645,14 +669,16 @@ Iteration  |     dE (eV)    |  dE (kJ/mol)  | kH [mol kg-1 Pa-1]  |  dH (kJ/mol)
         This method is called at the end of the simulation to display the final results and elapsed time.
         """
 
-        warning_text = "\n".join([f"WARNING: {warning}" for warning in self.warnings])
+        warning_text = "\n".join(self.warnings)
 
         self._print(f"""
-===========================================================================
+==========================================================================
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Finishing Widom simulation
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+    Number of non-overlapping Widom insertions: {self.sim.non_overlapped_count} ({self.sim.non_overlapped_count / len(self.sim.int_energy_list) * 100:.2f}%)
 
     Average properties of the system:
     ------------------------------------------------------------------------------
@@ -666,8 +692,8 @@ Simulation finished successfully!
 {warning_text}
 ===========================================================================
 
-Simulation finished at {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Simulation duration: {datetime.datetime.now() - self.sim.start_time}
+Simulation finished at {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+Simulation duration: {datetime.now() - self.sim.start_time}
 ===========================================================================
 """)
 
@@ -675,4 +701,4 @@ Simulation duration: {datetime.datetime.now() - self.sim.start_time}
             print("\n".join(["=" * 75] * 3))
             print(f"{len(self.warnings)} Warnings during the simulation:")
             for warning in self.warnings:
-                self._print(f"WARNING: {warning}")
+                self._print(warning)

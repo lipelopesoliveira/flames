@@ -43,7 +43,7 @@ model = mace_mp(
 
 Temperature = 298.0  # in Kelvin
 pressure = 1_000_000  # in Pa = 1 bar
-MCSteps = 100
+MCSteps = 1000
 
 
 print(
@@ -59,7 +59,8 @@ gcmc = GCMC(
     device=device,
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
-    save_frequency=1,
+    save_every=100,
+    print_every=1,
     debug=True,
     output_to_file=True,
     random_seed=42,

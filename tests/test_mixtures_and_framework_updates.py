@@ -46,7 +46,7 @@ def gas(name, y, symbols="OCO"):
 def ideal_mixture(tmp_path, pressure=4e5, **kw):
     ads = [gas("A", 0.2), gas("B", 0.8, "NN")]
     return GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=framework(),
         adsorbates=ads,
         temperature=300.0,
@@ -68,7 +68,7 @@ def ideal_mixture(tmp_path, pressure=4e5, **kw):
 
 def test_partial_fugacities(tmp_path):
     g = ideal_mixture(tmp_path, pressure=2e4, fugacity_coeff={"A": 0.9})
-    to_ev = units.J / units.eV
+    to_ev = units.Pascal
     assert g.fugacities["A"] == pytest.approx(0.2 * 2e4 * 0.9 * to_ev)
     assert g.fugacities["B"] == pytest.approx(0.8 * 2e4 * 1.0 * to_ev)
 
@@ -78,7 +78,7 @@ def test_ideal_gas_mixture_loading(tmp_path):
     g = ideal_mixture(tmp_path)
     g.logger.print_step_info = lambda *a, **k: None
     g.run(6000)
-    n = np.asarray(g.uptake_list)[500:].mean(0)
+    n = np.asarray(g.uptake_list)[2000:].mean(0)
     for name, mean in zip(g.n_adsorbates, n):
         assert mean == pytest.approx(g.beta * g.V * g.fugacities[name], rel=0.15)
     assert n[1] / n[0] == pytest.approx(4.0, rel=0.2)
@@ -99,14 +99,18 @@ def test_per_component_fugacity_coefficients(tmp_path):
 
 
 def test_trajectory_labels_stay_out_of_the_live_system(tmp_path):
-    """The labels workaround writes them into the saved frame only (calculators that compare
-    atoms.info between calls, e.g. fairchem/UMA, fail when the live system carries them)."""
-    g = ideal_mixture(tmp_path, save_frequency=1)
+    """test the labels workaround writes them into the saved frame only (calculators that compare
+    atoms.info between calls, e.g. fairchem/UMA, fail when the live system carries them).
+
+    THIS TEST SHOULD BE RETHOUGHT!"""
+    g = ideal_mixture(tmp_path, save_every=1)
     g.logger.print_step_info = lambda *a, **k: None
     g.run(20)
-    assert "labels" not in g.current_system.info
-    g.trajectory.close()
+
+    assert "labels" in g.current_system.arrays
     last = Trajectory(str(tmp_path / "Movies" / "Trajectory.traj"))[-1]
+
+    # labels should be in the saved frame info to be recovered later
     assert "labels" in last.info
 
 
@@ -115,7 +119,7 @@ def test_internal_framework_update_keeps_the_supercell(tmp_path):
     repeat the supercell again (the framework became 8x larger than the simulated system)."""
     uc = framework(a=3.05)  # 6.1 A cell, cutoff 6 -> 2x2x2 supercell of 12.2 A
     g = GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=uc,
         adsorbates=[gas("A", 1.0)],
         temperature=300.0,

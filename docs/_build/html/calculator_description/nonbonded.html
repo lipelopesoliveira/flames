@@ -8,7 +8,7 @@
         <link rel="prefetch" href="../_static/logo-dark-mode.png" as="image">
 
     <link rel="shortcut icon" href="../_static/favicon.ico"><!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
-        <title>Non-Bonded Calculator - FLAMES v0.5.0</title>
+        <title>Non-Bonded Calculator - FLAMES v0.6.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -165,7 +165,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">FLAMES v0.5.0</div></a>
+      <a href="../index.html"><div class="brand">FLAMES v0.6.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -226,6 +226,12 @@
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/calculators/ewald.html">Ewald Sum for Electrostatic Interactions</a></li>
 </ul>
 </li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials: Advanced</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/advanced/hybrid_gcmc_md_mixed_calc.html">Mixed calculators for GCMC/MD simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/advanced/hybrid_tmmc_md.html">Hybrid TMMC/MD Simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/advanced/cbmc_gctmmc.html">CBMC and GC-TMMC for ultramicroporous materials</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Theoretical Background</span></p>
 <ul>
@@ -293,7 +299,7 @@
 <p>The <code class="docutils literal notranslate"><span class="pre">Non-Bonded</span> <span class="pre">Calculator</span></code> is a combination of the Lennard-Jones and Ewald calculators, intended to reduce the redundancy in part of the code.</p>
 <dl class="py class">
 <dt class="sig sig-object py">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">flames.calculators.combined.</span></span><span class="sig-name descname"><span class="pre">NonBonded</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lj_parameters</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/flames/calculators/combined.html#NonBonded"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">flames.calculators.non_bonded.</span></span><span class="sig-name descname"><span class="pre">NonBonded</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lj_parameters</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/flames/calculators/non_bonded.html#NonBonded"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Combined Lennard-Jones and Ewald summation ASE calculator using a single shared Vesin
 neighbor list and fused Numba kernels.</p>
 <p>Evaluates the total periodic non-bonded interaction energy as the sum of short-range
@@ -337,7 +343,7 @@ Default is <code class="docutils literal notranslate"><span class="pre">10000</s
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">calculate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">atoms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">properties</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">system_changes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['positions',</span> <span class="pre">'numbers',</span> <span class="pre">'cell',</span> <span class="pre">'pbc',</span> <span class="pre">'initial_charges',</span> <span class="pre">'initial_magmoms']</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/flames/calculators/combined.html#NonBonded.calculate"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="sig-name descname"><span class="pre">calculate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">atoms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">properties</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">system_changes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['positions',</span> <span class="pre">'numbers',</span> <span class="pre">'cell',</span> <span class="pre">'pbc',</span> <span class="pre">'initial_charges',</span> <span class="pre">'initial_magmoms']</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/flames/calculators/non_bonded.html#NonBonded.calculate"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Compute combined Lennard-Jones and Ewald electrostatic energies in one pass.</p>
 <p>Builds a single shared Vesin neighbor list, evaluates Lennard-Jones and real-space
 Ewald sums together in a fused Numba kernel, adds the reciprocal-space, self-energy,
@@ -423,7 +429,7 @@ E_{\mathrm{bg}} = -\frac{\pi}{2 \alpha^2 V} \left( \sum_{i=1}^{N} q_i \right)^2\
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="../_static/documentation_options.js?v=8fa8b3e9"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

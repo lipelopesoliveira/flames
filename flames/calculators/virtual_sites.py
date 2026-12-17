@@ -14,8 +14,6 @@ from ase.calculators.calculator import Calculator, all_changes
 
 
 class StripVirtualSites(Calculator):
-    implemented_properties = ["energy", "free_energy", "forces", "stress"]
-
     def __init__(self, calculator: Calculator, **kwargs):
         super().__init__(**kwargs)
         self.inner = calculator

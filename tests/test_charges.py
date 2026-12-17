@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from flames import charges
+from flames.calculators.zero_model import ZeroModel
 from flames.cbmc import CBMCBias
 from flames.charges import (
     ChargeError,
@@ -15,7 +16,7 @@ from flames.charges import (
 )
 from flames.gcmc import GCMC
 
-from .conftest import ZeroModel, co2_adsorbate, lj_parameters, make_toy_framework
+from .conftest import co2_adsorbate, lj_parameters, make_toy_framework
 
 
 @pytest.fixture
@@ -52,7 +53,7 @@ def test_missing_pacman_raises(monkeypatch, uncharged_framework, co2):
 
 def test_approved_zero_charges(monkeypatch, uncharged_framework, co2):
     monkeypatch.setattr(charges, "pacman_available", lambda: False)
-    msgs = []
+    msgs: list[str] = []
     assert (
         bias_framework_charges(
             uncharged_framework, [co2], approve_zero_charge=True, log=msgs.append
@@ -66,7 +67,7 @@ def test_pacman_used_when_available(monkeypatch, uncharged_framework, co2):
     fake = np.linspace(-1, 1, len(uncharged_framework))
     monkeypatch.setattr(charges, "pacman_available", lambda: True)
     monkeypatch.setattr(charges, "pacman_charges", lambda atoms, charge_type="DDEC6": fake)
-    msgs = []
+    msgs: list[str] = []
     q = bias_framework_charges(uncharged_framework, [co2], log=msgs.append)
     assert np.allclose(q, fake)
     assert "WARNING" in msgs[0] and "PACMAN" in msgs[0] and "DDEC6" in msgs[0]
@@ -83,7 +84,7 @@ def test_map_to_supercell(toy_framework):
 
 def _gcmc(framework, ads, tmp_path, **cbmc_kw):
     return GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=framework,
         adsorbates=ads,
         temperature=300.0,

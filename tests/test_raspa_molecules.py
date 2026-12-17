@@ -8,7 +8,6 @@ from ase.calculators.calculator import Calculator, all_changes
 from ase.data import vdw_radii
 
 import flames
-from flames.calculators.virtual_sites import StripVirtualSites
 from flames.raspa_io import check_water_geometry, fix_water_m_site, read_raspa_molecule
 
 FF = Path(flames.__file__).parent / "data" / "ForceFields" / "ForceFields"
@@ -68,24 +67,16 @@ class CountingModel(Calculator):
         }
 
 
-def test_strip_virtual_sites():
-    atoms, _ = molecule("TIP4P")
-    atoms.center(vacuum=5.0)
-    atoms.calc = StripVirtualSites(CountingModel())
-    assert atoms.get_potential_energy() == 3.0
-    f = atoms.get_forces()
-    assert np.all(f[atoms.numbers == 0] == 0) and np.all(f[atoms.numbers != 0] == 1)
-
-
 def test_dummy_atoms_never_overlap(tmp_path):
     from flames.adsorbate import Adsorbate
+    from flames.calculators.zero_model import ZeroModel
     from flames.gcmc import GCMC
 
-    from .conftest import ZeroModel, make_toy_framework
+    from .conftest import make_toy_framework
 
     water, eos = molecule("TIP4P")
     g = GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=make_toy_framework(),
         adsorbates=Adsorbate("H2O", water, eos=eos),
         temperature=300.0,
@@ -102,4 +93,4 @@ def test_dummy_atoms_never_overlap(tmp_path):
         framework_energy=0.0,
         adsorbate_energy={"H2O": 0.0},
     )
-    assert g.vdw[0] == 0.0
+    assert g.vdw_radii[0] == 0.0

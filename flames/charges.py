@@ -50,9 +50,20 @@ def _import_pacman():
     # PACMAN-charge imports pkg_resources (removed from setuptools >= 81) without using it
     if importlib.util.find_spec("pkg_resources") is None and "pkg_resources" not in sys.modules:
         stub = types.ModuleType("pkg_resources")
-        stub.resource_filename = lambda pkg, name: os.path.join(  # type: ignore[attr-defined]
-            os.path.dirname(importlib.util.find_spec(pkg).origin), name
-        )
+
+        def resource_filename(pkg: str, name: str) -> str:
+            spec = importlib.util.find_spec(pkg)
+            if spec is None:
+                raise ModuleNotFoundError(pkg)
+            if spec.origin is not None:
+                package_dir = os.path.dirname(spec.origin)
+            elif spec.submodule_search_locations:
+                package_dir = next(iter(spec.submodule_search_locations))
+            else:
+                raise ModuleNotFoundError(pkg)
+            return os.path.join(package_dir, name)
+
+        stub.resource_filename = resource_filename  # type: ignore[attr-defined]
         sys.modules["pkg_resources"] = stub
     from PACMANCharge import pmcharge
 
@@ -141,7 +152,7 @@ def map_to_supercell(
     inv = np.linalg.inv(unit_cell.cell.array)
     f_uc = (unit_cell.positions @ inv) % 1.0
     f_sc = (supercell.positions @ inv) % 1.0
-    out = np.empty(len(supercell))
+    out = np.empty(len(supercell), dtype=np.float64)
     for i, f in enumerate(f_sc):
         d = f_uc - f
         d -= np.round(d)

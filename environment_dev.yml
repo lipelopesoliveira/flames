@@ -31,3 +31,6 @@ dependencies:
     - isort
     - black
     - ruff
+    - mypy
+    - deprecation
+

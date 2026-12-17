@@ -65,8 +65,7 @@ def _framework_real_space(
             d1 = s0 * cell[0, 1] + s1 * cell[1, 1] + s2 * cell[2, 1]
             d2 = s0 * cell[0, 2] + s1 * cell[1, 2] + s2 * cell[2, 2]
             r2 = d0 * d0 + d1 * d1 + d2 * d2
-            if r2 < rmin2:
-                rmin2 = r2
+            rmin2 = min(rmin2, r2)
             if r2 > rc2:
                 continue
             r2 = max(r2, 1e-6)
@@ -183,7 +182,7 @@ class CBMCBias:
     grid_spacing : float
         Spacing of the framework energy grids in A (built over one unit cell).
     ewald_precision : float
-        Precision used to choose the Ewald parameters of the grid (as in ``CustomEwald``).
+        Precision used to choose the Ewald parameters of the grid (as in ``Ewald``).
     use_charges : bool
         Include electrostatics in the bias (framework and adsorbate initial charges).
     energy_cap : float
@@ -226,6 +225,8 @@ class CBMCBias:
         self.approve_zero_charge = bool(approve_zero_charge)
         self.charge_type = charge_type
         self.framework_charges = None  # bias-only framework charges (set by GCMC)
+        self._cur_cell = np.empty((0, 0))
+        self._cur_inv = np.empty((0, 0))
         self.k1 = int(n_trials_first_bead)
         self.k2 = int(n_trials_orientation)
         self.cutoff = cutoff
@@ -265,7 +266,7 @@ class CBMCBias:
 
         # guest pseudo-atom types (label, charge) over all adsorbates
         self.mol = {}
-        types = {}
+        types: dict[tuple[str, float], int] = {}
         for ads in adsorbates:
             labels = self._labels(ads.structure)
             q = (
@@ -295,7 +296,7 @@ class CBMCBias:
                 ),
                 "charges": q,
             }
-        self.type_keys = sorted(types, key=types.get)
+        self.type_keys = sorted(types, key=types.__getitem__)
         sig_g = np.array([self.lj[k[0]]["sigma"] for k in self.type_keys], dtype=float)
         eps_g = np.array([self.lj[k[0]]["epsilon"] * units.kB for k in self.type_keys], dtype=float)
         q_g = np.array([k[1] for k in self.type_keys], dtype=float)
@@ -359,7 +360,7 @@ class CBMCBias:
         """Evaluate the bias in the (possibly deformed) current cell: the grids are addressed
         by fractional coordinates, trial positions are uniform in the current cell."""
         cell = np.asarray(cell, dtype=float)
-        if getattr(self, "_cur_cell", None) is not None and np.array_equal(cell, self._cur_cell):
+        if np.array_equal(cell, self._cur_cell):
             return
         self._cur_cell = cell.copy()
         self._cur_inv = np.linalg.inv(cell)

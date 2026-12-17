@@ -70,7 +70,7 @@ uMOF-POLAR); they change the convergence, not the result.
 ## Single-molecule energies for classical models
 
 `GCMC(incremental_energy=True)` computes the energy change of inserting, deleting, translating,
-rotating or reinserting one molecule for `CustomLennardJones` + `CustomEwald` (cached structure
+rotating or reinserting one molecule for `LennardJones` + `Ewald` (cached structure
 factor, factorised per-molecule update) instead of the whole system: 0.2 ms instead of 218 ms per
 energy for 2016 framework atoms + 30 CO2. `incremental_check_every=k` compares with a full
 evaluation every `k` steps. Classical models only; identity swaps and MD moves use the full energy.

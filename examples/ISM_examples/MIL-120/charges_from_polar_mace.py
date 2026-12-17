@@ -6,6 +6,7 @@ Writes <cif>_charges_<model>.npy (neutralised). The bias only needs reasonable c
 them flames predicts DDEC6 charges with PACMAN-charge (if installed). MIL-120.cif has no charges;
 MIL-120_charges_umof_polar.npy was made with this script and was used for the runs in README.md.
 """
+
 import argparse
 import os
 
@@ -22,8 +23,9 @@ args = ap.parse_args()
 
 atoms = read(args.cif)
 model = torch.load(args.model, map_location="cpu", weights_only=False)
-atoms.calc = MACECalculator(models=model, device="cpu", default_dtype="float64", model_type="PolarMACE",
-                            head=args.head)
+atoms.calc = MACECalculator(
+    models=model, device="cpu", default_dtype="float64", model_type="PolarMACE", head=args.head
+)
 atoms.get_potential_energy()
 q = np.asarray(atoms.calc.results["charges"], dtype=float)
 print(f"net charge {q.sum():+.4f} e -> neutralised")

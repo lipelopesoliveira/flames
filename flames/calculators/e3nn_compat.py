@@ -77,7 +77,7 @@ def load_mace_model(path: str, map_location="cpu"):
     old = torch.load(path, map_location="cpu", weights_only=False)
     if not _is_legacy(old):
         return old.to(map_location)
-    import mace.modules as modules
+    from mace import modules
     from mace.tools.scripts_utils import extract_config_mace_model
 
     cfg = extract_config_mace_model(old)

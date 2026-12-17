@@ -6,7 +6,7 @@ import pytest
 from ase import Atoms
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.lennard_jones import CustomLennardJones
+from flames.calculators.lennard_jones import LennardJones
 from flames.forcefield import (
     DATA_DIR,
     ForceField,
@@ -221,14 +221,14 @@ def test_lj_calculator_accepts_force_field(toy_framework):
     e = []
     for params in ("UFF", uff, as_dict):
         b = a.copy()
-        b.calc = CustomLennardJones(params, vdw_cutoff=7.9, shifted=True)
+        b.calc = LennardJones(params, vdw_cutoff=7.9, shifted=True)
         e.append(b.get_potential_energy())
     assert e[0] == pytest.approx(e[1]) == pytest.approx(e[2])
 
 
 def test_lj_calculator_missing_label_raises():
     a = Atoms("Kr2", positions=[[0, 0, 0], [2, 0, 0]], cell=[10] * 3, pbc=True)
-    a.calc = CustomLennardJones("UFF", vdw_cutoff=4.0)
+    a.calc = LennardJones("UFF", vdw_cutoff=4.0)
     with pytest.raises(ForceFieldError, match="Kr"):
         a.get_potential_energy()
 
@@ -246,13 +246,12 @@ def test_force_field_repr_and_mapping():
 def test_cbmc_bias_takes_force_field_names(toy_framework, tmp_path):
     from ase.data import vdw_radii
 
+    from flames.calculators.zero_model import ZeroModel
     from flames.cbmc import CBMCBias
     from flames.gcmc import GCMC
 
-    from .conftest import ZeroModel
-
     g = GCMC(
-        model=ZeroModel(),
+        calculator=ZeroModel(),
         framework_atoms=toy_framework,
         adsorbates=[Adsorbate.from_raspa("CO2")],
         temperature=300.0,
@@ -278,17 +277,16 @@ def test_cbmc_bias_takes_force_field_names(toy_framework, tmp_path):
 def test_cbmc_rejects_unknown_framework_types(tmp_path):
     from ase.data import vdw_radii
 
+    from flames.calculators.zero_model import ZeroModel
     from flames.cbmc import CBMCBias
     from flames.gcmc import GCMC
-
-    from .conftest import ZeroModel
 
     fw = Atoms(
         "Kr8", positions=np.random.default_rng(0).random((8, 3)) * 16, cell=[16] * 3, pbc=True
     )
     with pytest.raises(ForceFieldError, match="Kr"):
         GCMC(
-            model=ZeroModel(),
+            calculator=ZeroModel(),
             framework_atoms=fw,
             adsorbates=[Adsorbate.from_raspa("CO2")],
             temperature=300.0,

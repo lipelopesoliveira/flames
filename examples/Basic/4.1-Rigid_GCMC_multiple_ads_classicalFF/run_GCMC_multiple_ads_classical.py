@@ -13,7 +13,8 @@ from ase.data import vdw_radii
 from ase.io import read
 
 from flames.adsorbate import Adsorbate
-from flames.calculators.combined import NonBonded
+from flames.calculators.non_bonded import NonBonded
+from flames.cbmc import CBMCBias
 from flames.gcmc import GCMC
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -35,7 +36,7 @@ adsorbate_1 = Adsorbate(
         "deletion": 1.0,
         "translation": 1.0,
         "rotation": 1.0,
-        "identity_swap": 1.0,
+        "identity_swap": 0.0,
     },
     eos={"criticalTemperature": 304.1282, "criticalPressure": 7377300.0, "acentricFactor": 0.22394},
     mol_fraction=0.7,
@@ -49,7 +50,7 @@ adsorbate_2 = Adsorbate(
         "deletion": 1.0,
         "translation": 1.0,
         "rotation": 1.0,
-        "identity_swap": 1.0,
+        "identity_swap": 0.0,
     },
     eos={"criticalTemperature": 628.0, "criticalPressure": 14100000.0, "acentricFactor": 0.5293},
     mol_fraction=0.3,
@@ -68,9 +69,18 @@ calc = NonBonded(
     {**uff_lj_params, **trappe_lj_params, **tip4ew_params}, vdw_cutoff=12.0, ewald_cutoff=12.0
 )
 
+cbmc = CBMCBias(
+    {**uff_lj_params, **trappe_lj_params, **tip4ew_params},
+    cutoff=12.0,
+    grid_spacing=0.25,
+    n_trials_first_bead=20,
+    n_trials_orientation=20,
+)
+
+
 Temperature = 298.0  # in Kelvin
 pressure = 1_000_000  # in Pa = 1 bar
-MCSteps = 50000
+MCSteps = 500000
 
 
 print(
@@ -86,12 +96,15 @@ gcmc = GCMC(
     device="cpu",
     vdw_radii=vdw_radii,
     vdw_factor=0.6,
-    save_frequency=1,
     debug=False,
     output_to_file=True,
     random_seed=42,
     cutoff_radius=12.0,
     automatic_supercell=True,
+    save_every=1000,
+    print_every=1000,
+    incremental_energy=True,
+    incremental_check_every=1000,
 )
 
 

@@ -77,7 +77,7 @@ class Adsorbate:
         force_field: Any = "UFF",
         pseudo_atoms: str | None = None,
         **kwargs: Any,
-    ) -> "Adsorbate":
+    ) -> Adsorbate:
         """
         Adsorbate from a RASPA molecule definition: a bundled one by name (``"CO2"``,
         ``"TIP4P"``, see :func:`flames.forcefield.available_molecules`) or a ``.def`` file.

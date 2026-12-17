@@ -32,7 +32,8 @@ dependencies = [
   "torch-dftd",
   "pymser",
   "vesin",
-  "numba"
+  "numba",
+  "deprecation"
 ]
 license = {file = "LICENSE"}
 
@@ -82,7 +83,8 @@ dev = [
     "sphinx-autobuild",
     "sphinx-autodoc-typehints==3.0.1",
     "packaging",
-    "vesin"
+    "vesin",
+    "deprecation"
 ]
 
 [tool.setuptools.packages.find]

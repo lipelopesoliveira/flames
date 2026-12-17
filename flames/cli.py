@@ -23,16 +23,17 @@ Examples::
 from __future__ import annotations
 
 import os
+from typing import Any
 
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")  # one walker per process; many processes share the CPU
 os.environ.setdefault("TORCH_DISABLE_NATIVE_JIT", "1")  # Triton kernels need Python.h on some hosts
 
-import argparse  # noqa: E402
-import glob  # noqa: E402
-import json  # noqa: E402
-import sys  # noqa: E402
-import time  # noqa: E402
+import argparse
+import glob
+import json
+import sys
+import time
 
 DEFAULT_PRESSURES = [100, 1000, 2000, 5000, 10000, 15000, 20000, 50000, 100000]
 
@@ -219,11 +220,11 @@ def load_model(args, framework):
     if spec == "classical":
         from ase.calculators import mixing
 
-        from flames.calculators.ewald import CustomEwald
-        from flames.calculators.lennard_jones import CustomLennardJones
+        from flames.calculators.ewald import Ewald
+        from flames.calculators.lennard_jones import LennardJones
         from flames.charges import has_charges
 
-        lj = CustomLennardJones(args.force_field, vdw_cutoff=args.cutoff, shifted=True)
+        lj = LennardJones(args.force_field, vdw_cutoff=args.cutoff, shifted=True)
         if not has_charges(framework):
             print(
                 "WARNING: --model classical with a framework without charges: Lennard-Jones only, no "
@@ -231,7 +232,7 @@ def load_model(args, framework):
                 flush=True,
             )
             return mixing.SumCalculator([lj]), True
-        return mixing.SumCalculator([lj, CustomEwald(cutoff=args.cutoff, precision=1e-6)]), True
+        return mixing.SumCalculator([lj, Ewald(cutoff=args.cutoff, precision=1e-6)]), True
     fairchem = spec.startswith("fairchem:") or os.path.basename(spec).lower().startswith("uma")
     path = resolve_model_path(spec.removeprefix("fairchem:").removeprefix("mace:"))
     if fairchem:
@@ -320,7 +321,7 @@ def gctmmc_main(argv=None) -> int:
         raise SystemExit(f"component names must differ: {names} (use --name / MOLECULE:P:NAME)")
 
     model, classical = load_model(args, framework)
-    kw = {}
+    kw: dict[str, Any] = {}
     if others:
         w = args.species_weight
         kw = {
@@ -328,7 +329,11 @@ def gctmmc_main(argv=None) -> int:
             "species_weights": {ads[0].name: w, **{a.name: (1 - w) / len(others) for a in ads[1:]}},
         }
     if args.unbiased:
-        tkw = {"wl_lnf_initial": 0.0, "wl_lnf_final": 0.0, "tmmc_update_every": 10**12}
+        tkw: dict[str, Any] = {
+            "wl_lnf_initial": 0.0,
+            "wl_lnf_final": 0.0,
+            "tmmc_update_every": 10**12,
+        }
     else:
         tkw = {
             "wl_lnf_initial": args.wl_lnf_initial,
@@ -348,7 +353,7 @@ def gctmmc_main(argv=None) -> int:
         charge_type=args.charge_type,
     )
     sim = GCTMMC(
-        model=model,
+        calculator=model,
         framework_atoms=framework,
         adsorbates=ads,
         temperature=args.temperature,
@@ -356,7 +361,7 @@ def gctmmc_main(argv=None) -> int:
         device=args.device,
         vdw_radii=vdw_radii,
         vdw_factor=args.vdw_factor,
-        save_frequency=args.save_every,
+        save_every=args.save_every,
         debug=False,
         output_to_file=True,
         output_folder=args.out,

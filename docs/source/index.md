@@ -17,7 +17,7 @@ installation
 overview
 ```
 
-```{toctree} 
+```{toctree}
 :maxdepth: 2
 :hidden:
 :caption: Tutorials
@@ -26,8 +26,6 @@ tutorials/basic/index
 tutorials/intermediate/index
 tutorials/advanced/index
 tutorials/calculators/index
-tutorials/calculators/lennard_jones
-tutorials/calculators/ewald
 
 ```
 
