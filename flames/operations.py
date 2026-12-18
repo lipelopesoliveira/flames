@@ -351,23 +351,68 @@ def check_overlap(
 
 
 @nb.njit(fastmath=True, cache=True)
-def _overlap_small_group(pos1, r1, pos2, r2, cell, inv_cell):
-    """True if any atom of group 2 is closer than r1 + r2 to any atom of group 1 (MIC)."""
+def _overlap_small_group(
+    pos1: np.ndarray,
+    r1: np.ndarray,
+    pos2: np.ndarray,
+    r2: np.ndarray,
+    cell: np.ndarray,
+    inv_cell: np.ndarray,
+) -> bool:
+    """
+    Checks for van der Waals overlap between two groups of atoms under the
+    minimum-image convention (MIC).
+    Designed as a Numba-accelerated fast path when group 2 is small and all
+    unit-cell widths exceed twice the maximum interaction cutoff.
+    Parameters
+    ----------
+    pos1 : np.ndarray
+        Cartesian coordinates of shape ``(N1, 3)`` for the first group.
+    r1 : np.ndarray
+        van der Waals radii of shape ``(N1,)`` for the first group.
+    pos2 : np.ndarray
+        Cartesian coordinates of shape ``(N2, 3)`` for the second group.
+    r2 : np.ndarray
+        van der Waals radii of shape ``(N2,)`` for the second group.
+    cell : np.ndarray
+        3x3 unit-cell matrix where each row is a lattice vector.
+    inv_cell : np.ndarray
+        Inverse of the 3x3 unit-cell matrix.
+    Returns
+    -------
+    bool
+        True if any atom in group 2 overlaps with an atom in group 1,
+        False otherwise.
+    """
+    # Unpack cell and inverse-cell entries into scalars for register reuse
+    c00, c01, c02 = cell[0, 0], cell[0, 1], cell[0, 2]
+    c10, c11, c12 = cell[1, 0], cell[1, 1], cell[1, 2]
+    c20, c21, c22 = cell[2, 0], cell[2, 1], cell[2, 2]
+    ic00, ic01, ic02 = inv_cell[0, 0], inv_cell[0, 1], inv_cell[0, 2]
+    ic10, ic11, ic12 = inv_cell[1, 0], inv_cell[1, 1], inv_cell[1, 2]
+    ic20, ic21, ic22 = inv_cell[2, 0], inv_cell[2, 1], inv_cell[2, 2]
     for a in range(pos2.shape[0]):
+        p2_0 = pos2[a, 0]
+        p2_1 = pos2[a, 1]
+        p2_2 = pos2[a, 2]
+        r2_a = r2[a]
         for j in range(pos1.shape[0]):
-            d0 = pos1[j, 0] - pos2[a, 0]
-            d1 = pos1[j, 1] - pos2[a, 1]
-            d2 = pos1[j, 2] - pos2[a, 2]
-            s0 = d0 * inv_cell[0, 0] + d1 * inv_cell[1, 0] + d2 * inv_cell[2, 0]
-            s1 = d0 * inv_cell[0, 1] + d1 * inv_cell[1, 1] + d2 * inv_cell[2, 1]
-            s2 = d0 * inv_cell[0, 2] + d1 * inv_cell[1, 2] + d2 * inv_cell[2, 2]
+            # Compute Cartesian displacement and convert to fractional coordinates
+            d0 = pos1[j, 0] - p2_0
+            d1 = pos1[j, 1] - p2_1
+            d2 = pos1[j, 2] - p2_2
+            s0 = d0 * ic00 + d1 * ic10 + d2 * ic20
+            s1 = d0 * ic01 + d1 * ic11 + d2 * ic21
+            s2 = d0 * ic02 + d1 * ic12 + d2 * ic22
+            # Apply minimum-image convention and convert back to Cartesian
             s0 -= round(s0)
             s1 -= round(s1)
             s2 -= round(s2)
-            d0 = s0 * cell[0, 0] + s1 * cell[1, 0] + s2 * cell[2, 0]
-            d1 = s0 * cell[0, 1] + s1 * cell[1, 1] + s2 * cell[2, 1]
-            d2 = s0 * cell[0, 2] + s1 * cell[1, 2] + s2 * cell[2, 2]
-            rs = r1[j] + r2[a]
+            d0 = s0 * c00 + s1 * c10 + s2 * c20
+            d1 = s0 * c01 + s1 * c11 + s2 * c21
+            d2 = s0 * c02 + s1 * c12 + s2 * c22
+            # Compare squared distance against squared radii sum
+            rs = r1[j] + r2_a
             if d0 * d0 + d1 * d1 + d2 * d2 < rs * rs:
                 return True
     return False
@@ -407,7 +452,7 @@ def check_overlap_vesin(
 
     numbers = atoms.get_atomic_numbers()
 
-    # 1. Determine the absolute maximum interaction distance
+    # Determine the absolute maximum interaction distance
     radii1 = vdw_radii[numbers[group1_indices]]
     radii2 = vdw_radii[numbers[group2_indices]]
     max_cutoff = float(radii1.max() + radii2.max()) + 1e-4  # Buffer for floating point safety
@@ -431,12 +476,12 @@ def check_overlap_vesin(
                 )
             )
 
-    # 2. Extract unique atoms so vesin only processes the relevant subset
+    # Extract unique atoms so vesin only processes the relevant subset
     concatenated = np.concatenate([group1_indices, group2_indices])
     subset_indices, inverse = np.unique(concatenated, return_inverse=True)
     positions = atoms.positions[subset_indices]
 
-    # 3. Create boolean masks to track which atoms belong to which group
+    # Create boolean masks to track which atoms belong to which group
     group1_len = len(group1_indices)
     is_group1 = np.zeros(len(subset_indices), dtype=bool)
     is_group1[inverse[:group1_len]] = True
@@ -444,7 +489,7 @@ def check_overlap_vesin(
     is_group2 = np.zeros(len(subset_indices), dtype=bool)
     is_group2[inverse[group1_len:]] = True
 
-    # 4. Delegate PBC math and distance calculations to vesin
+    # Delegate PBC math and distance calculations to vesin
     calculator = NeighborList(cutoff=max_cutoff, full_list=False)
     i, j, d = calculator.compute(
         points=positions, box=atoms.cell.array, periodic=atoms.pbc, quantities="ijd"
@@ -453,7 +498,7 @@ def check_overlap_vesin(
     if len(d) == 0:
         return False
 
-    # 5. Filter for cross-group interactions
+    # Filter for cross-group interactions
     valid_pairs = (is_group1[i] & is_group2[j]) | (is_group2[i] & is_group1[j])
 
     if not np.any(valid_pairs):
@@ -461,7 +506,7 @@ def check_overlap_vesin(
 
     i_valid, j_valid, d_valid = i[valid_pairs], j[valid_pairs], d[valid_pairs]
 
-    # 6. Verify specific overlap against precise radii sums minus tolerance
+    # Verify specific overlap against precise radii sums minus tolerance
     subset_numbers = numbers[subset_indices]
     r_threshold = (
         vdw_radii[subset_numbers[i_valid]] + vdw_radii[subset_numbers[j_valid]] - overlap_tolerance
