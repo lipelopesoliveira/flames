@@ -17,6 +17,8 @@ from flames import VERSION
 from flames.adsorbate import Adsorbate
 from flames.base_simulator import BaseSimulator
 from flames.calculators.incremental import IncrementalClassical
+from flames.cbmc import CBMCBias
+from flames.charges import bias_framework_charges, map_to_supercell
 from flames.logger import WidomLogger
 from flames.operations import check_overlap_vesin, random_mol_insertion
 
@@ -137,10 +139,32 @@ class Widom(BaseSimulator):
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
         incremental_energy: bool = False,
+        cbmc: CBMCBias | None = None,
     ) -> None:
         """
         Initialize the Widom insertion simulation.
         """
+
+        # cell of the framework as given (before any automatic supercell), for the CBMC grids
+        unit_cell = np.array(framework_atoms.get_cell(), dtype=float)
+
+        # the CBMC bias needs framework charges for charged guests: a CIF without charges gets
+        # PACMAN DDEC6 charges (with a warning), or an error unless zero charges are approved
+        # (used by the bias only; the framework and the model are left unchanged)
+        bias_charges = None
+        if cbmc is not None and cbmc.use_charges:
+            bias_charges = bias_framework_charges(
+                framework_atoms,
+                (
+                    adsorbate_atoms
+                    if isinstance(adsorbate_atoms, (list, tuple))
+                    else [adsorbate_atoms]
+                ),
+                approve_zero_charge=cbmc.approve_zero_charge,
+                charge_type=cbmc.charge_type,
+                log=lambda msg: print(msg, flush=True),
+            )
+        given_framework = framework_atoms.copy()
 
         super().__init__(
             calculator=calculator,
@@ -167,6 +191,11 @@ class Widom(BaseSimulator):
         )
 
         self.logger: WidomLogger = WidomLogger(simulation=self, output_file=self.out_file)
+        # Check if there is only on adsorbate molecule
+        if len(self.adsorbates) != 1:
+            raise ValueError(
+                "Widom insertion method currently supports only one adsorbate molecule."
+            )
 
         self.start_time = datetime.now()
 
@@ -179,6 +208,7 @@ class Widom(BaseSimulator):
 
         self._n_splits: int = 5
         self._int_energy_list: list[float] = []
+        self._weight_list: list[float] = []
         self._block_counts: NDArray[np.int64] = np.zeros(self._n_splits, dtype=np.int64)
         self._block_sum_boltz: NDArray[np.float64] = np.zeros(self._n_splits, dtype=np.float64)
         self._block_sum_e_boltz: NDArray[np.float64] = np.zeros(self._n_splits, dtype=np.float64)
@@ -197,11 +227,18 @@ class Widom(BaseSimulator):
         self.save_snapshots = save_snapshots
         self.save_only_adsorbate = save_only_adsorbate
 
-        # Check if there is only on adsorbate molecule
-        if len(self.adsorbates) != 1:
-            raise ValueError(
-                "Widom insertion method currently supports only one adsorbate molecule."
-            )
+        # Configurational-bias insertion / deletion (RASPA-like). The bias grids are built
+        # on the (super)cell actually simulated, hence after the framework has been set.
+        self.cbmc = cbmc
+        if self.cbmc is not None:
+            # repetitions of the given cell in the simulated one (ideal_supercell is
+            # recomputed on the supercell by BaseSimulator, so it cannot be used here)
+            reps = np.rint(np.diag(np.array(self.framework.get_cell()) @ np.linalg.inv(unit_cell)))
+            if bias_charges is not None:
+                self.cbmc.framework_charges = map_to_supercell(  # type: ignore
+                    bias_charges, given_framework, self.framework
+                )
+            self.cbmc.setup(self.framework, reps.astype(int), self.adsorbates, self.beta)
 
     @property
     def int_energy_list(self) -> NDArray[np.float64]:
@@ -223,7 +260,8 @@ class Widom(BaseSimulator):
         -------
             np.ndarray: The Boltzmann factors for the current interaction energy list.
         """
-        return np.exp(-self.beta * self.int_energy_list)
+        return np.array(self._weight_list)
+        # return np.exp(-self.beta * self.int_energy_list)
 
     @property
     def non_overlapped_count(self) -> int:
@@ -237,7 +275,7 @@ class Widom(BaseSimulator):
 
         return len([e for e in self.int_energy_list if e < self.MAX_ENERGY_ERROR])
 
-    def _record_energy(self, deltaE: float) -> None:
+    def _record_energy(self, deltaE: float, weight: float) -> None:
         """
         Record a single insertion energy and update O(1) running block sums.
 
@@ -245,14 +283,16 @@ class Widom(BaseSimulator):
         ----------
             deltaE: float
                 The insertion energy to record.
+            weight: float
+                The Boltzmann factor associated with the insertion energy.
         """
         b = len(self._int_energy_list) % self._n_splits
         self._int_energy_list.append(deltaE)
+        self._weight_list.append(weight)
 
-        w = math.exp(-self.beta * deltaE)
         self._block_counts[b] += 1
-        self._block_sum_boltz[b] += w
-        self._block_sum_e_boltz[b] += deltaE * w
+        self._block_sum_boltz[b] += weight
+        self._block_sum_e_boltz[b] += deltaE * weight
 
     def _compute_kH(self) -> float:
         """
@@ -367,6 +407,11 @@ class Widom(BaseSimulator):
             np.array(self.int_energy_list),
         )
 
+        np.save(
+            os.path.join(self.out_folder, f"weights_{self.P:.5f}.npy"),
+            np.array(self._weight_list),
+        )
+
     def _save_minimum_configuration(self, deltaE: float, atoms_trial: ase.Atoms) -> None:
         """
         Save the minimum energy configuration found during the simulation if the latest insertion has a lower energy.
@@ -438,6 +483,7 @@ class Widom(BaseSimulator):
 
         # Check if the energy file exists
         energy_file_path = os.path.join(self.out_folder, f"int_energy_{self.P:.5f}.npy")
+        weights_file_path = os.path.join(self.out_folder, f"weights_{self.P:.5f}.npy")
         if not os.path.exists(energy_file_path):
             print(
                 f"WARNING: No saved state found at {energy_file_path}. Starting a new simulation."
@@ -447,9 +493,15 @@ class Widom(BaseSimulator):
             )
             return
 
-        loaded = np.load(energy_file_path)
+        loaded_energies = np.load(energy_file_path)
+        loaded_weights = (
+            np.load(weights_file_path)
+            if os.path.exists(weights_file_path)
+            else np.exp(-self.beta * loaded_energies)
+        )
 
-        self._int_energy_list = loaded.tolist()
+        self._int_energy_list = loaded_energies.tolist()
+        self._weight_list = loaded_weights.tolist()
         self.base_iteration = len(self._int_energy_list)
 
         # Rebuild the 5 round-robin block accumulators in one pass
@@ -458,7 +510,7 @@ class Widom(BaseSimulator):
         self._block_sum_e_boltz.fill(0.0)
 
         for b in range(self._n_splits):
-            chunk = loaded[b :: self._n_splits]
+            chunk = loaded_energies[b :: self._n_splits]
             if chunk.size > 0:
                 w = np.exp(-self.beta * chunk)
                 self._block_counts[b] = chunk.size
@@ -468,7 +520,7 @@ class Widom(BaseSimulator):
         self.update_statistics()
         self.logger.print_restart_info()
 
-    def try_insertion(self) -> tuple[float, ase.Atoms]:
+    def try_insertion(self) -> tuple[float, float, ase.Atoms]:
         """
         Try to insert a new adsorbate molecule into the framework.
         This method randomly places the adsorbate in the framework and checks for van der Waals overlap.
@@ -479,15 +531,29 @@ class Widom(BaseSimulator):
         -------
         deltaE : float
             The change in energy associated with the insertion. If the insertion fails, returns a large value (1000.0).
+        weight : float
+            The Boltzmann factor associated with the insertion energy.
         atoms_trial : ase.Atoms
             The trial configuration after the insertion attempt.
         """
 
-        atoms_trial = random_mol_insertion(
-            framework=self.framework,
-            molecule=self.adsorbates[0].structure,
-            rnd_generator=self.rnd_generator,
-        )
+        if self.cbmc is not None:
+            pos, u_bias, logw = self.cbmc.grow(
+                name=self.adsorbates[0].name,
+                others=self.cbmc.others(self.current_system),
+                rng=self.rnd_generator,
+                cell=self.framework.cell.array,
+            )
+            mol = self.adsorbates[0].structure.copy()
+            mol.set_positions(pos)
+            atoms_trial = self.framework + mol
+        else:
+            u_bias, logw = 0.0, 0.0
+            atoms_trial = random_mol_insertion(
+                framework=self.framework,
+                molecule=self.adsorbates[0].structure,
+                rnd_generator=self.rnd_generator,
+            )
 
         overlaped = check_overlap_vesin(
             atoms=atoms_trial,
@@ -500,7 +566,7 @@ class Widom(BaseSimulator):
         if overlaped:
             # Add interaction energy to the info dictionary
             atoms_trial.info["interaction_energy"] = self.MAX_ENERGY_ERROR
-            return self.MAX_ENERGY_ERROR, atoms_trial
+            return self.MAX_ENERGY_ERROR, 0.0, atoms_trial
 
         # Set the same calculator to the trial atoms
         atoms_trial.calc = self.calculator
@@ -525,7 +591,9 @@ class Widom(BaseSimulator):
         # Add interaction energy to the info dictionary
         atoms_trial.info["interaction_energy"] = deltaE
 
-        return deltaE, atoms_trial
+        weight = math.exp(logw - self.beta * (deltaE - u_bias))
+
+        return deltaE, weight, atoms_trial
 
     def step(self, iteration: int) -> None:
         """
@@ -540,9 +608,9 @@ class Widom(BaseSimulator):
 
         step_time_start = datetime.now()
 
-        deltaE, atoms_trial = self.try_insertion()
+        deltaE, weight, atoms_trial = self.try_insertion()
 
-        self._record_energy(deltaE)
+        self._record_energy(deltaE, weight)
 
         self._save_minimum_configuration(deltaE, atoms_trial)  # type: ignore
 
