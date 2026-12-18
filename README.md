@@ -20,7 +20,8 @@ A computational chemistry toolkit for adsorption simulations in porous materials
 
 **FLAMES** is a Python package for running Monte Carlo simulations, including Grand Canonical Monte Carlo (GCMC), Widom test particle insertion, Transition Matrix Monte Carlo (TMMC), and molecular dynamics (MD) simulations of guest molecules in nanoporous frameworks such as MOFs, COFs, and zeolites. The toolkit integrates with several machine-learned interatomic potentials (e.g. MACE, DeepMD, eSEN, UMA, etc.), tight-binding methods (e.g. DFTB, xTB), and DFT methods via ASE calculator adapters. The package also provides an implementation of non-bonded classical force fields (Lennard-Jones + Ewald summation) and supports hybrid workflows combining classical and ML potentials.
 
-
+> [!WARNING]
+> **Alpha Software:** FLAMES is under active development and intended for research use. APIs may change, and you should verify results carefully. Please check the [CHANGELOG](CHANGELOG.md) for recent updates and report bugs via [GitHub Issues](https://github.com/lipelopesoliveira/flames/issues).
 
 ### Key Capabilities
 
