@@ -7,7 +7,7 @@
 - Incremental energy calculation when using Classical force fields (`LennardJones` + `Ewald`, `SumCalculator([LennardJones, Ewald])`, and `NonBonded`).
   - Single-molecule energy differences are calculated when passing `incremental_energy=True` to `GCMC`, `Widom`, or `TMMC` simulators.
 - A new faster overlap check for small molecules.
-- Configurational-bias Monte Carlo (CBMC) (`flames.cbmc.CBMCBias`) method for insertion and deletion movements in the system. The current version works with classical force fields
+- Configurational-bias Monte Carlo (CBMC) (`flames.cbmc.CBMCBias`) method for insertion and deletion movements in the system on `Widom`, `GCMC` and `TMMC` simulations. The current version works only with classical force fields.
 - Now there is an `species_weights` parameter to choose how often each component is moved. This will be used instead of the mole fractions to select the adsorbate for insertion/deletion/identity swap moves. This allows for extra-framework atoms, e.g., counterions, to be moved with a given frequency.
 
 ### Fixed 🐛
