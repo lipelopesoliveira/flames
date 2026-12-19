@@ -17,6 +17,8 @@
 - `set_framework` rebuilt the automatic supercell on internal updates (after NPT MD, optimisation, restarts), so a slightly shrunk supercell was repeated again.
 - Trajectory labels were written into the live `atoms.info`, which broke fairchem/UMA calculators.
 - The data files in `flames/data` were not included in wheels.
+- `GCTMMC` converted the reference fugacity to Pa as if it were in eV/m³ (it is in eV/Å³), so `p_ref_pa` was too small by 10³⁰ and every reweighted isotherm was wrong; the same factor was in the partial fugacities written to the `GCMC` results. The sampling (acceptance rules, `C`, ln Pi) was not affected.
+- `StripVirtualSites` did not declare `forces` and `stress`, so MD with an MLFF from the command line (`flames-gctmmc --mode flex`) raised `PropertyNotImplementedError`.
 - Fix a bug in the `GCMC.identity_swap` method that caused the simulation to not follow detailed balance.
 - Now the labels of the state (structure and adsorbates) are saved in the trajectory (as an info of the system) file and loaded back into the `Atoms` object (as and atom array) when reading the trajectory. This is necessary for classical force fields calculations.
 

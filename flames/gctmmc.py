@@ -295,8 +295,8 @@ class GCTMMC(GCMC):
         self.tmmc_blocks = 0
         self.gc_steps = 0
         self.md_segments = 0
-        self.f0 = float(self.fugacities[self.ads_name])  # reference partial fugacity (eV/m^3)
-        self.p_ref_pa = self.f0 * units.eV / units.J  # ... in Pa
+        self.f0 = float(self.fugacities[self.ads_name])  # reference partial fugacity (eV/A^3)
+        self.p_ref_pa = self.f0 / units.Pascal  # ... in Pa
         self.window_drive = 50.0  # log-acceptance bonus for moves into the window from outside
         self._recorded = True
         self._frozen = False  # equilibration: no bias updates, no collection
@@ -717,7 +717,7 @@ class GCTMMC(GCMC):
             "temperature_K": self.T,
             "tmmc_species": self.ads_name,
             "other_species_fugacity_Pa": {
-                k: float(self.fugacities[k] * units.eV / units.J) for k in self.other_names
+                k: float(self.fugacities[k] / units.Pascal) for k in self.other_names
             },
             "reference_fugacity_Pa": self.p_ref_pa,
             "window": [self.n_min, self.n_max],
