@@ -344,7 +344,7 @@ def test_pr_eos_zero_and_negative_pressure(pr_eos):
 def test_pr_mixture_single_component_matches_pure_raspa(pr_eos):
     """Single-component PengRobinsonMixtureEOS must match pure PengRobinsonEOS identically."""
     mix = PengRobinsonMixtureEOS([pr_eos], [1.0])
-    for (T, P) in COMPRESSIBILITY_RASPA:
+    for T, P in COMPRESSIBILITY_RASPA:
         Z_pure, phi_pure, phase_pure = pr_eos.get_stable_phase_properties(T, P)
         Z_mix, phis_mix, phase_mix = mix.get_stable_phase_properties(T, P)
         assert Z_mix == pytest.approx(Z_pure, rel=1e-12)
@@ -458,4 +458,6 @@ def test_pr_mixture_validation(pr_eos):
     with pytest.raises(ValueError, match="sum to 1"):
         PengRobinsonMixtureEOS([pr_eos, pr_eos], [0.3, 0.3])
     with pytest.raises(ValueError, match="shape"):
-        PengRobinsonMixtureEOS([pr_eos, pr_eos], [0.5, 0.5], binary_interaction_params=np.zeros((3, 3)))
+        PengRobinsonMixtureEOS(
+            [pr_eos, pr_eos], [0.5, 0.5], binary_interaction_params=np.zeros((3, 3))
+        )

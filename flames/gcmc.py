@@ -746,9 +746,7 @@ class GCMC(BaseSimulator):
             }
 
             excess_nmol = float(
-                self.equilibrated_results.get(
-                    f"excess_nmol_{ads.name}", self.excess_nmol[ads.name]
-                )
+                self.equilibrated_results.get(f"excess_nmol_{ads.name}", self.excess_nmol[ads.name])
             )
             results["results"][ads.name]["excess_uptake"] = {
                 unit: {

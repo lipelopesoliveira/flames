@@ -39,7 +39,9 @@ def _make_gcmc(tmp_path, adsorbates, pressure=1e5, temperature=298.0, void_fract
         vdw_radii=np.zeros(120),
         vdw_factor=0.0,
         framework_energy=0.0,
-        adsorbate_energy={ads.name: 0.0 for ads in (adsorbates if isinstance(adsorbates, list) else [adsorbates])},
+        adsorbate_energy={
+            ads.name: 0.0 for ads in (adsorbates if isinstance(adsorbates, list) else [adsorbates])
+        },
         output_to_file=kw.pop("output_to_file", False),
         debug=False,
         output_folder=str(tmp_path),
@@ -131,15 +133,17 @@ def test_ideal_gas_empty_box_has_zero_excess_uptake(tmp_path):
         for unit_name, factor_map in g.conv_factors.items():
             abs_u = data["results"][name]["absolute_uptake"][unit_name]["mean"]
             exc_u = data["results"][name]["excess_uptake"][unit_name]["mean"]
-            assert abs_u - exc_u == pytest.approx(
-                g.excess_nmol[name] * factor_map[name], rel=1e-12
-            )
+            assert abs_u - exc_u == pytest.approx(g.excess_nmol[name] * factor_map[name], rel=1e-12)
 
 
 def test_real_gas_mixture_excess_and_fugacities(tmp_path):
     """Binary CO2 + CH4 mixture uses PengRobinsonMixtureEOS for both fugacity and excess_nmol."""
-    co2 = Adsorbate(name="CO2", structure=co2_atoms(), eos=CO2_EOS, mol_fraction=0.4, move_weights=EXCHANGE)
-    ch4 = Adsorbate(name="CH4", structure=_ch4_atoms(), eos=CH4_EOS, mol_fraction=0.6, move_weights=EXCHANGE)
+    co2 = Adsorbate(
+        name="CO2", structure=co2_atoms(), eos=CO2_EOS, mol_fraction=0.4, move_weights=EXCHANGE
+    )
+    ch4 = Adsorbate(
+        name="CH4", structure=_ch4_atoms(), eos=CH4_EOS, mol_fraction=0.6, move_weights=EXCHANGE
+    )
     P, T, vf = 5e6, 300.0, 0.6
     g = _make_gcmc(tmp_path, [co2, ch4], pressure=P, temperature=T, void_fraction=vf)
 
@@ -158,10 +162,22 @@ def test_real_gas_mixture_excess_and_fugacities(tmp_path):
         assert g.excess_nmol[ads.name] == pytest.approx(expected, rel=1e-12)
 
     # Identical species split into two fractions must sum to pure excess_nmol
-    co2_1 = Adsorbate(name="CO2_1", structure=co2_atoms(), eos=CO2_EOS, mol_fraction=0.3, move_weights=EXCHANGE)
-    co2_2 = Adsorbate(name="CO2_2", structure=co2_atoms(), eos=CO2_EOS, mol_fraction=0.7, move_weights=EXCHANGE)
-    g_split = _make_gcmc(tmp_path / "split", [co2_1, co2_2], pressure=P, temperature=T, void_fraction=vf)
-    g_pure = _make_gcmc(tmp_path / "pure", [co2 := Adsorbate(name="CO2", structure=co2_atoms(), eos=CO2_EOS, move_weights=EXCHANGE)], pressure=P, temperature=T, void_fraction=vf)
+    co2_1 = Adsorbate(
+        name="CO2_1", structure=co2_atoms(), eos=CO2_EOS, mol_fraction=0.3, move_weights=EXCHANGE
+    )
+    co2_2 = Adsorbate(
+        name="CO2_2", structure=co2_atoms(), eos=CO2_EOS, mol_fraction=0.7, move_weights=EXCHANGE
+    )
+    g_split = _make_gcmc(
+        tmp_path / "split", [co2_1, co2_2], pressure=P, temperature=T, void_fraction=vf
+    )
+    g_pure = _make_gcmc(
+        tmp_path / "pure",
+        [co2 := Adsorbate(name="CO2", structure=co2_atoms(), eos=CO2_EOS, move_weights=EXCHANGE)],
+        pressure=P,
+        temperature=T,
+        void_fraction=vf,
+    )
     assert g_split.excess_nmol["CO2_1"] + g_split.excess_nmol["CO2_2"] == pytest.approx(
         g_pure.excess_nmol["CO2"], rel=1e-12
     )

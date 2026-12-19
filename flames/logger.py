@@ -447,9 +447,7 @@ Finishing GCMC simulation
             enthalpy = eq_results[f"enthalpy_{ads.name}_kJ_per_mol"]
             enthalpy_sd = eq_results[f"enthalpy_{ads.name}_sd_kJ_per_mol"]
 
-            excess_nmol = eq_results.get(
-                f"excess_nmol_{ads.name}", self.sim.excess_nmol[ads.name]
-            )
+            excess_nmol = eq_results.get(f"excess_nmol_{ads.name}", self.sim.excess_nmol[ads.name])
             avg_uptake_excess = avg_uptake - excess_nmol
 
             cf = self.sim.conv_factors

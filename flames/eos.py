@@ -379,8 +379,12 @@ class PengRobinsonMixtureEOS:
         phis: list[float] = []
         for idx in range(len(self.components)):
             b_ratio = b_i[idx] / b_mix
-            a_term = 2.0 * float(np.dot(self.mol_fractions, a_ij[idx])) / a_mix if a_mix > 0 else 0.0
-            ln_phi_i = b_ratio * (Z - 1.0) - np.log(Z - B) - prefactor * (a_term - b_ratio) * log_term
+            a_term = (
+                2.0 * float(np.dot(self.mol_fractions, a_ij[idx])) / a_mix if a_mix > 0 else 0.0
+            )
+            ln_phi_i = (
+                b_ratio * (Z - 1.0) - np.log(Z - B) - prefactor * (a_term - b_ratio) * log_term
+            )
             phis.append(float(np.exp(ln_phi_i)))
         return phis
 
@@ -423,11 +427,19 @@ class PengRobinsonMixtureEOS:
             pr_mask = [isinstance(c, PengRobinsonEOS) for c in self.components]
             pr_y_sum = sum(y for y, is_pr in zip(self.mol_fractions, pr_mask) if is_pr)
             tc_mix = (
-                sum(y * c.Tc for y, c, is_pr in zip(self.mol_fractions, self.components, pr_mask) if is_pr)
+                sum(
+                    y * c.Tc
+                    for y, c, is_pr in zip(self.mol_fractions, self.components, pr_mask)
+                    if is_pr
+                )
                 / pr_y_sum
             )
             pc_mix = (
-                sum(y * c.Pc for y, c, is_pr in zip(self.mol_fractions, self.components, pr_mask) if is_pr)
+                sum(
+                    y * c.Pc
+                    for y, c, is_pr in zip(self.mol_fractions, self.components, pr_mask)
+                    if is_pr
+                )
                 / pr_y_sum
             )
             if temperature > tc_mix and pressure > pc_mix:
@@ -476,7 +488,9 @@ class PengRobinsonMixtureEOS:
         molar_volume = self.R * temperature * Z / pressure
         return float(1.0 / molar_volume)
 
-    def get_component_bulk_molar_densities(self, temperature: float, pressure: float) -> list[float]:
+    def get_component_bulk_molar_densities(
+        self, temperature: float, pressure: float
+    ) -> list[float]:
         """Return bulk molar density ``y_i * rho_mix`` in mol/m^3 for each component."""
         rho_mix = self.get_bulk_phase_molar_density(temperature, pressure)
         return [float(y * rho_mix) for y in self.mol_fractions]
