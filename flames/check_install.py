@@ -24,6 +24,7 @@ import traceback
 OPTIONAL = {
     "mace": "mace",
     "uma": "fairchem.core",
+    "so3lr": "so3lr",
     "charges": "PACMANCharge",
     "torch": "torch",
 }

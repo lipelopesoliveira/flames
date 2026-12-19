@@ -25,11 +25,14 @@ class StripVirtualSites(Calculator):
         real = self.atoms.numbers != 0
         sub = self.atoms[real]
         sub.calc = self.inner
-        energy = sub.get_potential_energy()
-        self.results = {"energy": energy, "free_energy": energy}
+        # forces / stress first: the energy then comes from the same evaluation (an inner
+        # calculator may evaluate the energy alone more cheaply, but not all three in one call)
+        results = {}
         if "forces" in properties:
             forces = np.zeros((len(self.atoms), 3))
             forces[real] = sub.get_forces()
-            self.results["forces"] = forces
+            results["forces"] = forces
         if "stress" in properties:
-            self.results["stress"] = sub.get_stress()
+            results["stress"] = sub.get_stress()
+        energy = sub.get_potential_energy()
+        self.results = {"energy": energy, "free_energy": energy, **results}

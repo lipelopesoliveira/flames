@@ -9,6 +9,7 @@
 - A new faster overlap check for small molecules.
 - Configurational-bias Monte Carlo (CBMC) (`flames.cbmc.CBMCBias`) method for insertion and deletion movements in the system on `Widom`, `GCMC` and `TMMC` simulations. The current version works only with classical force fields.
 - Now there is an `species_weights` parameter to choose how often each component is moved. This will be used instead of the mole fractions to select the adsorbate for insertion/deletion/identity swap moves. This allows for extra-framework atoms, e.g., counterions, to be moved with a given frequency.
+- [SO3LR](https://github.com/general-molecular-simulations/so3lr) models (`flames.calculators.so3lr.so3lr_calculator`, `flames-gctmmc --model so3lr:so3lr-tauri-l`): neighbour list, energy, forces and stress in one compiled GPU function, array sizes that do not trigger a recompilation at every insertion or deletion, P3M electrostatics.
 
 ### Fixed 🐛
 
@@ -18,6 +19,7 @@
 - The data files in `flames/data` were not included in wheels.
 - `GCTMMC` converted the reference fugacity to Pa as if it were in eV/m³ (it is in eV/Å³), so `p_ref_pa` was too small by 10³⁰ and every reweighted isotherm was wrong; the same factor was in the partial fugacities written to the `GCMC` results. The sampling (acceptance rules, `C`, ln Pi) was not affected.
 - `StripVirtualSites` did not declare `forces` and `stress`, so MD with an MLFF from the command line (`flames-gctmmc --mode flex`) raised `PropertyNotImplementedError`.
+- `flames-gctmmc` printed the cell volume multiplied by 10³⁰.
 - Fix a bug in the `GCMC.identity_swap` method that caused the simulation to not follow detailed balance.
 - Now the labels of the state (structure and adsorbates) are saved in the trajectory (as an info of the system) file and loaded back into the `Atoms` object (as and atom array) when reading the trajectory. This is necessary for classical force fields calculations.
 
