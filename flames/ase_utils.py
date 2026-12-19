@@ -24,6 +24,8 @@ from ase.optimize.optimize import Optimizer
 from ase.spacegroup.symmetrize import check_symmetry
 from tqdm import tqdm
 
+from flames.calculators.so3lr import optimization_pair_list
+
 
 def crystalOptimization(
     atoms_in: Atoms,
@@ -187,7 +189,8 @@ def crystalOptimization(
         flush=True,
     )
 
-    converged = opt.run(fmax=fmax, steps=max_steps)
+    with optimization_pair_list(calculator, len(atoms)):
+        converged = opt.run(fmax=fmax, steps=max_steps)
 
     if trajectory_filename:
         traj.close()

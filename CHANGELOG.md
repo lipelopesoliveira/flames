@@ -9,6 +9,7 @@
 - A new faster overlap check for small molecules.
 - Configurational-bias Monte Carlo (CBMC) (`flames.cbmc.CBMCBias`) method for insertion and deletion movements in the system on `Widom`, `GCMC` and `TMMC` simulations. The current version works only with classical force fields.
 - Now there is an `species_weights` parameter to choose how often each component is moved. This will be used instead of the mole fractions to select the adsorbate for insertion/deletion/identity swap moves. This allows for extra-framework atoms, e.g., counterions, to be moved with a given frequency.
+- [SO3LR](https://github.com/general-molecular-simulations/so3lr) models (`flames.calculators.so3lr.so3lr_calculator`, `flames-gctmmc --model so3lr:so3lr-tauri-l`): neighbour list, energy, forces and stress in one compiled GPU function, array sizes that do not trigger a recompilation at every insertion or deletion, P3M electrostatics.
 
 ### Fixed 🐛
 

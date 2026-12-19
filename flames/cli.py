@@ -110,9 +110,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="'classical' (LJ + Ewald of --force-field), a MACE .model file, or a fairchem/UMA "
         "checkpoint (fairchem:<file>, or a file name starting with 'uma'); files are also "
         "looked up in $FLAMES_MODEL_DIR (/models in the Docker image), with or without "
-        "the .model/.pt extension",
+        "the .model/.pt extension; or a SO3LR model (so3lr:so3lr-tauri-m, so3lr:so3lr-tauri-l, "
+        "so3lr:<fine-tuned model directory>)",
     )
     m.add_argument("--device", default="cuda")
+    m.add_argument(
+        "--so3lr-lr-cutoff",
+        type=float,
+        default=12.0,
+        help="SO3LR: real-space cutoff of the long-range electrostatics and dispersion, A",
+    )
+    m.add_argument(
+        "--so3lr-kspace",
+        default="p3m",
+        choices=["p3m", "pme", "ewald", "none"],
+        help="SO3LR: reciprocal-space electrostatics (none: Coulomb sum truncated at the cutoff)",
+    )
     m.add_argument("--dtype", default="float32", choices=["float32", "float64"], help="MACE dtype")
     m.add_argument(
         "--mace-head", default=None, help="MACE head (multi-head models, e.g. r2scan+d4)"
@@ -233,6 +246,22 @@ def load_model(args, framework):
             )
             return mixing.SumCalculator([lj]), True
         return mixing.SumCalculator([lj, Ewald(cutoff=args.cutoff, precision=1e-6)]), True
+    if spec.startswith("so3lr:"):
+        from flames.calculators.so3lr import so3lr_calculator
+
+        cache = os.environ.get(
+            "FLAMES_XLA_CACHE", os.path.join(os.path.expanduser("~"), ".cache", "flames-xla")
+        )
+        precision = "mixed" if args.dtype == "float32" else "float64"
+        calc = so3lr_calculator(
+            model=spec.removeprefix("so3lr:"),
+            lr_cutoff=args.so3lr_lr_cutoff,
+            kspace_electrostatics=None if args.so3lr_kspace == "none" else args.so3lr_kspace,
+            precision=precision,
+            calculate_stress=args.mode == "flex",
+            cache_dir=cache,
+        )
+        return StripVirtualSites(calc), False
     fairchem = spec.startswith("fairchem:") or os.path.basename(spec).lower().startswith("uma")
     path = resolve_model_path(spec.removeprefix("fairchem:").removeprefix("mace:"))
     if fairchem:
