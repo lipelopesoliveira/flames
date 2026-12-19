@@ -23,6 +23,7 @@ import traceback
 
 OPTIONAL = {
     "mace": "mace",
+    "cueq": "cuequivariance_torch",
     "uma": "fairchem.core",
     "charges": "PACMANCharge",
     "torch": "torch",
@@ -37,6 +38,7 @@ def _version(module: str) -> str:
             "PACMANCharge": "PACMAN-charge",
             "fairchem.core": "fairchem-core",
             "mace": "mace-torch",
+            "cuequivariance_torch": "cuequivariance-torch",
         }
         return version(dist.get(module, module))
     except Exception:  # noqa: BLE001

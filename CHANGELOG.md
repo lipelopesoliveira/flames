@@ -24,6 +24,7 @@
 - Now the parameters `save_every` and `print_every` controls the frequency of saving and printing the simulation results, respectively. This change allows users to customize the output frequency according to their needs, providing greater flexibility in managing the simulation data.
 - Now the logger prints the tags, partial charges and labels of the framework and adsorbate atoms.
 - A faster overlap check for small molecules was implemented.
+- MACE models in `flames-gctmmc` use NVIDIA cuEquivariance kernels when they are installed (`--mace-cueq auto|on|off`, extras `cueq-cu12` / `cueq-cu13`; in Python `flames.calculators.mace.mace_calculator`): 2-3x faster with half the memory or less. The converted model is checked against the original when it is loaded. Checkpoints written with e3nn 0.4 are also converted correctly with e3nn >= 0.5.
 
 ### Documentation 📖
 

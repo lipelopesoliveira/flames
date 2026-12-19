@@ -180,6 +180,31 @@ mace-torch pins `e3nn==0.4.4`, fairchem-core needs `e3nn>=0.5`. MACE runs with e
 own configuration (identical energies, forces and charges for uMOF-MH / uMOF-POLAR), so the script
 installs mace-torch without that pin.
 
+### Faster MACE with cuEquivariance
+
+```bash
+pip install -e ".[mace,cueq-cu12]"      # or cueq-cu13: the CUDA version of torch
+EXTRAS=cueq-cu13 scripts/install_shared_env.sh
+```
+
+With these packages and an NVIDIA GPU, `flames-gctmmc` runs MACE and PolarMACE models with
+[cuEquivariance](https://github.com/NVIDIA/cuEquivariance) kernels (`--mace-cueq off` disables it,
+`on` requires it). In Python:
+
+```python
+from flames.calculators.mace import mace_calculator
+
+model = mace_calculator("uMOF-MH.model", head="r2scan+d4")   # cueq="auto"
+```
+
+| 478 atoms (KAUST-7 + 10 CO2), RTX 5080, float32 | e3nn | cuEquivariance |
+|---|---|---|
+| uMOF-MH | 97 ms, 4.0 GB | 30 ms, 1.2 GB |
+| uMOF-POLAR | 215 ms, 5.8 GB | 111 ms, 3.0 GB |
+
+The converted model is compared with the original on a small structure at start-up. If the forces
+differ, `auto` continues with e3nn and prints a warning, and `on` stops.
+
 ## Validation (`tests/`)
 
 | Test | Result |
@@ -188,6 +213,7 @@ installs mace-torch without that pin.
 | `test_gctmmc.py` | exact Poisson `ln Pi(N)` for an ideal gas, with CBMC in a non-uniform landscape, and for one component of an ideal mixture (plus `<N_other>`) |
 | `test_classical_speed.py` | single-molecule energies equal full energies; same-seed trajectories with and without them; fast overlap equals all minimum-image distances |
 | `test_mixtures_and_framework_updates.py` | ideal mixture: `<N_i> = beta V f_i` |
+| `test_mace_calculator.py` | choice of the cuEquivariance backend; uMOF-MH / uMOF-POLAR energies and forces with and without it (CUDA, `FLAMES_MODEL_DIR`) |
 | `test_mlff_models.py` | uMOF-MH / uMOF-POLAR / UMA-S energies, forces, charges against stored references (`FLAMES_MODEL_DIR`) |
 
 On KAUST-7 with the classical UFF/TraPPE model, GC-TMMC (8 merged windows) gives 38.9 CO2 per 3x3x4
