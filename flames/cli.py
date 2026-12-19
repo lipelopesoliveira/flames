@@ -405,7 +405,7 @@ def gctmmc_main(argv=None) -> int:
         **tkw,
     )
     print(
-        f"{len(sim.framework)} framework atoms, V = {sim.V * 1e30:.0f} A^3, T = {args.temperature} K, "
+        f"{len(sim.framework)} framework atoms, V = {sim.V:.0f} A^3, T = {args.temperature} K, "
         f"P({ads[0].name}) = {args.pressure:g} Pa"
         + "".join(f", P({a.name}) = {p:g} Pa" for a, (_, p, _) in zip(ads[1:], others)),
         flush=True,
