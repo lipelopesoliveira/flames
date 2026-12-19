@@ -61,6 +61,7 @@ def test_ideal_gas_poisson(toy_framework, tmp_path):
     assert g.phase == "TMMC"
     lam_exact = g.beta * g.V * g.fugacities["CO2"]
     _poisson_check(g, np.log(lam_exact), 0.12)
+    assert g.p_ref_pa == pytest.approx(pressure * g.fugacity_coeff)
     iso = g.isotherm([g.p_ref_pa])[0]
     assert iso["N"] == pytest.approx(lam_exact, rel=0.15)
 

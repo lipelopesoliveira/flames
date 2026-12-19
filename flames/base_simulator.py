@@ -231,7 +231,7 @@ class BaseSimulator:
 
         self.fugacity = self.P * units.Pascal
 
-        # Partial fugacities f_i = y_i P phi_i of every component (eV / m^3). The insertion /
+        # Partial fugacities f_i = y_i P phi_i of every component (eV / A^3). The insertion /
         # deletion rules of component i must use f_i (the total P phi would treat every
         # component as pure at the total pressure).
         # `fugacity_coeff` may be a float or {name: phi_i}.
