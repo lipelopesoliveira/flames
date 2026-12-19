@@ -117,6 +117,12 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument(
         "--mace-head", default=None, help="MACE head (multi-head models, e.g. r2scan+d4)"
     )
+    m.add_argument(
+        "--mace-cueq",
+        default="auto",
+        choices=["auto", "on", "off"],
+        help="MACE with cuEquivariance kernels (same energies, faster): auto = if installed and on CUDA",
+    )
     m.add_argument("--uma-task", default="odac", help="fairchem/UMA task name")
     m.add_argument(
         "--cutoff", type=float, default=12.8, help="classical model / CBMC bias cutoff, A"
@@ -241,25 +247,12 @@ def load_model(args, framework):
 
         unit = load_predict_unit(path, inference_settings="default", device=args.device)
         return StripVirtualSites(FAIRChemCalculator(unit, task_name=args.uma_task)), False
-    from mace.calculators import MACECalculator
+    from flames.calculators.mace import mace_calculator
 
-    from flames.calculators.e3nn_compat import load_mace_model
-
-    mdl = load_mace_model(path, map_location=args.device)  # also with e3nn >= 0.5 (shared UMA env)
-    kw = {"head": args.mace_head} if args.mace_head else {}
-    model_type = "PolarMACE" if type(mdl).__name__ == "PolarMACE" else "MACE"
-    return (
-        StripVirtualSites(
-            MACECalculator(
-                models=mdl,
-                device=args.device,
-                default_dtype=args.dtype,
-                model_type=model_type,
-                **kw,
-            )
-        ),
-        False,
+    calc = mace_calculator(
+        path, device=args.device, dtype=args.dtype, head=args.mace_head, cueq=args.mace_cueq
     )
+    return StripVirtualSites(calc), False
 
 
 def parse_co_adsorbate(spec: str):
