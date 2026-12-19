@@ -167,6 +167,36 @@ Models are given as files or by name from `$FLAMES_MODEL_DIR`; `flames-gctmmc --
 option (CBMC trials, `--approve-zero-charge-cbmc=True`, `--framework-charges q.npy`, Wang-Landau and
 TMMC settings, `--init-from`, `--restart`).
 
+## SO3LR models
+
+[SO3LR](https://github.com/general-molecular-simulations/so3lr) (JAX) needs Python >= 3.12 and is
+not on PyPI. Its code is under the MIT License, but the weights of the `so3lr-tauri-*` models are
+under CC BY-NC 4.0: **non-commercial use only**, including models fine-tuned from them.
+
+```bash
+git clone https://github.com/general-molecular-simulations/so3lr.git && cd so3lr
+uv sync --locked --extra cuda12 && . .venv/bin/activate
+uv pip install -e /path/to/flames
+flames-gctmmc --framework KAUST-7.cif --adsorbate CO2 --pressure 40 --temperature 298 \
+    --model so3lr:so3lr-tauri-l --n-max 10 --steps 25000 --out co2_so3lr
+```
+
+```python
+from flames.calculators.so3lr import so3lr_calculator
+
+model = so3lr_calculator("so3lr-tauri-l", cache_dir="~/.cache/flames-xla")
+```
+
+- **Electrostatics**: P3M by default (`--so3lr-kspace`). With the Coulomb sum truncated at 12 A
+  (`none`), CO2 in KAUST-7 is overbound by about 7 kJ/mol. Use `pme` for NPT MD: the stress of
+  SO3LR's P3M is off by tens of bar.
+- **Compilation**: JAX compiles once per number of atoms (a few seconds each). The command line
+  keeps the compiled code in `$FLAMES_XLA_CACHE` (default `~/.cache/flames-xla`) for later runs.
+  `flames.calculators.so3lr.warmup` compiles a range of loadings in advance.
+- **Matrix products** run in full float32 (`matmul_precision="highest"`). In JAX's default mode on
+  an RTX 5080, the energy of one configuration of 112 atoms changed by 9 meV (mixed precision) from
+  call to call.
+
 ## Installation
 
 ```bash
@@ -210,6 +240,7 @@ differ, `auto` continues with e3nn and prints a warning, and `on` stops.
 | Test | Result |
 |---|---|
 | `test_cbmc.py` | non-interacting guests in the bias landscape `U` with model energy `U` and `0.5 U`: `<N> = beta V f <exp(-beta U)>` (without the Rosenbluth correction 13.1 instead of 3.0) |
+| `test_so3lr.py` | energies, forces and stress against SO3LR's own calculator and finite differences; skipped without `so3lr` |
 | `test_gctmmc.py` | exact Poisson `ln Pi(N)` for an ideal gas, with CBMC in a non-uniform landscape, and for one component of an ideal mixture (plus `<N_other>`) |
 | `test_classical_speed.py` | single-molecule energies equal full energies; same-seed trajectories with and without them; fast overlap equals all minimum-image distances |
 | `test_mixtures_and_framework_updates.py` | ideal mixture: `<N_i> = beta V f_i` |

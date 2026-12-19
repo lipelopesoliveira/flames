@@ -25,6 +25,7 @@ OPTIONAL = {
     "mace": "mace",
     "cueq": "cuequivariance_torch",
     "uma": "fairchem.core",
+    "so3lr": "so3lr",
     "charges": "PACMANCharge",
     "torch": "torch",
 }
