@@ -23,6 +23,7 @@ from flames.ase_utils import (
     nVT_Langevin,
     nVT_NoseHoover,
 )
+from flames.eos import BaseEOS, PengRobinsonMixtureEOS
 from flames.logger import BaseLogger
 from flames.md import run_md_simulation
 from flames.utilities import (
@@ -112,10 +113,16 @@ class BaseSimulator:
     :type debug: bool, optional
 
     :param fugacity_coeff:
-        Fugacity coefficient to correct the pressure. Default is ``1.0``.
-        A dict ``{name: phi_i}`` gives one coefficient per component of a mixture.
-        Only used if ``criticalTemperature``, ``criticalPressure``, and ``acentricFactor`` are not provided.
-    :type fugacity_coeff: float or dict, optional
+        Fugacity coefficient to correct the pressure. Default is ``None``, which computes
+        ``phi_i`` from the adsorbates' Equation of State (via :class:`PengRobinsonMixtureEOS`,
+        reducing to ``1.0`` for ideal-gas ``BaseEOS``). Pass a float or a dict ``{name: phi_i}``
+        to override EOS values explicitly.
+    :type fugacity_coeff: float or dict or None, optional
+
+    :param void_fraction:
+        Helium void fraction of the framework (non-negative, typically in ``[0, 1]``).
+        Used to compute excess adsorption uptake. Default is ``0.0``.
+    :type void_fraction: float, optional
 
     :param species_weights:
         Probability of choosing each adsorbate for a move, ``{name: weight}`` (normalised). Default
@@ -157,19 +164,22 @@ class BaseSimulator:
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
-        fugacity_coeff: float | dict = 1.0,
+        fugacity_coeff: float | dict[str, float] | None = None,
         species_weights: dict | None = None,
-        void_fraction: float = 1.0,
+        void_fraction: float = 0.0,
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
         automatic_supercell: bool = True,
     ):
 
+        if void_fraction < 0:
+            raise ValueError(f"void_fraction must be non-negative, got {void_fraction}.")
+
         self.random_seed = random_seed if random_seed is not None else np.random.randint(1, 1000000)
         self.rnd_generator = np.random.default_rng(self.random_seed)
         self.cutoff = cutoff_radius
         self.automatic_supercell = automatic_supercell
-        self.void_fraction = void_fraction
+        self.void_fraction = float(void_fraction)
 
         # -- General definitions for output --
         if output_folder is not None:
@@ -223,22 +233,54 @@ class BaseSimulator:
         self.T = temperature
         self.P = pressure
 
-        self.fugacity_coeff = fugacity_coeff
+        # Multi-component Peng-Robinson EOS (reduces to pure PR or ideal gas automatically)
+        self.mixture_eos = PengRobinsonMixtureEOS(
+            components=[
+                (
+                    adsorbate.eos
+                    if adsorbate.eos is not None
+                    else BaseEOS(molar_mass=adsorbate.molar_mass)
+                )
+                for adsorbate in self.adsorbates
+            ],
+            mol_fractions=[adsorbate.mol_fraction for adsorbate in self.adsorbates],
+        )
+
+        eos_phis = dict(
+            zip(
+                [ads.name for ads in self.adsorbates],
+                self.mixture_eos.get_fugacity_coefficients(self.T, self.P),
+            )
+        )
+
+        self.fugacity_coeff: float | dict[str, float]
+        if fugacity_coeff is None:
+            if len(self.adsorbates) == 1:
+                self.fugacity_coeff = float(eos_phis[self.adsorbates[0].name])
+            else:
+                self.fugacity_coeff = eos_phis
+        elif isinstance(fugacity_coeff, dict):
+            self.fugacity_coeff = {
+                ads.name: float(fugacity_coeff.get(ads.name, eos_phis[ads.name]))
+                for ads in self.adsorbates
+            }
+        else:
+            self.fugacity_coeff = float(fugacity_coeff)
+
         self.species_weights = species_weights
 
         # Fugacity from Pa (J/m^3) to eV / Angs^3
-        self.fugacity_coeff if not isinstance(self.fugacity_coeff, dict) else 1.0
-
-        self.fugacity = self.P * units.Pascal
+        phi_scalar = self.fugacity_coeff if not isinstance(self.fugacity_coeff, dict) else 1.0
+        self.fugacity = (self.P * phi_scalar) * units.Pascal
 
         # Partial fugacities f_i = y_i P phi_i of every component (eV / A^3). The insertion /
         # deletion rules of component i must use f_i (the total P phi would treat every
         # component as pure at the total pressure).
-        # `fugacity_coeff` may be a float or {name: phi_i}.
+        # `fugacity_coeff` may be None (from EOS), a float, or {name: phi_i}.
         self.fugacities = {}
         for adsorbate in self.adsorbates:
             phi = (
-                self.fugacity_coeff.get(adsorbate.name, 1.0)
+                self.fugacity_coeff[adsorbate.name]
                 if isinstance(self.fugacity_coeff, dict)
                 else self.fugacity_coeff
             )
@@ -315,6 +357,39 @@ class BaseSimulator:
         }
 
         return conv_factors
+
+    def _compute_excess_nmol(self, volume: float) -> dict[str, float]:
+        """
+        Compute the number of bulk-phase molecules of each adsorbate that would occupy
+        the accessible pore volume ``volume * self.void_fraction`` at ``(self.T, self.P)``.
+
+        Parameters
+        ----------
+        volume : float
+            Simulation cell volume in Angstrom^3.
+
+        Returns
+        -------
+        dict[str, float]
+            Mapping from adsorbate name to bulk-phase molecule count in the simulation box.
+        """
+        if self.void_fraction == 0.0 or self.P == 0.0:
+            return {adsorbate.name: 0.0 for adsorbate in self.adsorbates}
+
+        molar_densities = self.mixture_eos.get_component_bulk_molar_densities(self.T, self.P)
+        volume_m3 = volume / (units.m**3)
+        return {
+            adsorbate.name: float(rho * units.mol * volume_m3 * self.void_fraction)
+            for adsorbate, rho in zip(self.adsorbates, molar_densities)
+        }
+
+    @property
+    def excess_nmol(self) -> dict[str, float]:
+        """
+        Number of bulk-phase molecules of each adsorbate in the accessible pore volume
+        of the current simulation box (``self.V * self.void_fraction``).
+        """
+        return self._compute_excess_nmol(self.V)
 
     def _save_trajectory(self, atoms: ase.Atoms | None = None) -> None:
         """
