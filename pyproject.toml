@@ -53,6 +53,9 @@ flames-check = "flames.check_install:main"
 charges = ["PACMAN-charge>=1.4.2", "requests"]
 # MACE models alone (the uMOF models need mace-torch >= 0.3.16, uMOF-POLAR also graph_longrange 0.4.0)
 mace = ["mace-torch>=0.3.12"]
+# cuEquivariance kernels for MACE on NVIDIA GPUs (flames.calculators.mace); as the CUDA version of torch
+cueq-cu12 = ["cuequivariance", "cuequivariance-torch", "cuequivariance-ops-torch-cu12"]
+cueq-cu13 = ["cuequivariance", "cuequivariance-torch", "cuequivariance-ops-torch-cu13"]
 # UMA / fairchem models
 uma = ["fairchem-core>=2.2"]
 # MACE and UMA in one environment: mace-torch pins e3nn==0.4.4, fairchem needs e3nn>=0.5. MACE runs
