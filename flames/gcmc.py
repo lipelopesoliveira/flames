@@ -677,7 +677,7 @@ class GCMC(BaseSimulator):
                     else None
                 ),
                 "partial_fugacities_Pa": {
-                    name: f * units.eV / units.J for name, f in self.fugacities.items()
+                    name: f / units.Pascal for name, f in self.fugacities.items()
                 },
                 "move_weights": {ads.name: ads.move_weights.__dict__ for ads in self.adsorbates},
                 "mol_fractions": self.mol_fractions,
