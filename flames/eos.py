@@ -10,8 +10,22 @@ from numpy.typing import NDArray
 
 class BaseEOS(ABC):
     """
-    Abstract base class for Equations of State.
-    Contains generic thermodynamic properties and relationships.
+    Abstract base class for Equations of State (EOS).
+
+    Provides generic thermodynamic property calculations and defaults to
+    ideal-gas behavior (``Z = 1``, ``phi = 1``). Subclasses should override
+    :meth:`get_stable_phase_properties` to implement real-fluid models.
+
+    Parameters
+    ----------
+    molar_mass : float, default=1.0
+        Molar mass of the substance in g/mol. Must be strictly positive.
+    Tc : float, default=1.0
+        Critical temperature in K.
+    Pc : float, default=1.0
+        Critical pressure in Pa.
+    omega : float, default=1.0
+        Acentric factor (dimensionless).
     """
 
     def __init__(
@@ -21,119 +35,197 @@ class BaseEOS(ABC):
         Pc: float = 1.0,
         omega: float = 1.0,
     ) -> None:
-        """Initialize the base EOS with a molar mass.
-        Parameters:
-        -----------
-        molar_mass (float): Molar mass of the substance (g/mol).
-        """
-        self._molar_mass = molar_mass
+        self.molar_mass = molar_mass
         self.Tc = Tc
         self.Pc = Pc
         self.omega = omega
 
-        # Universal gas constant in J/(mol*K)
-        self.R = units.kB / units.J * units.mol
-
-    def get_stable_phase_properties(
-        self, temperature: float, pressure: float
-    ) -> tuple[float, float, str]:
-        """
-        Returns the compressibility (Z), fugacity coefficient (phi), and phase name of the stable phase.
-        This method should be implemented by subclasses to provide specific EOS calculations.
-        """
-        return 1, 1, "Ideal Gas"  # Default implementation for ideal gas behavior
-
-    def get_compressibility(self, temperature: float, pressure: float) -> float:
-        """Calculate the compressibility factor Z for the thermodynamically stable phase."""
-        Z, _, _ = self.get_stable_phase_properties(temperature, pressure)
-        return Z
+        # Universal gas constant in J/(mol*K) derived from ase.units
+        self.R: float = float(units.kB / units.J * units.mol)
 
     @property
     def molar_mass(self) -> float:
+        """Molar mass of the substance in g/mol."""
         return self._molar_mass
 
     @molar_mass.setter
     def molar_mass(self, value: float) -> None:
         if value <= 0:
             raise ValueError("Molar mass must be greater than zero.")
-        self._molar_mass = value
+        self._molar_mass = float(value)
+
+    @staticmethod
+    def _validate_state(temperature: float, pressure: float) -> None:
+        """Validate that temperature is positive and pressure is non-negative."""
+        if temperature <= 0:
+            raise ValueError(f"Temperature must be positive, got {temperature} K.")
+        if pressure < 0:
+            raise ValueError(f"Pressure must be non-negative, got {pressure} Pa.")
+
+    def get_stable_phase_properties(
+        self,
+        temperature: float,
+        pressure: float,
+    ) -> tuple[float, float, str]:
+        """
+        Return the compressibility factor, fugacity coefficient, and phase label
+        for the thermodynamically stable phase.
+
+        Defaults to ideal-gas behavior. Subclasses should override this method.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K. Must be strictly positive.
+        pressure : float
+            Pressure in Pa. Must be non-negative.
+
+        Returns
+        -------
+        Z : float
+            Compressibility factor (dimensionless).
+        phi : float
+            Fugacity coefficient (dimensionless).
+        phase : str
+            Description of the thermodynamically stable phase.
+
+        Raises
+        ------
+        ValueError
+            If ``temperature <= 0`` or ``pressure < 0``.
+        """
+        self._validate_state(temperature, pressure)
+        return 1.0, 1.0, "Ideal Gas"
+
+    def get_compressibility(self, temperature: float, pressure: float) -> float:
+        """
+        Calculate the compressibility factor ``Z`` for the stable phase.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        Z : float
+            Compressibility factor (dimensionless).
+        """
+        Z, _, _ = self.get_stable_phase_properties(temperature, pressure)
+        return Z
 
     def get_fugacity_coefficient(self, temperature: float, pressure: float) -> float:
-        """Calculate the fugacity coefficient phi for the thermodynamically stable phase."""
+        """
+        Calculate the fugacity coefficient ``phi`` for the stable phase.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        phi : float
+            Fugacity coefficient (dimensionless).
+        """
         _, phi, _ = self.get_stable_phase_properties(temperature, pressure)
         return phi
 
     def get_phase_state(self, temperature: float, pressure: float) -> str:
-        """Returns a string indicating the current thermodynamically stable phase."""
+        """
+        Return the thermodynamically stable phase description.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        phase : str
+            One of:
+            - ``"Ideal Gas"``
+            - ``"Fluid is supercritical"``
+            - ``"Fluid is a vapour"``
+            - ``"Fluid is a liquid"``
+            - ``"Vapour=stable, Liquid=metastable"``
+            - ``"Liquid=stable, Vapour=metastable"``
+            - ``"Vapor-Liquid Equilibrium"``
+        """
         _, _, phase = self.get_stable_phase_properties(temperature, pressure)
         return phase
 
-    def get_bulk_phase_density(self, temperature: float, pressure: float) -> float:
-        """
-        Calculate the bulk phase density using the compressibility factor.
-
-        Parameters:
-        -----------
-        temperature (float):
-            Temperature in Kelvin.
-        pressure (float):
-            Pressure in Pascals.
-
-        Returns:
-        --------
-        density (float):
-            Bulk phase density in kg/m^3
-        """
-        Z = self.get_compressibility(temperature, pressure)
-        molar_volume = self.R * temperature * Z / pressure if pressure != 0 else float("inf")
-
-        density = 1e-3 * self.molar_mass / molar_volume
-        return float(density)
-
     def get_bulk_phase_molar_density(self, temperature: float, pressure: float) -> float:
         """
-        Calculate the equivalent bulk phase molar density.
+        Calculate the bulk phase molar density ``P / (Z * R * T)``.
 
-        Parameters:
-        -----------
-        temperature (float):
-            Temperature in Kelvin.
-        pressure (float):
-            Pressure in Pascals.
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
 
-        Returns:
-        --------
-        molar_density (float):
-            Bulk phase molar density in mol/m^3
-
+        Returns
+        -------
+        molar_density : float
+            Bulk phase molar density in mol/m^3.
         """
         Z = self.get_compressibility(temperature, pressure)
-        molar_volume = self.R * temperature * Z / pressure if pressure != 0 else float("inf")
+        if pressure == 0.0:
+            return 0.0
+        molar_volume = self.R * temperature * Z / pressure
+        return float(1.0 / molar_volume)
 
-        molar_density = 1 / molar_volume
-        return float(molar_density)
+    def get_bulk_phase_density(self, temperature: float, pressure: float) -> float:
+        """
+        Calculate the bulk phase mass density.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        density : float
+            Bulk phase mass density in kg/m^3.
+        """
+        molar_density = self.get_bulk_phase_molar_density(temperature, pressure)
+        # Convert molar_mass from g/mol to kg/mol via 1e-3
+        return float(1e-3 * self.molar_mass * molar_density)
 
 
 class PengRobinsonEOS(BaseEOS):
     """
-    Peng-Robinson Equation of State implementation.
+    Single-component Peng-Robinson Equation of State.
 
-    This class calculates the compressibility factor and fugacity coefficient
-    based on the Peng-Robinson EOS, which is widely used for corrections to
-    real gas behavior.
+    Calculates compressibility factors, fugacity coefficients, phase stability,
+    and bulk densities for real fluids using the Peng-Robinson (1976) cubic EOS.
 
-    Attributes:
-        Tc (float): Critical temperature of the substance (K).
-        Pc (float): Critical pressure of the substance (Pa).
-        omega (float): Acentric factor of the substance.
-        molar_mass (float): Molar mass of the substance (g/mol).
+    Parameters
+    ----------
+    criticalTemperature : float
+        Critical temperature ``Tc`` in K. Must be strictly positive.
+    criticalPressure : float
+        Critical pressure ``Pc`` in Pa. Must be strictly positive.
+    acentricFactor : float
+        Pitzer acentric factor ``omega`` (dimensionless).
+    *args, **kwargs
+        Additional arguments forwarded to :class:`BaseEOS` (e.g., ``molar_mass`` in g/mol).
 
-    Methods:
-        get_compressibility(): Calculates the compressibility factor Z.
-        get_fugacity_coefficient(): Calculates the fugacity coefficient phi.
-        get_bulk_phase_density(): Calculates the bulk phase density (kg/m^3).
-        get_bulk_phase_molar_density(): Calculates the bulk phase molar density (mol/m^3).
-
+    Raises
+    ------
+    ValueError
+        If ``criticalTemperature <= 0`` or ``criticalPressure <= 0``.
     """
 
     def __init__(
@@ -144,21 +236,29 @@ class PengRobinsonEOS(BaseEOS):
         *args,
         **kwargs,
     ) -> None:
+        if criticalTemperature <= 0:
+            raise ValueError(f"Critical temperature must be positive, got {criticalTemperature} K.")
+        if criticalPressure <= 0:
+            raise ValueError(f"Critical pressure must be positive, got {criticalPressure} Pa.")
+
         super().__init__(*args, **kwargs)
 
-        self.Tc = criticalTemperature
-        self.Pc = criticalPressure
-        self.omega = acentricFactor
+        self.Tc = float(criticalTemperature)
+        self.Pc = float(criticalPressure)
+        self.omega = float(acentricFactor)
 
-        # Peng-Robinson specific constants calculation
-        nc = (1 + (4 - np.sqrt(8)) ** (1 / 3) + (4 + np.sqrt(8)) ** (1 / 3)) ** (-1)
-        self.omega_a = (8 + 40 * nc) / (49 - 37 * nc)
-        self.omega_b = nc / (3 + nc)
+        # Peng-Robinson dimensionless constants
+        nc = (1.0 + (4.0 - np.sqrt(8.0)) ** (1.0 / 3.0) + (4.0 + np.sqrt(8.0)) ** (1.0 / 3.0)) ** (
+            -1.0
+        )
+        self.omega_a: float = float((8.0 + 40.0 * nc) / (49.0 - 37.0 * nc))
+        self.omega_b: float = float(nc / (3.0 + nc))
 
-        self.a = self.omega_a * self.R**2 * self.Tc**2 / self.Pc
-        self.b = self.omega_b * self.R * self.Tc / self.Pc
+        # Attraction parameter a [Pa * m^6 / mol^2] and covolume b [m^3 / mol]
+        self.a: float = self.omega_a * self.R**2 * self.Tc**2 / self.Pc
+        self.b: float = self.omega_b * self.R * self.Tc / self.Pc
 
-        self.kappa = 0.37464 + 1.54226 * self.omega - 0.26992 * self.omega**2
+        self.kappa: float = 0.37464 + 1.54226 * self.omega - 0.26992 * self.omega**2
 
     def __repr__(self) -> str:
         return (
@@ -169,10 +269,10 @@ class PengRobinsonEOS(BaseEOS):
     def __str__(self) -> str:
         return (
             f"Peng-Robinson EOS with Tc={self.Tc} K, Pc={self.Pc} Pa, "
-            f"omega={self.omega}, molar mass={self.molar_mass} kg/mol"
+            f"omega={self.omega}, molar mass={self.molar_mass} g/mol"
         )
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, PengRobinsonEOS):
             return NotImplemented
         return (
@@ -183,26 +283,84 @@ class PengRobinsonEOS(BaseEOS):
         )
 
     def reducedTemperature(self, temperature: float) -> float:
+        """
+        Calculate the reduced temperature ``T_r = T / Tc``.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+
+        Returns
+        -------
+        Tr : float
+            Reduced temperature (dimensionless).
+        """
         return temperature / self.Tc
 
     def alpha(self, temperature: float) -> float:
-        """Calculate the temperature-dependent alpha parameter for the PR EOS."""
-        return (1 + self.kappa * (1 - np.sqrt(self.reducedTemperature(temperature)))) ** 2
+        """
+        Calculate the temperature-dependent Peng-Robinson ``alpha(T)`` function.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+
+        Returns
+        -------
+        alpha : float
+            Dimensionless temperature correction factor for the attraction parameter.
+        """
+        return float(
+            (1.0 + self.kappa * (1.0 - np.sqrt(self.reducedTemperature(temperature)))) ** 2
+        )
 
     def calculate_eos_parameters(self, temperature: float, pressure: float) -> tuple[float, float]:
-        """Calculate parameters A and B for the PR EOS."""
+        """
+        Calculate the dimensionless cubic EOS parameters ``A`` and ``B``.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        A : float
+            Dimensionless attraction parameter ``a * alpha(T) * P / (R^2 * T^2)``.
+        B : float
+            Dimensionless covolume parameter ``b * P / (R * T)``.
+        """
         A = self.a * self.alpha(temperature) * pressure / (self.R**2 * temperature**2)
         B = self.b * pressure / (self.R * temperature)
-        return A, B
+        return float(A), float(B)
 
     def _calculate_phi_for_z(self, Z: float, A: float, B: float) -> float:
-        """Helper method to calculate fugacity coefficient for a specific Z root."""
+        """
+        Calculate the fugacity coefficient ``phi`` for a given compressibility root ``Z``.
+
+        Parameters
+        ----------
+        Z : float
+            Compressibility factor root (must satisfy ``Z > B``).
+        A : float
+            Dimensionless attraction parameter.
+        B : float
+            Dimensionless covolume parameter.
+
+        Returns
+        -------
+        phi : float
+            Fugacity coefficient (dimensionless).
+        """
+        sqrt2 = np.sqrt(2.0)
         ln_phi = (
-            (Z - 1)
+            (Z - 1.0)
             - np.log(Z - B)
-            - A
-            / (2 * np.sqrt(2) * B)
-            * np.log((Z + (1 + np.sqrt(2)) * B) / (Z + (1 - np.sqrt(2)) * B))
+            - (A / (2.0 * sqrt2 * B)) * np.log((Z + (1.0 + sqrt2) * B) / (Z + (1.0 - sqrt2) * B))
         )
         return float(np.exp(ln_phi))
 
@@ -210,66 +368,68 @@ class PengRobinsonEOS(BaseEOS):
         self, temperature: float, pressure: float
     ) -> tuple[float, float, str]:
         """
-        Finds all physical roots of the PR cubic equation and determines the stable phase.
-        Returns:
-        --------
-        Z (float): Compressibility factor of the stable phase.
-        phi (float): Fugacity coefficient of the stable phase.
-        phase (str): Description of the stable phase. Can be:
-            - "Fluid is supercritical"
-            - "Fluid is a vapour"
-            - "Fluid is a liquid"
-            - "Vapour=stable, Liquid=metastable"
-            - "Liquid=stable, Vapour=metastable"
-            - "Vapor-Liquid Equilibrium"
+        Solve the Peng-Robinson cubic equation and determine the stable phase.
+
+        Finds all real physical roots (``Z > B``). When multiple roots exist,
+        the thermodynamically stable phase is selected as the root with the
+        lowest fugacity coefficient (lowest molar Gibbs energy).
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K. Must be strictly positive.
+        pressure : float
+            Pressure in Pa. Must be non-negative.
+
+        Returns
+        -------
+        Z : float
+            Compressibility factor of the stable phase (dimensionless).
+        phi : float
+            Fugacity coefficient of the stable phase (dimensionless).
+        phase : str
+            Description of the stable phase.
+
+        Raises
+        ------
+        ValueError
+            If ``temperature <= 0``, ``pressure < 0``, or no physical roots
+            (``Z > B``) are found.
         """
-        if pressure < 0:
-            raise ValueError("Pressure must be non-negative.")
+        self._validate_state(temperature, pressure)
         if pressure == 0.0:
             return 1.0, 1.0, "Ideal Gas"
 
         A, B = self.calculate_eos_parameters(temperature, pressure)
-        coefficients = [1, -(1 - B), (A - 2 * B - 3 * B**2), -(A * B - B**2 - B**3)]
+        coefficients = [1.0, -(1.0 - B), (A - 2.0 * B - 3.0 * B**2), -(A * B - B**2 - B**3)]
 
-        # Calculate all roots
         roots = np.roots(coefficients)
-
-        # Filter for real roots
-        real_roots = roots[np.isclose(roots.imag, 0)].real
-
-        # Filter for physical roots (compressibility must be greater than excluded volume B)
+        real_roots = roots[np.isclose(roots.imag, 0.0)].real
         physical_roots = np.sort(real_roots[real_roots > B])
 
         if len(physical_roots) == 0:
             raise ValueError("No physical roots (Z > B) found for given conditions.")
 
-        elif len(physical_roots) == 1:
-            # Single phase region
+        if len(physical_roots) == 1:
             Z = float(physical_roots[0])
             phi = self._calculate_phi_for_z(Z, A, B)
 
-            # Classify the single phase based on critical point
-            if temperature > self.Tc and pressure > self.Pc:
+            if temperature >= self.Tc and pressure >= self.Pc:
                 phase = "Fluid is supercritical"
-            elif temperature < self.Tc and pressure < self.Pc:
+            elif pressure < self.Pc:
                 phase = "Fluid is a vapour"
             else:
                 phase = "Fluid is a liquid"
 
-        # Two-phase region (2 or 3 real roots)
-        # If 3 real roots, the middle root is non-physical and
-        # usually filtered/ignored by taking min/max
-        elif len(physical_roots) == 2 or len(physical_roots) == 3:
-            Z_liquid = float(physical_roots[0])  # Smallest root
-            Z_vapour = float(physical_roots[-1])  # Largest root
+        elif len(physical_roots) in (2, 3):
+            Z_liquid = float(physical_roots[0])
+            Z_vapour = float(physical_roots[-1])
 
             phi_liquid = self._calculate_phi_for_z(Z_liquid, A, B)
             phi_vapor = self._calculate_phi_for_z(Z_vapour, A, B)
 
-            # The most stable phase has the lowest fugacity coefficient
             if np.isclose(phi_vapor, phi_liquid, rtol=1e-5):
                 Z, phi, phase = Z_vapour, phi_vapor, "Vapor-Liquid Equilibrium"
-
             elif phi_vapor < phi_liquid:
                 Z, phi, phase = Z_vapour, phi_vapor, "Vapour=stable, Liquid=metastable"
             else:
@@ -277,7 +437,7 @@ class PengRobinsonEOS(BaseEOS):
 
         else:
             raise ValueError(
-                "Unexpected number of physical roots found. Check EOS parameters."
+                "Unexpected number of physical roots found. Check EOS parameters. "
                 f"Number of physical roots: {len(physical_roots)}"
             )
 
@@ -298,10 +458,16 @@ class PengRobinsonMixtureEOS:
         Equation of state object for each component in the mixture.
         Components using :class:`BaseEOS` (ideal gas) contribute ``a_i = 0, b_i = 0``.
     mol_fractions : Sequence[float] | NDArray[np.float64]
-        Bulk gas-phase mole fractions ``y_i`` for each component (must sum to 1).
+        Bulk mole fractions ``y_i`` for each component (must be non-negative and sum to 1).
     binary_interaction_params : NDArray[np.float64] | None, optional
-        Symmetric matrix of binary interaction parameters ``k_ij`` with zeros on the
-        diagonal. Defaults to all zeros.
+        Symmetric ``(n, n)`` matrix of binary interaction parameters ``k_ij`` with
+        zeros on the diagonal. Defaults to an all-zero matrix.
+
+    Raises
+    ------
+    ValueError
+        If ``components`` is empty, lengths do not match, mole fractions are invalid,
+        or ``binary_interaction_params`` is not symmetric with a zero diagonal.
     """
 
     def __init__(
@@ -333,6 +499,12 @@ class PengRobinsonMixtureEOS:
                 raise ValueError(
                     f"binary_interaction_params must have shape {(n, n)}, got {k_ij.shape}."
                 )
+            if not np.allclose(k_ij, k_ij.T):
+                raise ValueError("binary_interaction_params (k_ij) must be symmetric.")
+            if not np.allclose(np.diag(k_ij), 0.0):
+                raise ValueError(
+                    "binary_interaction_params (k_ij) must have zeros on the diagonal."
+                )
 
         self.components: list[BaseEOS] = list(components)
         self.mol_fractions: NDArray[np.float64] = y
@@ -340,7 +512,23 @@ class PengRobinsonMixtureEOS:
         self.R: float = float(units.kB / units.J * units.mol)
 
     def _component_ab(self, temperature: float) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
-        """Return pure-component a_i(T) and b_i arrays (zeros for ideal-gas BaseEOS)."""
+        """
+        Compute pure-component ``a_i(T)`` and ``b_i`` arrays.
+
+        Ideal-gas :class:`BaseEOS` components contribute zeros.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+
+        Returns
+        -------
+        a_i : NDArray[np.float64]
+            Pure-component attraction parameters ``a_i * alpha_i(T)`` in Pa*m^6/mol^2.
+        b_i : NDArray[np.float64]
+            Pure-component covolume parameters in m^3/mol.
+        """
         n = len(self.components)
         a_i = np.zeros(n, dtype=float)
         b_i = np.zeros(n, dtype=float)
@@ -352,12 +540,29 @@ class PengRobinsonMixtureEOS:
 
     @staticmethod
     def _mix_phi_for_z(Z: float, A: float, B: float) -> float:
-        """Mixture fugacity coefficient exp(sum_i y_i ln phi_i) for root selection."""
+        """
+        Calculate the mixture fugacity coefficient ``exp(sum_i y_i ln phi_i)``
+        for selecting the thermodynamically stable root.
+
+        Parameters
+        ----------
+        Z : float
+            Compressibility factor root (must satisfy ``Z > B``).
+        A : float
+            Dimensionless mixture attraction parameter.
+        B : float
+            Dimensionless mixture covolume parameter.
+
+        Returns
+        -------
+        phi_mix : float
+            Mixture fugacity coefficient (dimensionless).
+        """
         sqrt2 = np.sqrt(2.0)
         ln_phi_mix = (
             (Z - 1.0)
             - np.log(Z - B)
-            - A / (2.0 * sqrt2 * B) * np.log((Z + (1.0 + sqrt2) * B) / (Z + (1.0 - sqrt2) * B))
+            - (A / (2.0 * sqrt2 * B)) * np.log((Z + (1.0 + sqrt2) * B) / (Z + (1.0 - sqrt2) * B))
         )
         return float(np.exp(ln_phi_mix))
 
@@ -371,7 +576,31 @@ class PengRobinsonMixtureEOS:
         b_i: NDArray[np.float64],
         b_mix: float,
     ) -> list[float]:
-        """Calculate partial fugacity coefficients phi_i for every component at root Z."""
+        """
+        Calculate partial fugacity coefficients ``phi_i`` for each component at root ``Z``.
+
+        Parameters
+        ----------
+        Z : float
+            Compressibility factor of the stable phase.
+        A : float
+            Dimensionless mixture attraction parameter.
+        B : float
+            Dimensionless mixture covolume parameter.
+        a_ij : NDArray[np.float64]
+            Symmetric cross-interaction matrix ``sqrt(a_i * a_j) * (1 - k_ij)``.
+        a_mix : float
+            Mixture attraction parameter ``y^T a_ij y`` in Pa*m^6/mol^2.
+        b_i : NDArray[np.float64]
+            Pure-component covolume array in m^3/mol.
+        b_mix : float
+            Mixture covolume ``sum_i y_i b_i`` in m^3/mol.
+
+        Returns
+        -------
+        phis : list[float]
+            Partial fugacity coefficients for each component (dimensionless).
+        """
         sqrt2 = np.sqrt(2.0)
         log_term = np.log((Z + (1.0 + sqrt2) * B) / (Z + (1.0 - sqrt2) * B))
         prefactor = A / (2.0 * sqrt2 * B)
@@ -395,9 +624,30 @@ class PengRobinsonMixtureEOS:
         Solve the Peng-Robinson mixture cubic EOS and return the thermodynamically
         stable compressibility factor ``Z``, component fugacity coefficients ``[phi_i]``,
         and phase description.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K. Must be strictly positive.
+        pressure : float
+            Pressure in Pa. Must be non-negative.
+
+        Returns
+        -------
+        Z : float
+            Compressibility factor of the stable phase (dimensionless).
+        phis : list[float]
+            Partial fugacity coefficients for each component (dimensionless).
+        phase : str
+            Description of the stable phase.
+
+        Raises
+        ------
+        ValueError
+            If ``temperature <= 0``, ``pressure < 0``, or no physical roots
+            (``Z > B``) are found.
         """
-        if pressure < 0:
-            raise ValueError("Pressure must be non-negative.")
+        BaseEOS._validate_state(temperature, pressure)
 
         n = len(self.components)
         if pressure == 0.0:
@@ -416,7 +666,7 @@ class PengRobinsonMixtureEOS:
 
         coefficients = [1.0, -(1.0 - B), (A - 2.0 * B - 3.0 * B**2), -(A * B - B**2 - B**3)]
         roots = np.roots(coefficients)
-        real_roots = roots[np.isclose(roots.imag, 0)].real
+        real_roots = roots[np.isclose(roots.imag, 0.0)].real
         physical_roots = np.sort(real_roots[real_roots > B])
 
         if len(physical_roots) == 0:
@@ -442,12 +692,13 @@ class PengRobinsonMixtureEOS:
                 )
                 / pr_y_sum
             )
-            if temperature > tc_mix and pressure > pc_mix:
+            if temperature >= tc_mix and pressure >= pc_mix:
                 phase = "Fluid is supercritical"
-            elif temperature < tc_mix and pressure < pc_mix:
+            elif pressure < pc_mix:
                 phase = "Fluid is a vapour"
             else:
                 phase = "Fluid is a liquid"
+
         elif len(physical_roots) in (2, 3):
             Z_liquid = float(physical_roots[0])
             Z_vapour = float(physical_roots[-1])
@@ -461,9 +712,10 @@ class PengRobinsonMixtureEOS:
                 Z, phase = Z_vapour, "Vapour=stable, Liquid=metastable"
             else:
                 Z, phase = Z_liquid, "Liquid=stable, Vapour=metastable"
+
         else:
             raise ValueError(
-                "Unexpected number of physical roots found. Check EOS parameters."
+                "Unexpected number of physical roots found. Check EOS parameters. "
                 f"Number of physical roots: {len(physical_roots)}"
             )
 
@@ -471,32 +723,102 @@ class PengRobinsonMixtureEOS:
         return Z, phis, phase
 
     def get_compressibility(self, temperature: float, pressure: float) -> float:
-        """Return the compressibility factor ``Z`` of the mixture."""
+        """
+        Return the compressibility factor ``Z`` of the mixture.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        Z : float
+            Compressibility factor (dimensionless).
+        """
         Z, _, _ = self.get_stable_phase_properties(temperature, pressure)
         return Z
 
     def get_fugacity_coefficients(self, temperature: float, pressure: float) -> list[float]:
-        """Return partial fugacity coefficients ``[phi_i]`` for each component."""
+        """
+        Return partial fugacity coefficients ``[phi_i]`` for each component.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        phis : list[float]
+            Partial fugacity coefficients (dimensionless).
+        """
         _, phis, _ = self.get_stable_phase_properties(temperature, pressure)
         return phis
 
     def get_bulk_phase_molar_density(self, temperature: float, pressure: float) -> float:
-        """Return total bulk molar density ``P / (Z R T)`` in mol/m^3."""
+        """
+        Calculate total bulk molar density ``P / (Z * R * T)``.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        molar_density : float
+            Total bulk molar density in mol/m^3.
+        """
+        Z = self.get_compressibility(temperature, pressure)
         if pressure == 0.0:
             return 0.0
-        Z = self.get_compressibility(temperature, pressure)
         molar_volume = self.R * temperature * Z / pressure
         return float(1.0 / molar_volume)
 
     def get_component_bulk_molar_densities(
         self, temperature: float, pressure: float
     ) -> list[float]:
-        """Return bulk molar density ``y_i * rho_mix`` in mol/m^3 for each component."""
+        """
+        Calculate bulk molar density ``y_i * rho_mix`` for each component.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        molar_densities : list[float]
+            Component bulk molar densities in mol/m^3.
+        """
         rho_mix = self.get_bulk_phase_molar_density(temperature, pressure)
         return [float(y * rho_mix) for y in self.mol_fractions]
 
     def get_component_bulk_densities(self, temperature: float, pressure: float) -> list[float]:
-        """Return bulk mass density ``1e-3 * M_i * y_i * rho_mix`` in kg/m^3 for each component."""
+        """
+        Calculate bulk mass density ``1e-3 * M_i * y_i * rho_mix`` for each component.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        densities : list[float]
+            Component bulk mass densities in kg/m^3.
+        """
         molar_densities = self.get_component_bulk_molar_densities(temperature, pressure)
         return [
             float(1e-3 * comp.molar_mass * rho)
@@ -504,5 +826,19 @@ class PengRobinsonMixtureEOS:
         ]
 
     def get_bulk_phase_density(self, temperature: float, pressure: float) -> float:
-        """Return total bulk mass density in kg/m^3."""
+        """
+        Calculate total bulk mass density of the mixture.
+
+        Parameters
+        ----------
+        temperature : float
+            Temperature in K.
+        pressure : float
+            Pressure in Pa.
+
+        Returns
+        -------
+        density : float
+            Total bulk mass density in kg/m^3.
+        """
         return float(sum(self.get_component_bulk_densities(temperature, pressure)))
