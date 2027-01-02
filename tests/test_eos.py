@@ -1,7 +1,22 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
+from ase import units
 
 from flames.eos import BaseEOS, PengRobinsonEOS, PengRobinsonMixtureEOS
+
+RASPA_MIX_DATA_PATH = Path(__file__).parent / "data" / "raspa_eos_mix_results.json"
+
+# CALF-20 supercell pore volume (V_box * void_fraction) used to generate raspa_eos_mix_results.json
+RASPA_MIX_PORE_VOLUME_A3 = 9819.026166644046  # Angstrom^3 (26537.90857920 A^3 * 0.37)
+
+TIP4P_EW_TC = 628.0  # Kelvin
+TIP4P_EW_PC = 14100000.0  # Pascals
+TIP4P_EW_OMEGA = 0.5293  # Acentric factor
+TIP4P_EW_MOLAR_MASS = 18.01528  # g/mol
+CO2_RASPA_MOLAR_MASS = 44.0095  # g/mol (from RASPA2 UFF/TraPPE pseudo_atoms.def)
 
 # --- Shared Test Data: CO2 at 298.15 K and 1 atm
 T_TEST = 298.15  # Kelvin
@@ -461,3 +476,99 @@ def test_pr_mixture_validation(pr_eos):
         PengRobinsonMixtureEOS(
             [pr_eos, pr_eos], [0.5, 0.5], binary_interaction_params=np.zeros((3, 3))
         )
+
+
+@pytest.fixture(scope="module")
+def raspa_mix_reference() -> list[dict]:
+    """Load RASPA2 CO2 (0.6) + TIP4P_Ew (0.4) mixture reference data."""
+    return json.loads(RASPA_MIX_DATA_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def pr_mixture_eos() -> PengRobinsonMixtureEOS:
+    """PengRobinsonMixtureEOS for the 60% CO2 + 40% TIP4P_Ew reference mixture."""
+    co2_eos = PengRobinsonEOS(
+        criticalTemperature=TC_TEST,
+        criticalPressure=PC_TEST,
+        acentricFactor=OMEGA_TEST,
+        molar_mass=CO2_RASPA_MOLAR_MASS,
+    )
+    h2o_eos = PengRobinsonEOS(
+        criticalTemperature=TIP4P_EW_TC,
+        criticalPressure=TIP4P_EW_PC,
+        acentricFactor=TIP4P_EW_OMEGA,
+        molar_mass=TIP4P_EW_MOLAR_MASS,
+    )
+    return PengRobinsonMixtureEOS([co2_eos, h2o_eos], [0.6, 0.4])
+
+
+def test_pr_mixture_compressibility_against_raspa(pr_mixture_eos, raspa_mix_reference):
+    """Test PengRobinsonMixtureEOS compressibility Z against RASPA2 CO2 + TIP4P_Ew data."""
+    for entry in raspa_mix_reference:
+        T = entry["CO2"]["Temperature"]
+        P = entry["CO2"]["Pressure"]
+        Z_ref = entry["CO2"]["Compressibility"]
+
+        Z_mix = pr_mixture_eos.get_compressibility(T, P)
+        assert Z_mix == pytest.approx(
+            Z_ref, rel=1e-3
+        ), f"Failed for T={T}, P={P}: Z_mix={Z_mix}, Z_ref={Z_ref}"
+
+
+def test_pr_mixture_fugacity_coefficients_against_raspa(pr_mixture_eos, raspa_mix_reference):
+    """Test PengRobinsonMixtureEOS partial fugacity coefficients against RASPA2 data."""
+    for entry in raspa_mix_reference:
+        T = entry["CO2"]["Temperature"]
+        P = entry["CO2"]["Pressure"]
+        phis = pr_mixture_eos.get_fugacity_coefficients(T, P)
+
+        for idx, name in enumerate(("CO2", "TIP4P_Ew")):
+            phi_ref = entry[name]["Fugacity Coefficient"]
+            # rel=3e-3 accounts for exact vs 5-digit rounded omega_a/omega_b amplified by exp()
+            # at extreme pressures (up to 1 GPa); abs=1e-9 covers RASPA2 10-decimal zero rounding.
+            assert phis[idx] == pytest.approx(
+                phi_ref, rel=3e-3, abs=1e-9
+            ), f"Failed for {name} at T={T}, P={P}: phi={phis[idx]}, phi_ref={phi_ref}"
+
+
+def test_pr_mixture_density_against_raspa(pr_mixture_eos, raspa_mix_reference):
+    """Test PengRobinsonMixtureEOS bulk phase densities against RASPA2 CO2 + TIP4P_Ew data."""
+    for entry in raspa_mix_reference:
+        T = entry["CO2"]["Temperature"]
+        P = entry["CO2"]["Pressure"]
+
+        rho_molar_mix = pr_mixture_eos.get_bulk_phase_molar_density(T, P)
+        partial_densities = pr_mixture_eos.get_component_bulk_densities(T, P)
+        total_density = pr_mixture_eos.get_bulk_phase_density(T, P)
+
+        assert total_density == pytest.approx(sum(partial_densities), rel=1e-12)
+
+        for idx, (name, comp) in enumerate(zip(("CO2", "TIP4P_Ew"), pr_mixture_eos.components)):
+            y_i = entry[name]["MolFraction"]
+            rho_ref = entry[name]["Bulk Phase Density"]
+
+            # RASPA2 reports M_i * P / (Z_mix * R * T) without y_i, while FLAMES
+            # get_component_bulk_densities returns the partial density y_i * M_i * rho_mix.
+            assert 1e-3 * comp.molar_mass * rho_molar_mix == pytest.approx(
+                rho_ref, rel=1e-3
+            ), f"Failed unscaled density for {name} at T={T}, P={P}"
+            assert partial_densities[idx] == pytest.approx(
+                y_i * rho_ref, rel=1e-3
+            ), f"Failed partial density for {name} at T={T}, P={P}"
+
+
+def test_pr_mixture_excess_molecules_against_raspa(pr_mixture_eos, raspa_mix_reference):
+    """Test bulk excess-molecule counts derived from PengRobinsonMixtureEOS against RASPA2."""
+    pore_volume_m3 = RASPA_MIX_PORE_VOLUME_A3 / (units.m**3)
+
+    for entry in raspa_mix_reference:
+        T = entry["CO2"]["Temperature"]
+        P = entry["CO2"]["Pressure"]
+        molar_densities = pr_mixture_eos.get_component_bulk_molar_densities(T, P)
+
+        for idx, name in enumerate(("CO2", "TIP4P_Ew")):
+            excess_ref = entry[name]["Excess Molecules"]
+            excess_flames = molar_densities[idx] * units.mol * pore_volume_m3
+            assert excess_flames == pytest.approx(
+                excess_ref, rel=1e-3, abs=1e-9
+            ), f"Failed for {name} at T={T}, P={P}: excess={excess_flames}, ref={excess_ref}"

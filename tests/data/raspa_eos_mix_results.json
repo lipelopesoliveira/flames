@@ -1,0 +1,6302 @@
+[
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.7204e-06,
+      "Bulk Phase Density": 1538.3002315981,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0124621596,
+      "Fugacity Coefficient": 0.4528746891,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.7204e-06,
+      "Bulk Phase Density": 629.7028913372,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749747731,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.6,
+      "Compressibility": 2.7527e-06,
+      "Bulk Phase Density": 1538.3002340644,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0124623584,
+      "Fugacity Coefficient": 0.2830469698,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.4,
+      "Compressibility": 2.7527e-06,
+      "Bulk Phase Density": 629.7028923468,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749749056,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.6,
+      "Compressibility": 3.4409e-06,
+      "Bulk Phase Density": 1538.3002357086,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.012462491,
+      "Fugacity Coefficient": 0.2264377301,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.4,
+      "Compressibility": 3.4409e-06,
+      "Bulk Phase Density": 629.7028930198,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.674974994,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.6,
+      "Compressibility": 6.8818e-06,
+      "Bulk Phase Density": 1538.3002439297,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0124631537,
+      "Fugacity Coefficient": 0.1132192505,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.4,
+      "Compressibility": 6.8818e-06,
+      "Bulk Phase Density": 629.7028963852,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749754358,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.72045e-05,
+      "Bulk Phase Density": 1538.3002685931,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.012465142,
+      "Fugacity Coefficient": 0.0452881628,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.72045e-05,
+      "Bulk Phase Density": 629.7029064811,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749767613,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.6,
+      "Compressibility": 2.75271e-05,
+      "Bulk Phase Density": 1538.3002932564,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0124671303,
+      "Fugacity Coefficient": 0.0283053909,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.4,
+      "Compressibility": 2.75271e-05,
+      "Bulk Phase Density": 629.702916577,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749780868,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 3.44089e-05,
+      "Bulk Phase Density": 1538.3003096986,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0124684558,
+      "Fugacity Coefficient": 0.0226444669,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 3.44089e-05,
+      "Bulk Phase Density": 629.7029233076,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749789705,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 6.88178e-05,
+      "Bulk Phase Density": 1538.3003919095,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0124750833,
+      "Fugacity Coefficient": 0.011322619,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 6.88178e-05,
+      "Bulk Phase Density": 629.7029569607,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749833889,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0001720445,
+      "Bulk Phase Density": 1538.3006385408,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0124949659,
+      "Fugacity Coefficient": 0.0045295103,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0001720445,
+      "Bulk Phase Density": 629.7030579191,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6749966439,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0002752712,
+      "Bulk Phase Density": 1538.3008851699,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0125148483,
+      "Fugacity Coefficient": 0.0028312331,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0002752712,
+      "Bulk Phase Density": 629.7031588767,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6750098989,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.000344089,
+      "Bulk Phase Density": 1538.3010495881,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0125281031,
+      "Fugacity Coefficient": 0.0022651407,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.000344089,
+      "Bulk Phase Density": 629.7032261812,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6750187354,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0006881776,
+      "Bulk Phase Density": 1538.3018716646,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0125943761,
+      "Fugacity Coefficient": 0.0011329561,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0006881776,
+      "Bulk Phase Density": 629.7035626981,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6750629174,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0017204413,
+      "Bulk Phase Density": 1538.3043377501,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0127931834,
+      "Fugacity Coefficient": 0.0004536456,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0017204413,
+      "Bulk Phase Density": 629.7045721897,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6751954556,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0020645285,
+      "Bulk Phase Density": 1538.3051597305,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0128594486,
+      "Fugacity Coefficient": 0.0003781667,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0020645285,
+      "Bulk Phase Density": 629.7049086672,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6752396324,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0024086153,
+      "Bulk Phase Density": 1538.3059816869,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0129257119,
+      "Fugacity Coefficient": 0.0003242533,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0024086153,
+      "Bulk Phase Density": 629.7052451349,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6752838079,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0027527017,
+      "Bulk Phase Density": 1538.3068036192,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0129919733,
+      "Fugacity Coefficient": 0.0002838183,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0027527017,
+      "Bulk Phase Density": 629.7055815927,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6753279822,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0030967878,
+      "Bulk Phase Density": 1538.3076255275,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0130582327,
+      "Fugacity Coefficient": 0.0002523688,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0030967878,
+      "Bulk Phase Density": 629.7059180407,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6753721551,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0034408735,
+      "Bulk Phase Density": 1538.3084474118,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0131244902,
+      "Fugacity Coefficient": 0.0002272093,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0034408735,
+      "Bulk Phase Density": 629.7062544789,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6754163268,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Liquid=stable, Vapour=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.017204,
+      "Bulk Phase Density": 1538.3413030909,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0157732018,
+      "Fugacity Coefficient": 4.6065e-05,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.017204,
+      "Bulk Phase Density": 629.7197039445,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6771821345,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0344070826,
+      "Bulk Phase Density": 1538.3823187332,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0190797415,
+      "Fugacity Coefficient": 2.34279e-05,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0344070826,
+      "Bulk Phase Density": 629.7364936895,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6793864943,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0688105039,
+      "Bulk Phase Density": 1538.4641706956,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0256783645,
+      "Fugacity Coefficient": 1.21196e-05,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0688105039,
+      "Bulk Phase Density": 629.7699997739,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6837855764,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.1719989662,
+      "Bulk Phase Density": 1538.7083020251,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0453593908,
+      "Fugacity Coefficient": 5.369e-06,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.1719989662,
+      "Bulk Phase Density": 629.8699348847,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.6969062605,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.3439080383,
+      "Bulk Phase Density": 1539.1105048086,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.0777835928,
+      "Fugacity Coefficient": 3.1823e-06,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.3439080383,
+      "Bulk Phase Density": 630.0345765135,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.7185223952,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.687464408,
+      "Bulk Phase Density": 1539.8978282022,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.1412548909,
+      "Fugacity Coefficient": 2.2353e-06,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.687464408,
+      "Bulk Phase Density": 630.3568671867,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.7608365939,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.7161710944,
+      "Bulk Phase Density": 1542.1320058643,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.3213665928,
+      "Fugacity Coefficient": 2.4741e-06,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.7161710944,
+      "Bulk Phase Density": 631.2714273647,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.8809110619,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 3.4249047482,
+      "Bulk Phase Density": 1545.4808625609,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.5913398762,
+      "Fugacity Coefficient": 6.7045e-06,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 3.4249047482,
+      "Bulk Phase Density": 632.6422811819,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 83.0608932508,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 6.8251353088,
+      "Bulk Phase Density": 1551.0680755733,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 125.0417617302,
+      "Fugacity Coefficient": 9.66027e-05,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 6.8251353088,
+      "Bulk Phase Density": 634.9294057082,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 83.3611744868,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 16.9396595745,
+      "Bulk Phase Density": 1562.346846826,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 125.9510173907,
+      "Fugacity Coefficient": 0.8341506245,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 16.9396595745,
+      "Bulk Phase Density": 639.5463684588,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 83.9673449271,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 100.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 33.6596928491,
+      "Bulk Phase Density": 1572.5410116564,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 126.7728358201,
+      "Fugacity Coefficient": 5789050.435063487,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 100.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 33.6596928491,
+      "Bulk Phase Density": 643.7193477879,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 84.5152238801,
+      "Fugacity Coefficient": 0.0,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.036942132,
+      "Bulk Phase Density": 1432.8151799405,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 115.5086209013,
+      "Fugacity Coefficient": 0.3100310903,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.036942132,
+      "Bulk Phase Density": 586.5226065935,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 77.0057472675,
+      "Fugacity Coefficient": 3.6e-08,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.0922871094,
+      "Bulk Phase Density": 1433.8743459435,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 115.5940072135,
+      "Fugacity Coefficient": 0.1313356717,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.0922871094,
+      "Bulk Phase Density": 586.9561759845,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 77.0626714757,
+      "Fugacity Coefficient": 1.52e-08,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.1843519121,
+      "Bulk Phase Density": 1435.603429224,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 115.7333999475,
+      "Fugacity Coefficient": 0.0722420294,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.1843519121,
+      "Bulk Phase Density": 587.6639758786,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 77.155599965,
+      "Fugacity Coefficient": 8.3e-09,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.3678506885,
+      "Bulk Phase Density": 1438.9329449405,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 116.0018140277,
+      "Fugacity Coefficient": 0.043682262,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.3678506885,
+      "Bulk Phase Density": 589.0269124695,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 77.3345426851,
+      "Fugacity Coefficient": 4.9e-09,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9138594005,
+      "Bulk Phase Density": 1448.0139782257,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 116.7338956289,
+      "Fugacity Coefficient": 0.0307348736,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9138594005,
+      "Bulk Phase Density": 592.7442316238,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 77.8225970859,
+      "Fugacity Coefficient": 3.3e-09,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.8117925571,
+      "Bulk Phase Density": 1460.7424905557,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 117.7600244178,
+      "Fugacity Coefficient": 0.0388026044,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.8117925571,
+      "Bulk Phase Density": 597.9546455938,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 78.5066829452,
+      "Fugacity Coefficient": 4.1e-09,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 3.5762157887,
+      "Bulk Phase Density": 1480.0909836498,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 119.3198332369,
+      "Fugacity Coefficient": 0.1187658997,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 3.5762157887,
+      "Bulk Phase Density": 605.874947362,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 79.5465554913,
+      "Fugacity Coefficient": 1.2e-08,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 8.7401893598,
+      "Bulk Phase Density": 1514.0188978251,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 122.0549847284,
+      "Fugacity Coefficient": 9.0891360696,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 8.7401893598,
+      "Bulk Phase Density": 619.7633322262,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 81.3699898189,
+      "Fugacity Coefficient": 1.0241e-06,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 200.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 17.178182441,
+      "Bulk Phase Density": 1540.6533149462,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 124.202159628,
+      "Fugacity Coefficient": 21987.8744545159,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 200.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 17.178182441,
+      "Bulk Phase Density": 630.6661255339,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.801439752,
+      "Fugacity Coefficient": 0.0037901668,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999988509,
+      "Bulk Phase Density": 0.0001764377,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.42238e-05,
+      "Fugacity Coefficient": 0.9999995664,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999988509,
+      "Bulk Phase Density": 7.22247e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 9.4825e-06,
+      "Fugacity Coefficient": 0.9999977777,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999977019,
+      "Bulk Phase Density": 0.0003528758,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.84476e-05,
+      "Fugacity Coefficient": 0.9999991328,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999977019,
+      "Bulk Phase Density": 0.0001444496,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.89651e-05,
+      "Fugacity Coefficient": 0.9999955555,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999942546,
+      "Bulk Phase Density": 0.0008821925,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.11193e-05,
+      "Fugacity Coefficient": 0.9999978319,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999942546,
+      "Bulk Phase Density": 0.0003611253,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.74129e-05,
+      "Fugacity Coefficient": 0.9999888887,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999908074,
+      "Bulk Phase Density": 0.0014115129,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001137913,
+      "Fugacity Coefficient": 0.9999965311,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999908074,
+      "Bulk Phase Density": 0.0005778025,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.58609e-05,
+      "Fugacity Coefficient": 0.9999822219,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999885092,
+      "Bulk Phase Density": 0.0017643952,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001422395,
+      "Fugacity Coefficient": 0.9999956639,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999885092,
+      "Bulk Phase Density": 0.0007222548,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 9.48263e-05,
+      "Fugacity Coefficient": 0.9999777774,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999770181,
+      "Bulk Phase Density": 0.0035288309,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0002844822,
+      "Fugacity Coefficient": 0.9999913279,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999770181,
+      "Bulk Phase Density": 0.0014445262,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001896548,
+      "Fugacity Coefficient": 0.9999555551,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999425438,
+      "Bulk Phase Density": 0.0088223815,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.00071123,
+      "Fugacity Coefficient": 0.9999783202,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999425438,
+      "Bulk Phase Density": 0.0036114401,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0004741533,
+      "Fugacity Coefficient": 0.9998888889,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999080676,
+      "Bulk Phase Density": 0.0141162971,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0011380072,
+      "Fugacity Coefficient": 0.999965313,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999080676,
+      "Bulk Phase Density": 0.0057785034,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0007586715,
+      "Fugacity Coefficient": 0.9998222243,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9998850824,
+      "Bulk Phase Density": 0.017645777,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0014225417,
+      "Fugacity Coefficient": 0.9999566419,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9998850824,
+      "Bulk Phase Density": 0.0072232953,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0009483611,
+      "Fugacity Coefficient": 0.9997777821,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9997701442,
+      "Bulk Phase Density": 0.0352956112,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0028454105,
+      "Fugacity Coefficient": 0.9999132902,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9997701442,
+      "Bulk Phase Density": 0.0144482514,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0018969403,
+      "Fugacity Coefficient": 0.9995555811,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.1398025923,
+      "Bulk Phase Density": 1262.0473528591,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 101.7419073177,
+      "Fugacity Coefficient": 0.9750540366,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.1398025923,
+      "Bulk Phase Density": 516.618830821,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 67.8279382118,
+      "Fugacity Coefficient": 0.0003176641,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.2770020114,
+      "Bulk Phase Density": 1273.9076558929,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 102.6980440659,
+      "Fugacity Coefficient": 0.571093724,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.2770020114,
+      "Bulk Phase Density": 521.4738434896,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 68.4653627106,
+      "Fugacity Coefficient": 0.0001773954,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.6768664793,
+      "Bulk Phase Density": 1303.3404436554,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 105.0708139607,
+      "Fugacity Coefficient": 0.3603764581,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.6768664793,
+      "Bulk Phase Density": 533.5221492581,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 70.0472093071,
+      "Fugacity Coefficient": 9.99505e-05,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.317266926,
+      "Bulk Phase Density": 1339.420947993,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 107.9794998511,
+      "Fugacity Coefficient": 0.3693535259,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.317266926,
+      "Bulk Phase Density": 548.2916964737,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 71.986333234,
+      "Fugacity Coefficient": 9.02663e-05,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 2.5445111846,
+      "Bulk Phase Density": 1386.8085355587,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 111.7997238159,
+      "Fugacity Coefficient": 0.7100303582,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 2.5445111846,
+      "Bulk Phase Density": 567.6897959413,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 74.5331492106,
+      "Fugacity Coefficient": 0.0001515942,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 6.0543372671,
+      "Bulk Phase Density": 1457.1164745045,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 117.4677075026,
+      "Fugacity Coefficient": 11.9128905357,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 6.0543372671,
+      "Bulk Phase Density": 596.4703366503,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 78.3118050018,
+      "Fugacity Coefficient": 0.0023779337,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 300.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 11.7200648518,
+      "Bulk Phase Density": 1505.4310169323,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 121.3626593732,
+      "Fugacity Coefficient": 2086.6089844351,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 300.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 11.7200648518,
+      "Bulk Phase Density": 616.2478849049,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 80.9084395821,
+      "Fugacity Coefficient": 0.5128127866,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999995051,
+      "Bulk Phase Density": 0.0001323282,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.06678e-05,
+      "Fugacity Coefficient": 0.9999998423,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999995051,
+      "Bulk Phase Density": 5.41685e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.1119e-06,
+      "Fugacity Coefficient": 0.9999989992,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999990102,
+      "Bulk Phase Density": 0.0002646565,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.13357e-05,
+      "Fugacity Coefficient": 0.9999996847,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999990102,
+      "Bulk Phase Density": 0.0001083371,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.42238e-05,
+      "Fugacity Coefficient": 0.9999979984,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999975254,
+      "Bulk Phase Density": 0.0006616422,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.33393e-05,
+      "Fugacity Coefficient": 0.9999992118,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999975254,
+      "Bulk Phase Density": 0.0002708431,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.55595e-05,
+      "Fugacity Coefficient": 0.999994996,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999960407,
+      "Bulk Phase Density": 0.0010586291,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.5343e-05,
+      "Fugacity Coefficient": 0.9999987388,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999960407,
+      "Bulk Phase Density": 0.0004333496,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.68954e-05,
+      "Fugacity Coefficient": 0.9999919936,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999950509,
+      "Bulk Phase Density": 0.0013232877,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001066789,
+      "Fugacity Coefficient": 0.9999984235,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999950509,
+      "Bulk Phase Density": 0.0005416876,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.11193e-05,
+      "Fugacity Coefficient": 0.999989992,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999901017,
+      "Bulk Phase Density": 0.0026465886,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0002133588,
+      "Fugacity Coefficient": 0.999996847,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999901017,
+      "Bulk Phase Density": 0.0010833805,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001422392,
+      "Fugacity Coefficient": 0.9999799841,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999752542,
+      "Bulk Phase Density": 0.0066165697,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.000533405,
+      "Fugacity Coefficient": 0.9999921177,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999752542,
+      "Bulk Phase Density": 0.0027084915,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0003556034,
+      "Fugacity Coefficient": 0.9999499606,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999604063,
+      "Bulk Phase Density": 0.0105866687,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0008534607,
+      "Fugacity Coefficient": 0.9999873885,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999604063,
+      "Bulk Phase Density": 0.0043336507,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0005689738,
+      "Fugacity Coefficient": 0.9999199375,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999505076,
+      "Bulk Phase Density": 0.0132334668,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0010668365,
+      "Fugacity Coefficient": 0.9999842358,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999505076,
+      "Bulk Phase Density": 0.005417117,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0007112243,
+      "Fugacity Coefficient": 0.9998999223,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999010123,
+      "Bulk Phase Density": 0.0264682438,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0021337786,
+      "Fugacity Coefficient": 0.9999684731,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999010123,
+      "Bulk Phase Density": 0.0108347703,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0014225191,
+      "Fugacity Coefficient": 0.9997998492,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9997525095,
+      "Bulk Phase Density": 0.0661804383,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0053352388,
+      "Fugacity Coefficient": 0.9999211944,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9997525095,
+      "Bulk Phase Density": 0.0270909492,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0035568259,
+      "Fugacity Coefficient": 0.9994996565,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9996039809,
+      "Bulk Phase Density": 0.1059044351,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0085376505,
+      "Fugacity Coefficient": 0.9998739299,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9996039809,
+      "Bulk Phase Density": 0.0433519593,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.005691767,
+      "Fugacity Coefficient": 0.9991995041,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9995049476,
+      "Bulk Phase Density": 0.1323936604,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0106731205,
+      "Fugacity Coefficient": 0.999842428,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9995049476,
+      "Bulk Phase Density": 0.0541953183,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0071154137,
+      "Fugacity Coefficient": 0.9989994249,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9990096097,
+      "Bulk Phase Density": 0.2649186101,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0213568252,
+      "Fugacity Coefficient": 0.9996850129,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9990096097,
+      "Bulk Phase Density": 0.1084443799,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0142378834,
+      "Fugacity Coefficient": 0.9979992971,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9975218755,
+      "Bulk Phase Density": 0.6632842941,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0534716935,
+      "Fugacity Coefficient": 0.9992137126,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9975218755,
+      "Bulk Phase Density": 0.2715152928,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0356477956,
+      "Fugacity Coefficient": 0.9950015929,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9970253886,
+      "Bulk Phase Density": 0.7963375063,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0641979848,
+      "Fugacity Coefficient": 0.9990569286,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9970253886,
+      "Bulk Phase Density": 0.3259805985,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0427986565,
+      "Fugacity Coefficient": 0.9940032494,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9965286126,
+      "Bulk Phase Density": 0.9295235667,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0749349859,
+      "Fugacity Coefficient": 0.9989003033,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9965286126,
+      "Bulk Phase Density": 0.3805002856,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0499566573,
+      "Fugacity Coefficient": 0.9930053508,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9960315471,
+      "Bulk Phase Density": 1.0628427904,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0856827222,
+      "Fugacity Coefficient": 0.998743837,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9960315471,
+      "Bulk Phase Density": 0.4350744831,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0571218148,
+      "Fugacity Coefficient": 0.9920078965,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9955341913,
+      "Bulk Phase Density": 1.1962954943,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0964412191,
+      "Fugacity Coefficient": 0.9985875301,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9955341913,
+      "Bulk Phase Density": 0.4897033207,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0642941461,
+      "Fugacity Coefficient": 0.991010886,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9950365446,
+      "Bulk Phase Density": 1.3298819962,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.1072105024,
+      "Fugacity Coefficient": 0.998431383,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9950365446,
+      "Bulk Phase Density": 0.5443869285,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0714736683,
+      "Fugacity Coefficient": 0.9900143188,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9900439232,
+      "Bulk Phase Density": 2.6731767251,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.2155022932,
+      "Fugacity Coefficient": 0.9968787782,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9900439232,
+      "Bulk Phase Density": 1.0942643564,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.1436681954,
+      "Fugacity Coefficient": 0.9800729115,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.2701636248,
+      "Bulk Phase Density": 979.6146221817,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 78.9731541144,
+      "Fugacity Coefficient": 1.2686249451,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.2701636248,
+      "Bulk Phase Density": 401.005049153,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 52.6487694096,
+      "Fugacity Coefficient": 0.0193358767,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.6102906143,
+      "Bulk Phase Density": 1084.1402073225,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 87.3996464894,
+      "Fugacity Coefficient": 0.8433010207,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.6102906143,
+      "Bulk Phase Density": 443.7925764704,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 58.2664309929,
+      "Fugacity Coefficient": 0.0094018495,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.1247054538,
+      "Bulk Phase Density": 1176.557988277,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 94.8500494264,
+      "Fugacity Coefficient": 0.8362153309,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.1247054538,
+      "Bulk Phase Density": 481.623776572,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 63.2333662843,
+      "Fugacity Coefficient": 0.0072348669,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 2.0778183163,
+      "Bulk Phase Density": 1273.7217452727,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 102.6830565925,
+      "Fugacity Coefficient": 1.3439310067,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 2.0778183163,
+      "Bulk Phase Density": 521.3977410145,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 68.4553710617,
+      "Fugacity Coefficient": 0.0092430194,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 4.7453386148,
+      "Bulk Phase Density": 1394.2958485572,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 112.4033251811,
+      "Fugacity Coefficient": 11.0145566405,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 4.7453386148,
+      "Bulk Phase Density": 570.7547260159,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 74.9355501207,
+      "Fugacity Coefficient": 0.0642955908,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 400.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 9.0131369741,
+      "Bulk Phase Density": 1468.1693953252,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 118.3587558798,
+      "Fugacity Coefficient": 527.7356943781,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 400.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 9.0131369741,
+      "Bulk Phase Density": 600.9948475719,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 78.9058372532,
+      "Fugacity Coefficient": 3.4269455097,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999997632,
+      "Bulk Phase Density": 0.0001058625,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.5343e-06,
+      "Fugacity Coefficient": 0.9999999451,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999997632,
+      "Bulk Phase Density": 4.33348e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.6895e-06,
+      "Fugacity Coefficient": 0.9999994903,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999995263,
+      "Bulk Phase Density": 0.0002117251,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.70685e-05,
+      "Fugacity Coefficient": 0.9999998902,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999995263,
+      "Bulk Phase Density": 8.66696e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.1379e-05,
+      "Fugacity Coefficient": 0.9999989805,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999988158,
+      "Bulk Phase Density": 0.0005293131,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.26714e-05,
+      "Fugacity Coefficient": 0.9999997254,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999988158,
+      "Bulk Phase Density": 0.0002166742,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.84476e-05,
+      "Fugacity Coefficient": 0.9999974513,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999981053,
+      "Bulk Phase Density": 0.0008469016,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 6.82743e-05,
+      "Fugacity Coefficient": 0.9999995607,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999981053,
+      "Bulk Phase Density": 0.000346679,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.55162e-05,
+      "Fugacity Coefficient": 0.9999959222,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999976316,
+      "Bulk Phase Density": 0.0010586275,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.53429e-05,
+      "Fugacity Coefficient": 0.9999994508,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999976316,
+      "Bulk Phase Density": 0.0004333489,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.68953e-05,
+      "Fugacity Coefficient": 0.9999949027,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999952631,
+      "Bulk Phase Density": 0.0021172599,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001706862,
+      "Fugacity Coefficient": 0.9999989017,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999952631,
+      "Bulk Phase Density": 0.0008666999,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001137908,
+      "Fugacity Coefficient": 0.9999898054,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999881578,
+      "Bulk Phase Density": 0.0052931874,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0004267185,
+      "Fugacity Coefficient": 0.9999972542,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999881578,
+      "Bulk Phase Density": 0.0021667652,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.000284479,
+      "Fugacity Coefficient": 0.9999745136,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999810525,
+      "Bulk Phase Density": 0.0084691601,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0006827545,
+      "Fugacity Coefficient": 0.9999956068,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999810525,
+      "Bulk Phase Density": 0.003466849,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0004551697,
+      "Fugacity Coefficient": 0.999959222,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999763156,
+      "Bulk Phase Density": 0.0105865002,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0008534472,
+      "Fugacity Coefficient": 0.9999945085,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999763156,
+      "Bulk Phase Density": 0.0043335817,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0005689648,
+      "Fugacity Coefficient": 0.9999490276,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.999952631,
+      "Bulk Phase Density": 0.0211735019,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0017069347,
+      "Fugacity Coefficient": 0.9999890176,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.999952631,
+      "Bulk Phase Density": 0.0086673688,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0011379565,
+      "Fugacity Coefficient": 0.9998980569,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9998815757,
+      "Bulk Phase Density": 0.0529375165,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0042676401,
+      "Fugacity Coefficient": 0.9999725479,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9998815757,
+      "Bulk Phase Density": 0.0216699618,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0028450934,
+      "Fugacity Coefficient": 0.999745154,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9998105183,
+      "Bulk Phase Density": 0.0847060462,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0068287095,
+      "Fugacity Coefficient": 0.9999560829,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9998105183,
+      "Bulk Phase Density": 0.034674403,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.004552473,
+      "Fugacity Coefficient": 0.9995922653,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9997631456,
+      "Bulk Phase Density": 0.1058875748,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0085362913,
+      "Fugacity Coefficient": 0.9999451088,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9997631456,
+      "Bulk Phase Density": 0.0433450575,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0056908609,
+      "Fugacity Coefficient": 0.9994903474,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.999526268,
+      "Bulk Phase Density": 0.2118253382,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0170766286,
+      "Fugacity Coefficient": 0.9998902693,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.999526268,
+      "Bulk Phase Density": 0.0867106597,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0113844191,
+      "Fugacity Coefficient": 0.9989808527,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.998815496,
+      "Bulk Phase Density": 0.5299401907,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0427219515,
+      "Fugacity Coefficient": 0.9997260617,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.998815496,
+      "Bulk Phase Density": 0.2169309108,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.028481301,
+      "Fugacity Coefficient": 0.9974533144,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9985785257,
+      "Bulk Phase Density": 0.6360791395,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0512785077,
+      "Fugacity Coefficient": 0.9996714296,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9985785257,
+      "Bulk Phase Density": 0.2603788682,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0341856718,
+      "Fugacity Coefficient": 0.9969444502,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9983415321,
+      "Bulk Phase Density": 0.7422684927,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0598391273,
+      "Fugacity Coefficient": 0.9996168494,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9983415321,
+      "Bulk Phase Density": 0.3038474586,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0398927515,
+      "Fugacity Coefficient": 0.9964357435,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9981045153,
+      "Bulk Phase Density": 0.8485082936,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0684038138,
+      "Fugacity Coefficient": 0.9995623212,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9981045153,
+      "Bulk Phase Density": 0.3473366998,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0456025426,
+      "Fugacity Coefficient": 0.9959271942,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9978674753,
+      "Bulk Phase Density": 0.9547985856,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0769725708,
+      "Fugacity Coefficient": 0.999507845,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9978674753,
+      "Bulk Phase Density": 0.3908466096,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0513150472,
+      "Fugacity Coefficient": 0.9954188025,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.997630412,
+      "Bulk Phase Density": 1.0611394121,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0855454017,
+      "Fugacity Coefficient": 0.9994534209,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.997630412,
+      "Bulk Phase Density": 0.4343772056,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0570302678,
+      "Fugacity Coefficient": 0.994910568,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9952585,
+      "Bulk Phase Density": 2.1273366646,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.171498549,
+      "Fugacity Coefficient": 0.9989120495,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9952585,
+      "Bulk Phase Density": 0.8708248371,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.114332366,
+      "Fugacity Coefficient": 0.9898368693,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9881287434,
+      "Bulk Phase Density": 5.3567156909,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.4318399544,
+      "Fugacity Coefficient": 0.9973195434,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9881287434,
+      "Bulk Phase Density": 2.1927704939,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.287893303,
+      "Fugacity Coefficient": 0.9747096964,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9761986395,
+      "Bulk Phase Density": 10.8443600114,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.8742349237,
+      "Fugacity Coefficient": 0.9947729731,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9761986395,
+      "Bulk Phase Density": 4.4391365961,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.5828232825,
+      "Fugacity Coefficient": 0.9498079834,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9521584708,
+      "Bulk Phase Density": 22.2363184568,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.7926153455,
+      "Fugacity Coefficient": 0.9901013841,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9521584708,
+      "Bulk Phase Density": 9.1024325014,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.195076897,
+      "Fugacity Coefficient": 0.9011470317,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.878559524,
+      "Bulk Phase Density": 60.2477646653,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.8569671136,
+      "Fugacity Coefficient": 0.979887985,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.878559524,
+      "Bulk Phase Density": 24.6624103845,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.2379780757,
+      "Fugacity Coefficient": 0.7639055956,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.751480878,
+      "Bulk Phase Density": 140.8718411683,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 11.3566022506,
+      "Fugacity Coefficient": 0.9795269703,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.751480878,
+      "Bulk Phase Density": 57.6658599339,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.5710681671,
+      "Fugacity Coefficient": 0.5621132425,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.5402032423,
+      "Bulk Phase Density": 391.9357996849,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 31.5965131702,
+      "Fugacity Coefficient": 1.0608609088,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.5402032423,
+      "Bulk Phase Density": 160.4388410081,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 21.0643421135,
+      "Fugacity Coefficient": 0.2699760878,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.6740088569,
+      "Bulk Phase Density": 785.3197610509,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 63.3097721433,
+      "Fugacity Coefficient": 1.0635517609,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.6740088569,
+      "Bulk Phase Density": 321.47048671,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 42.2065147622,
+      "Fugacity Coefficient": 0.0986754581,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.076742085,
+      "Bulk Phase Density": 983.1741172401,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 79.2601083365,
+      "Fugacity Coefficient": 1.1370440963,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.076742085,
+      "Bulk Phase Density": 402.4621277414,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 52.8400722243,
+      "Fugacity Coefficient": 0.0691669172,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.8424328948,
+      "Bulk Phase Density": 1149.159843915,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 92.6413054692,
+      "Fugacity Coefficient": 1.7168848099,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.8424328948,
+      "Bulk Phase Density": 470.4083516715,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 61.7608703128,
+      "Fugacity Coefficient": 0.0771554739,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 3.9841912321,
+      "Bulk Phase Density": 1328.5317988322,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 107.1016541806,
+      "Fugacity Coefficient": 9.4063027924,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 3.9841912321,
+      "Bulk Phase Density": 543.8342254483,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 71.401102787,
+      "Fugacity Coefficient": 0.3417144333,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 500.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 7.4033258914,
+      "Bulk Phase Density": 1429.9315799874,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 115.2761550128,
+      "Fugacity Coefficient": 208.9880265589,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 500.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 7.4033258914,
+      "Bulk Phase Density": 585.342205531,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 76.8507700086,
+      "Fugacity Coefficient": 8.0237786987,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999998826,
+      "Bulk Phase Density": 8.82188e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.1119e-06,
+      "Fugacity Coefficient": 0.9999999892,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999998826,
+      "Bulk Phase Density": 3.61123e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.7413e-06,
+      "Fugacity Coefficient": 0.9999997227,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999997652,
+      "Bulk Phase Density": 0.0001764375,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.42238e-05,
+      "Fugacity Coefficient": 0.9999999785,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999997652,
+      "Bulk Phase Density": 7.22247e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 9.4825e-06,
+      "Fugacity Coefficient": 0.9999994453,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999994131,
+      "Bulk Phase Density": 0.000441094,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.55595e-05,
+      "Fugacity Coefficient": 0.9999999462,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999994131,
+      "Bulk Phase Density": 0.0001805617,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.37063e-05,
+      "Fugacity Coefficient": 0.9999986134,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999990609,
+      "Bulk Phase Density": 0.0007057506,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.68952e-05,
+      "Fugacity Coefficient": 0.9999999139,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999990609,
+      "Bulk Phase Density": 0.0002888989,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.79301e-05,
+      "Fugacity Coefficient": 0.9999977814,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999988261,
+      "Bulk Phase Density": 0.0008821885,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.1119e-05,
+      "Fugacity Coefficient": 0.9999998924,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999988261,
+      "Bulk Phase Density": 0.0003611237,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.74127e-05,
+      "Fugacity Coefficient": 0.9999972267,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999976523,
+      "Bulk Phase Density": 0.0017643791,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001422382,
+      "Fugacity Coefficient": 0.9999997849,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999976523,
+      "Bulk Phase Density": 0.0007222482,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 9.48254e-05,
+      "Fugacity Coefficient": 0.9999944534,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999941307,
+      "Bulk Phase Density": 0.0044109632,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0003555966,
+      "Fugacity Coefficient": 0.9999994621,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999941307,
+      "Bulk Phase Density": 0.0018056269,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0002370644,
+      "Fugacity Coefficient": 0.9999861336,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999906091,
+      "Bulk Phase Density": 0.0070575659,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0005689566,
+      "Fugacity Coefficient": 0.9999991395,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999906091,
+      "Bulk Phase Density": 0.0028890132,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0003793044,
+      "Fugacity Coefficient": 0.9999778138,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999882614,
+      "Bulk Phase Density": 0.0088219781,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0007111975,
+      "Fugacity Coefficient": 0.9999989243,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999882614,
+      "Bulk Phase Density": 0.003611275,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0004741316,
+      "Fugacity Coefficient": 0.9999722674,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.999976523,
+      "Bulk Phase Density": 0.0176441634,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0014224116,
+      "Fugacity Coefficient": 0.9999978489,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.999976523,
+      "Bulk Phase Density": 0.0072226347,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0009482744,
+      "Fugacity Coefficient": 0.9999445354,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999413088,
+      "Bulk Phase Density": 0.0441119619,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0035561543,
+      "Fugacity Coefficient": 0.9999946238,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999413088,
+      "Bulk Phase Density": 0.0180572227,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0023707695,
+      "Fugacity Coefficient": 0.9998613434,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999060961,
+      "Bulk Phase Density": 0.0705816245,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0056900473,
+      "Fugacity Coefficient": 0.9999914006,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999060961,
+      "Bulk Phase Density": 0.0288925738,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0037933648,
+      "Fugacity Coefficient": 0.9997781575,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9998826218,
+      "Bulk Phase Density": 0.0882291019,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0071127261,
+      "Fugacity Coefficient": 0.9999892528,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9998826218,
+      "Bulk Phase Density": 0.0361165652,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0047418174,
+      "Fugacity Coefficient": 0.9997227036,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9997652603,
+      "Bulk Phase Density": 0.1764789181,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0142271221,
+      "Fugacity Coefficient": 0.9999785263,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9997652603,
+      "Bulk Phase Density": 0.0722416097,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.009484748,
+      "Fugacity Coefficient": 0.9994454739,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9994132756,
+      "Bulk Phase Density": 0.4413526811,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0355803318,
+      "Fugacity Coefficient": 0.9999464711,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9994132756,
+      "Bulk Phase Density": 0.1806676315,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0237202212,
+      "Fugacity Coefficient": 0.9986141856,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9992959807,
+      "Bulk Phase Density": 0.5296853832,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0427014098,
+      "Fugacity Coefficient": 0.9999358275,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9992959807,
+      "Bulk Phase Density": 0.2168266054,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0284676065,
+      "Fugacity Coefficient": 0.998337223,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9991787024,
+      "Bulk Phase Density": 0.618038814,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0498241588,
+      "Fugacity Coefficient": 0.9999252046,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9991787024,
+      "Bulk Phase Density": 0.2529940646,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0332161059,
+      "Fugacity Coefficient": 0.9980603271,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9990614409,
+      "Bulk Phase Density": 0.7064129762,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0569485791,
+      "Fugacity Coefficient": 0.9999146024,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9990614409,
+      "Bulk Phase Density": 0.2891700102,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0379657194,
+      "Fugacity Coefficient": 0.9977834979,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9989441961,
+      "Bulk Phase Density": 0.7948078729,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.064074671,
+      "Fugacity Coefficient": 0.999904021,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9989441961,
+      "Bulk Phase Density": 0.3253544434,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0427164473,
+      "Fugacity Coefficient": 0.9975067355,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.998826968,
+      "Bulk Phase Density": 0.8832235068,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0712024347,
+      "Fugacity Coefficient": 0.9998934603,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.998826968,
+      "Bulk Phase Density": 0.3615473654,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0474682898,
+      "Fugacity Coefficient": 0.9972300398,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9976556099,
+      "Bulk Phase Density": 1.7685210181,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.1425720684,
+      "Fugacity Coefficient": 0.9997889939,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9976556099,
+      "Bulk Phase Density": 0.7239437241,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0950480456,
+      "Fugacity Coefficient": 0.9944667514,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9941517046,
+      "Bulk Phase Density": 4.436885504,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.3576864154,
+      "Fugacity Coefficient": 0.9994880498,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9941517046,
+      "Bulk Phase Density": 1.8162381913,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.2384576103,
+      "Fugacity Coefficient": 0.9862168582,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9883465315,
+      "Bulk Phase Density": 8.9258921774,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.7195746598,
+      "Fugacity Coefficient": 0.9990280819,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9883465315,
+      "Bulk Phase Density": 3.6538121729,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.4797164399,
+      "Fugacity Coefficient": 0.9725999364,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9768721421,
+      "Bulk Phase Density": 18.0614723127,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.4560536401,
+      "Fugacity Coefficient": 0.998264747,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9768721421,
+      "Bulk Phase Density": 7.3934600694,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.9707024267,
+      "Fugacity Coefficient": 0.9458620288,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9436638401,
+      "Bulk Phase Density": 46.742675725,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.7682333952,
+      "Fugacity Coefficient": 0.9972342662,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9436638401,
+      "Bulk Phase Density": 19.1341049349,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.5121555968,
+      "Fugacity Coefficient": 0.8695726308,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.8933122366,
+      "Bulk Phase Density": 98.7546594892,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 7.9612602413,
+      "Fugacity Coefficient": 0.9996739338,
+      "Phase": "Fluid is a vapour"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.8933122366,
+      "Bulk Phase Density": 40.4252000591,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.3075068275,
+      "Fugacity Coefficient": 0.7552841517,
+      "Phase": "Fluid is a vapour"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.8189493867,
+      "Bulk Phase Density": 215.44370671,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 17.3683290018,
+      "Fugacity Coefficient": 1.0180138354,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.8189493867,
+      "Bulk Phase Density": 88.1918381399,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 11.5788860012,
+      "Fugacity Coefficient": 0.5737416946,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.8292650804,
+      "Bulk Phase Density": 531.9092038774,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 42.8806865287,
+      "Fugacity Coefficient": 1.1021581607,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.8292650804,
+      "Bulk Phase Density": 217.7369259462,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 28.5871243525,
+      "Fugacity Coefficient": 0.3220388383,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.1047907429,
+      "Bulk Phase Density": 798.5109062962,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 64.3731968032,
+      "Fugacity Coefficient": 1.2683845666,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.1047907429,
+      "Bulk Phase Density": 326.870279371,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 42.9154645355,
+      "Fugacity Coefficient": 0.2366224417,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.7193323954,
+      "Bulk Phase Density": 1026.1976797419,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 82.7285196434,
+      "Fugacity Coefficient": 1.8711043294,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.7193323954,
+      "Bulk Phase Density": 420.0738144242,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 55.1523464289,
+      "Fugacity Coefficient": 0.2538377134,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 3.4931564614,
+      "Bulk Phase Density": 1262.736821492,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 101.7974899023,
+      "Fugacity Coefficient": 7.9377690227,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 3.4931564614,
+      "Bulk Phase Density": 516.9010646676,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 67.8649932682,
+      "Fugacity Coefficient": 0.8625642374,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 600.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 6.3394072865,
+      "Bulk Phase Density": 1391.5929637316,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 112.1854279233,
+      "Fugacity Coefficient": 106.1655499397,
+      "Phase": "Fluid is a liquid"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 600.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 6.3394072865,
+      "Bulk Phase Density": 569.6483006545,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 74.7902852822,
+      "Fugacity Coefficient": 11.8982493277,
+      "Phase": "Fluid is a liquid"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999999437,
+      "Bulk Phase Density": 7.56161e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 6.0959e-06,
+      "Fugacity Coefficient": 1.0000000097,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999999437,
+      "Bulk Phase Density": 3.09534e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.0639e-06,
+      "Fugacity Coefficient": 0.9999998447,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999998874,
+      "Bulk Phase Density": 0.0001512322,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.21918e-05,
+      "Fugacity Coefficient": 1.0000000194,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999998874,
+      "Bulk Phase Density": 6.19069e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.1279e-06,
+      "Fugacity Coefficient": 0.9999996893,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999997184,
+      "Bulk Phase Density": 0.0003780804,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.04795e-05,
+      "Fugacity Coefficient": 1.0000000484,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999997184,
+      "Bulk Phase Density": 0.0001547672,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.03197e-05,
+      "Fugacity Coefficient": 0.9999992234,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999995494,
+      "Bulk Phase Density": 0.0006049288,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.87673e-05,
+      "Fugacity Coefficient": 1.0000000774,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999995494,
+      "Bulk Phase Density": 0.0002476275,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.25115e-05,
+      "Fugacity Coefficient": 0.9999987574,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999994368,
+      "Bulk Phase Density": 0.0007561611,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 6.09591e-05,
+      "Fugacity Coefficient": 1.0000000968,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999994368,
+      "Bulk Phase Density": 0.0003095344,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.06394e-05,
+      "Fugacity Coefficient": 0.9999984467,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999988735,
+      "Bulk Phase Density": 0.0015123231,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001219183,
+      "Fugacity Coefficient": 1.0000001936,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999988735,
+      "Bulk Phase Density": 0.0006190691,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.12788e-05,
+      "Fugacity Coefficient": 0.9999968935,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999971839,
+      "Bulk Phase Density": 0.003780814,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0003047962,
+      "Fugacity Coefficient": 1.0000004839,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999971839,
+      "Bulk Phase Density": 0.0015476755,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0002031975,
+      "Fugacity Coefficient": 0.9999922337,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999954942,
+      "Bulk Phase Density": 0.0060493127,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0004876747,
+      "Fugacity Coefficient": 1.0000007743,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999954942,
+      "Bulk Phase Density": 0.0024762849,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0003251165,
+      "Fugacity Coefficient": 0.999987574,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999943678,
+      "Bulk Phase Density": 0.0075616494,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0006095941,
+      "Fugacity Coefficient": 1.0000009679,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999943678,
+      "Bulk Phase Density": 0.0030953597,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0004063961,
+      "Fugacity Coefficient": 0.9999844676,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999887357,
+      "Bulk Phase Density": 0.0151233839,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0012191951,
+      "Fugacity Coefficient": 1.0000019359,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999887357,
+      "Bulk Phase Density": 0.0061907542,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0008127967,
+      "Fugacity Coefficient": 0.9999689354,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999718406,
+      "Bulk Phase Density": 0.0378090986,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0030480392,
+      "Fugacity Coefficient": 1.0000048404,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999718406,
+      "Bulk Phase Density": 0.0154771469,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0020320261,
+      "Fugacity Coefficient": 0.999922341,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.999954947,
+      "Bulk Phase Density": 0.0604955797,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0048769451,
+      "Fugacity Coefficient": 1.0000077458,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.999954947,
+      "Bulk Phase Density": 0.0247638534,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0032512967,
+      "Fugacity Coefficient": 0.9998757494,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9999436855,
+      "Bulk Phase Density": 0.0756203263,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.00609625,
+      "Fugacity Coefficient": 1.0000096833,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9999436855,
+      "Bulk Phase Density": 0.0309551654,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0040641667,
+      "Fugacity Coefficient": 0.99984469,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9998873888,
+      "Bulk Phase Density": 0.1512491679,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0121931866,
+      "Fugacity Coefficient": 1.0000193761,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9998873888,
+      "Bulk Phase Density": 0.0619138166,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.008128791,
+      "Fugacity Coefficient": 0.9996894121,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9997186051,
+      "Bulk Phase Density": 0.3781867587,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0304881129,
+      "Fugacity Coefficient": 1.000048512,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9997186051,
+      "Bulk Phase Density": 0.1548106739,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0203254086,
+      "Fugacity Coefficient": 0.9992237707,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9996623793,
+      "Bulk Phase Density": 0.4538496357,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0365877932,
+      "Fugacity Coefficient": 1.000058243,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9996623793,
+      "Bulk Phase Density": 0.1857832574,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0243918621,
+      "Fugacity Coefficient": 0.9990686211,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9996061713,
+      "Bulk Phase Density": 0.529521015,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.042688159,
+      "Fugacity Coefficient": 1.0000679837,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9996061713,
+      "Bulk Phase Density": 0.2167593213,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0284587727,
+      "Fugacity Coefficient": 0.9989135035,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.999549981,
+      "Bulk Phase Density": 0.6052008941,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.04878921,
+      "Fugacity Coefficient": 1.0000777338,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.999549981,
+      "Bulk Phase Density": 0.2477388646,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.03252614,
+      "Fugacity Coefficient": 0.998758418,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9994938085,
+      "Bulk Phase Density": 0.6808892703,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.054890946,
+      "Fugacity Coefficient": 1.0000874936,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9994938085,
+      "Bulk Phase Density": 0.2787218863,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.036593964,
+      "Fugacity Coefficient": 0.9986033646,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9994376538,
+      "Bulk Phase Density": 0.7565861411,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0609933668,
+      "Fugacity Coefficient": 1.0000972629,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9994376538,
+      "Bulk Phase Density": 0.3097083852,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0406622445,
+      "Fugacity Coefficient": 0.9984483432,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9988770842,
+      "Bulk Phase Density": 1.5140214742,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.1220551924,
+      "Fugacity Coefficient": 1.000195481,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9988770842,
+      "Bulk Phase Density": 0.6197643869,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0813701283,
+      "Fugacity Coefficient": 0.9968998925,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9972060725,
+      "Bulk Phase Density": 3.7913962754,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.3056492988,
+      "Fugacity Coefficient": 1.0004958524,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9972060725,
+      "Bulk Phase Density": 1.5520073051,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.2037661992,
+      "Fugacity Coefficient": 0.9922737582,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9944569299,
+      "Bulk Phase Density": 7.6037549248,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.6129885119,
+      "Fugacity Coefficient": 1.0010154405,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9944569299,
+      "Bulk Phase Density": 3.1125955537,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.408659008,
+      "Fugacity Coefficient": 0.9846274846,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9890948036,
+      "Bulk Phase Density": 15.2899535017,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.2326233469,
+      "Fugacity Coefficient": 1.0021250676,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9890948036,
+      "Bulk Phase Density": 6.2589393999,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.821748898,
+      "Fugacity Coefficient": 0.9695739195,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9741281605,
+      "Bulk Phase Density": 38.8121762863,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.1289038669,
+      "Fugacity Coefficient": 1.0060025834,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9741281605,
+      "Bulk Phase Density": 15.88775658,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.0859359112,
+      "Fugacity Coefficient": 0.9263079055,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9530878127,
+      "Bulk Phase Density": 79.337986253,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 6.3959549741,
+      "Fugacity Coefficient": 1.0141781693,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9530878127,
+      "Bulk Phase Density": 32.4769887634,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.2639699828,
+      "Fugacity Coefficient": 0.8603880168,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9263203438,
+      "Bulk Phase Density": 163.26116183,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 13.1615521065,
+      "Fugacity Coefficient": 1.035915211,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9263203438,
+      "Bulk Phase Density": 66.8309238572,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.774368071,
+      "Fugacity Coefficient": 0.7505639412,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 0.9513569018,
+      "Bulk Phase Density": 397.4116739883,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 32.0379592812,
+      "Fugacity Coefficient": 1.1254388536,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 0.9513569018,
+      "Bulk Phase Density": 162.6803890562,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 21.3586395208,
+      "Fugacity Coefficient": 0.5596277608,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.1520737783,
+      "Bulk Phase Density": 656.3474423392,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 52.9124683756,
+      "Fugacity Coefficient": 1.3187854622,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.1520737783,
+      "Bulk Phase Density": 268.6756939076,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 35.2749789171,
+      "Fugacity Coefficient": 0.4666666212,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.6508935745,
+      "Bulk Phase Density": 916.0622943382,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 73.8497845082,
+      "Fugacity Coefficient": 1.9055455875,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.6508935745,
+      "Bulk Phase Density": 374.9899164941,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 49.2331896721,
+      "Fugacity Coefficient": 0.5103686471,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 3.1525929067,
+      "Bulk Phase Density": 1199.2678727669,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 96.6808420332,
+      "Fugacity Coefficient": 6.7539226366,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 3.1525929067,
+      "Bulk Phase Density": 490.9200632341,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 64.4538946888,
+      "Fugacity Coefficient": 1.4771018309,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 700.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 5.5853167466,
+      "Bulk Phase Density": 1353.8366973532,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 109.1416478735,
+      "Fugacity Coefficient": 62.9941629383,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 700.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 5.5853167466,
+      "Bulk Phase Density": 554.1927805836,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 72.7610985823,
+      "Fugacity Coefficient": 14.0811813441,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000000067,
+      "Bulk Phase Density": 5.29312e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.2671e-06,
+      "Fugacity Coefficient": 1.0000000254,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 10.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000000067,
+      "Bulk Phase Density": 2.16674e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.8448e-06,
+      "Fugacity Coefficient": 0.9999999788,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000000135,
+      "Bulk Phase Density": 0.0001058625,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.5343e-06,
+      "Fugacity Coefficient": 1.0000000507,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 20.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000000135,
+      "Bulk Phase Density": 4.33348e-05,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.6895e-06,
+      "Fugacity Coefficient": 0.9999999576,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000000337,
+      "Bulk Phase Density": 0.0002646562,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.13357e-05,
+      "Fugacity Coefficient": 1.0000001268,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 50.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000000337,
+      "Bulk Phase Density": 0.000108337,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.42238e-05,
+      "Fugacity Coefficient": 0.999999894,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000000539,
+      "Bulk Phase Density": 0.00042345,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 3.41371e-05,
+      "Fugacity Coefficient": 1.0000002029,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 80.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000000539,
+      "Bulk Phase Density": 0.0001733392,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.27581e-05,
+      "Fugacity Coefficient": 0.9999998304,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000000674,
+      "Bulk Phase Density": 0.0005293124,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.26713e-05,
+      "Fugacity Coefficient": 1.0000002536,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 100.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000000674,
+      "Bulk Phase Density": 0.0002166739,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.84476e-05,
+      "Fugacity Coefficient": 0.999999788,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000001347,
+      "Bulk Phase Density": 0.0010586248,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.53427e-05,
+      "Fugacity Coefficient": 1.0000005072,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 200.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000001347,
+      "Bulk Phase Density": 0.0004333479,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.68951e-05,
+      "Fugacity Coefficient": 0.999999576,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000003369,
+      "Bulk Phase Density": 0.0026465615,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0002133567,
+      "Fugacity Coefficient": 1.000001268,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 500.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000003369,
+      "Bulk Phase Density": 0.0010833694,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0001422378,
+      "Fugacity Coefficient": 0.9999989401,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.000000539,
+      "Bulk Phase Density": 0.0042344975,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0003413706,
+      "Fugacity Coefficient": 1.0000020289,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 800.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.000000539,
+      "Bulk Phase Density": 0.0017333907,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0002275804,
+      "Fugacity Coefficient": 0.9999983042,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000006737,
+      "Bulk Phase Density": 0.0052931212,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0004267132,
+      "Fugacity Coefficient": 1.0000025361,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 1000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000006737,
+      "Bulk Phase Density": 0.0021667381,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0002844755,
+      "Fugacity Coefficient": 0.9999978802,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000013475,
+      "Bulk Phase Density": 0.0105862352,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0008534258,
+      "Fugacity Coefficient": 1.0000050722,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 2000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000013475,
+      "Bulk Phase Density": 0.0043334733,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0005689505,
+      "Fugacity Coefficient": 0.9999957604,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000033693,
+      "Bulk Phase Density": 0.0264655346,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0021335602,
+      "Fugacity Coefficient": 1.0000126806,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 5000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000033693,
+      "Bulk Phase Density": 0.0108336613,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0014223734,
+      "Fugacity Coefficient": 0.9999894015,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000053915,
+      "Bulk Phase Density": 0.0423447697,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0034136894,
+      "Fugacity Coefficient": 1.0000202892,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 8000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000053915,
+      "Bulk Phase Density": 0.017333823,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0022757929,
+      "Fugacity Coefficient": 0.9999830432,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.00000674,
+      "Bulk Phase Density": 0.0529308907,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.004267106,
+      "Fugacity Coefficient": 1.0000253617,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 10000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.00000674,
+      "Bulk Phase Density": 0.0216672495,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0028447373,
+      "Fugacity Coefficient": 0.9999788045,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000134855,
+      "Bulk Phase Density": 0.1058610673,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0085341543,
+      "Fugacity Coefficient": 1.0000507252,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 20000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000134855,
+      "Bulk Phase Density": 0.0433342067,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0056894362,
+      "Fugacity Coefficient": 0.9999576148,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000337557,
+      "Bulk Phase Density": 0.2646473039,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0213349534,
+      "Fugacity Coefficient": 1.0001268263,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 50000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000337557,
+      "Bulk Phase Density": 0.1083333208,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0142233023,
+      "Fugacity Coefficient": 0.9998940802,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000405236,
+      "Bulk Phase Density": 0.3175746154,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0256017708,
+      "Fugacity Coefficient": 1.0001521969,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 60000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000405236,
+      "Bulk Phase Density": 0.1299991051,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0170678472,
+      "Fugacity Coefficient": 0.9998729135,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000472971,
+      "Bulk Phase Density": 0.3705012085,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0298685303,
+      "Fugacity Coefficient": 1.0001775692,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 70000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000472971,
+      "Bulk Phase Density": 0.1516645954,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0199123535,
+      "Fugacity Coefficient": 0.9998517526,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000540762,
+      "Bulk Phase Density": 0.4234270822,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0341352318,
+      "Fugacity Coefficient": 1.0002029433,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 80000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000540762,
+      "Bulk Phase Density": 0.1733297912,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0227568212,
+      "Fugacity Coefficient": 0.9998305974,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000608609,
+      "Bulk Phase Density": 0.4763522358,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0384018753,
+      "Fugacity Coefficient": 1.0002283191,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 90000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000608609,
+      "Bulk Phase Density": 0.1949946922,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0256012502,
+      "Fugacity Coefficient": 0.9998094479,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0000676512,
+      "Bulk Phase Density": 0.5292766683,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0426684606,
+      "Fugacity Coefficient": 1.0002536967,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 100000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0000676512,
+      "Bulk Phase Density": 0.216659298,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0284456404,
+      "Fugacity Coefficient": 0.9997883042,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0001358606,
+      "Bulk Phase Density": 1.0584811431,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0853311012,
+      "Fugacity Coefficient": 1.0005075696,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 200000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0001358606,
+      "Bulk Phase Density": 0.4332890437,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.0568874008,
+      "Fugacity Coefficient": 0.9995771837,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0003438284,
+      "Bulk Phase Density": 2.6456527216,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.2132834029,
+      "Fugacity Coefficient": 1.001270243,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 500000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0003438284,
+      "Bulk Phase Density": 1.0829974111,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.1421889352,
+      "Fugacity Coefficient": 0.9989472664,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0007015144,
+      "Bulk Phase Density": 5.2894141444,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.4264143357,
+      "Fugacity Coefficient": 1.002544866,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 1000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0007015144,
+      "Bulk Phase Density": 2.1652206193,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.2842762238,
+      "Fugacity Coefficient": 0.9979088475,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0014579647,
+      "Bulk Phase Density": 10.5708375812,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.8521844882,
+      "Fugacity Coefficient": 1.0051071298,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 2000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0014579647,
+      "Bulk Phase Density": 4.3271702441,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 0.5681229921,
+      "Fugacity Coefficient": 0.9958746312,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0040470899,
+      "Bulk Phase Density": 26.3589466949,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.1249674234,
+      "Fugacity Coefficient": 1.0128959579,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 5000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0040470899,
+      "Bulk Phase Density": 10.7900295439,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 1.4166449489,
+      "Fugacity Coefficient": 0.9901071289,
+      "Phase": "Vapour=stable, Liquid=metastable"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.009369971,
+      "Bulk Phase Density": 52.4398872212,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 4.2275229478,
+      "Fugacity Coefficient": 1.0262045625,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 10000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.009369971,
+      "Bulk Phase Density": 21.4662573185,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 2.8183486319,
+      "Fugacity Coefficient": 0.9815728299,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0233756487,
+      "Bulk Phase Density": 103.4444145966,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 8.3393321325,
+      "Fugacity Coefficient": 1.053968155,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 20000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0233756487,
+      "Bulk Phase Density": 42.3449503719,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 5.559554755,
+      "Fugacity Coefficient": 0.9682583687,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.0851997793,
+      "Bulk Phase Density": 243.8778944317,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 19.6605952034,
+      "Fugacity Coefficient": 1.1454535927,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 50000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.0851997793,
+      "Bulk Phase Density": 99.831367182,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 13.1070634689,
+      "Fugacity Coefficient": 0.9530998391,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.2239710592,
+      "Bulk Phase Density": 432.4550572153,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 34.8630360427,
+      "Fugacity Coefficient": 1.3234563843,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 100000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.2239710592,
+      "Bulk Phase Density": 177.0253909531,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 23.2420240284,
+      "Fugacity Coefficient": 0.9853313567,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 1.5455250049,
+      "Bulk Phase Density": 684.9613856565,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 55.2192258538,
+      "Fugacity Coefficient": 1.7853441598,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 200000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 1.5455250049,
+      "Bulk Phase Density": 280.3888058667,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 36.8128172358,
+      "Fugacity Coefficient": 1.1815040926,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 2.5582196492,
+      "Bulk Phase Density": 1034.532892081,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 83.4004757308,
+      "Fugacity Coefficient": 4.5308274476,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 500000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 2.5582196492,
+      "Bulk Phase Density": 423.4858319238,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 55.6003171538,
+      "Fugacity Coefficient": 2.7245420648,
+      "Phase": "Fluid is supercritical"
+    }
+  },
+  {
+    "CO2": {
+      "Temperature": 1000.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.6,
+      "Compressibility": 4.2405584467,
+      "Bulk Phase Density": 1248.2140762908,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 100.626716244,
+      "Fugacity Coefficient": 22.0953172003,
+      "Phase": "Fluid is supercritical"
+    },
+    "TIP4P_Ew": {
+      "Temperature": 1000.0,
+      "Pressure": 1000000000.0,
+      "MolFraction": 0.4,
+      "Compressibility": 4.2405584467,
+      "Bulk Phase Density": 510.9561818317,
+      "Binary Mixture EOS Params": [
+        0.0,
+        0.0
+      ],
+      "Excess Molecules": 67.084477496,
+      "Fugacity Coefficient": 13.7166258306,
+      "Phase": "Fluid is supercritical"
+    }
+  }
+]
