@@ -122,10 +122,11 @@ class GCMC(BaseSimulator):
     :type debug: bool, optional
 
     :param fugacity_coeff:
-        Fugacity coefficient to correct the pressure. Default is ``1.0``.
-        A dict ``{name: phi_i}`` gives one coefficient per component of a mixture.
-        Only used if ``criticalTemperature``, ``criticalPressure``, and ``acentricFactor`` are not provided.
-    :type fugacity_coeff: float or dict, optional
+        Fugacity coefficient to correct the pressure. Default is ``None``, which computes
+        ``phi_i`` from the adsorbates' Equation of State (via :class:`PengRobinsonMixtureEOS`,
+        reducing to ``1.0`` for ideal-gas ``BaseEOS``). Pass a float or a dict ``{name: phi_i}``
+        to override EOS values explicitly.
+    :type fugacity_coeff: float or dict or None, optional
 
     :param species_weights:
         Probability of choosing each adsorbate for a move, ``{name: weight}`` (normalised). Default
@@ -163,7 +164,8 @@ class GCMC(BaseSimulator):
     :type acentricFactor: float, optional
 
     :param void_fraction:
-        Void fraction of the adsorbate.
+        Helium void fraction of the framework (non-negative and in ``[0, 1]``).
+        Used to compute excess adsorption uptake. Default is ``0.0``.
     :type void_fraction: float, optional
 
     """
@@ -192,7 +194,7 @@ class GCMC(BaseSimulator):
         output_to_file: bool = True,
         output_folder: str | None = None,
         debug: bool = False,
-        fugacity_coeff: float | dict = 1.0,
+        fugacity_coeff: float | dict[str, float] | None = None,
         species_weights: dict | None = None,
         random_seed: int | None = None,
         cutoff_radius: float = 6.0,
@@ -259,15 +261,13 @@ class GCMC(BaseSimulator):
         self._adsorbate_names: tuple[str, ...] = tuple(ads.name for ads in self.adsorbates)
         self._inv_kJ_mol: float = 1.0 / (units.kJ / units.mol)
 
-        # Parameters for calculateing the Peng-Robinson equation of state
-        self.excess_nmol = {adsorbate.name: 0.0 for adsorbate in self.adsorbates}
-
         # Parameters for storing the main results during the simulation.
         # Simulation starts with zero adsorbates and the framework energy as the total energy.
         self.n_adsorbates: dict[str, int] = {name: 0 for name in self._adsorbate_names}
         self.uptake_list: list[list[int]] = [[0] * len(self.adsorbates)]
         self.total_energy_list: list[float] = [self.framework_energy]
         self.total_ads_list: list[float] = [0.0]
+        self.volume_list: list[float] = [float(self.V)]
 
         self.max_translation = max_translation
         self.max_rotation = max_rotation
@@ -313,6 +313,18 @@ class GCMC(BaseSimulator):
 
         # Dictionary to store the equilibrated results by pyMSER
         self.equilibrated_results: dict[str, float] = {}
+
+    def set_framework(
+        self,
+        framework_atoms: ase.Atoms,
+        framework_energy: float | None = None,
+        build_supercell: bool = True,
+    ) -> None:
+        super().set_framework(
+            framework_atoms, framework_energy=framework_energy, build_supercell=build_supercell
+        )
+        if hasattr(self, "volume_list") and len(self.uptake_list) == 1:
+            self.volume_list[0] = float(self.V)
 
     @property
     def base_iteration(self) -> int:
@@ -375,6 +387,16 @@ class GCMC(BaseSimulator):
         self.uptake_list = uptake_restart
         self.total_energy_list = total_energy_restart
         self.total_ads_list = total_ads_restart
+
+        volume_file = os.path.join(self.out_folder, f"volume_{self.P:.5f}.npy")
+        if os.path.exists(volume_file):
+            volume_restart = np.load(volume_file).tolist()
+            if len(volume_restart) == len(uptake_restart):
+                self.volume_list = volume_restart
+            else:
+                self.volume_list = [float(self.V)] * len(uptake_restart)
+        else:
+            self.volume_list = [float(self.V)] * len(uptake_restart)
 
         # Set the base iteration to the length of the uptake list
         self.base_iteration = len(self.uptake_list)
@@ -583,6 +605,16 @@ class GCMC(BaseSimulator):
             print_results=False,
         )
 
+        if len(self.volume_list) == len(self.uptake_list):
+            eq_volumes = np.asarray(self.volume_list[equilibration_steps:], dtype=float)[
+                eq_results["t0"] :
+            ]
+            eq_volume = float(np.mean(eq_volumes)) if len(eq_volumes) > 0 else float(self.V)
+        else:
+            eq_volume = float(self.V)
+        eq_results["average_volume"] = eq_volume
+        eq_excess_nmol = self._compute_excess_nmol(eq_volume)
+
         for i, ads in enumerate(self.adsorbates):
             uptake = np.array(self.uptake_list)[:, i]
 
@@ -592,6 +624,7 @@ class GCMC(BaseSimulator):
 
             eq_results[f"average_{ads.name}"] = average
             eq_results[f"uncertainty_{ads.name}"] = avg_uncertainty  # type: ignore
+            eq_results[f"excess_nmol_{ads.name}"] = eq_excess_nmol[ads.name]
 
             enthalpy, enthalpy_sd = pymser.calc_equilibrated_enthalpy(
                 energy=np.array(self.total_ads_list[equilibration_steps:])
@@ -670,6 +703,7 @@ class GCMC(BaseSimulator):
                 "random_seed": self.random_seed,
                 "temperature_K": self.T,
                 "pressure_Pa": self.P,
+                "void_fraction": self.void_fraction,
                 "fugacity_coefficient": self.fugacity_coeff,
                 "fugacity_Pa": (
                     self.fugacity_coeff * self.P
@@ -711,9 +745,12 @@ class GCMC(BaseSimulator):
                 for unit, factor in self.conv_factors.items()
             }
 
+            excess_nmol = float(
+                self.equilibrated_results.get(f"excess_nmol_{ads.name}", self.excess_nmol[ads.name])
+            )
             results["results"][ads.name]["excess_uptake"] = {
                 unit: {
-                    "mean": (avrg - self.excess_nmol[ads.name]) * factor[ads.name],
+                    "mean": (avrg - excess_nmol) * factor[ads.name],
                     "sd": stdv * factor[ads.name],
                 }
                 for unit, factor in self.conv_factors.items()
@@ -1044,6 +1081,11 @@ class GCMC(BaseSimulator):
         np.save(
             os.path.join(self.out_folder, f"total_ads_{self.P:.5f}.npy"),
             np.array(self.total_ads_list),
+        )
+
+        np.save(
+            os.path.join(self.out_folder, f"volume_{self.P:.5f}.npy"),
+            np.array(self.volume_list),
         )
 
     def try_insertion(self, adsorbate_tag: int) -> bool:
@@ -1866,6 +1908,7 @@ class GCMC(BaseSimulator):
         self.uptake_list.append([self.n_adsorbates[name] for name in self._adsorbate_names])
         self.total_energy_list.append(self.current_total_energy)
         self.total_ads_list.append(self.get_total_ads_energy())
+        self.volume_list.append(float(self.V))
 
         # Only save arrays (and optional trajectory frame) on save_every
         if actual_iteration % self.save_every == 0:

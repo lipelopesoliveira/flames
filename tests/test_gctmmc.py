@@ -179,6 +179,7 @@ def test_mixture_tmmc_in_one_component(toy_framework, tmp_path):
         n_max=8,
         tmmc_species="CO2",
         species_weights={"CO2": 0.5, "H2O": 0.5},
+        fugacity_coeff=1.0,
         wl_lnf_initial=0.0,
         tmmc_save_every=10**9,
     )

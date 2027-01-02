@@ -1,5 +1,23 @@
 # Changelog
 
+## v[0.6.1] - (Unreleased)
+
+### New Features 🎉
+
+- Multi-component Peng-Robinson Equation of State (`flames.eos.PengRobinsonMixtureEOS`) using classical van der Waals one-fluid mixing rules to compute mixture compressibility, partial fugacity coefficients, and component bulk densities (reducing identically to pure `PengRobinsonEOS` for single components and ideal gas for `BaseEOS`).
+
+### Fixed 🐛
+
+- Fixed GCMC excess uptake calculation: `excess_nmol` was hardcoded to `0.0` (making excess uptake identical to absolute uptake) and is now computed dynamically from `PengRobinsonMixtureEOS`, `void_fraction`, and simulation box volume (using the equilibrated mean volume from `volume_list` for flexible/NPT-MD runs).
+- Fixed a unit conversion error in `BaseLogger.print_header` where the bulk-phase molecule count (`Amount of excess molecules`) multiplied bulk molar density (mol/m³) by cell volume (Å³) without converting via `units.mol / units.m**3` (~1.66 × 10⁶× too large), and aligned the header with `excess_nmol`, `void_fraction`, and Torr conversion (`* 760 / 101325`).
+- Fixed `GCMCLogger.print_summary` excess uptake labels (were printed as `Average excess absolute` / `Average loading absolute` instead of `Average loading excess`).
+- Fixed `BaseSimulator` ignoring `Adsorbate.eos` when computing fugacities: `fugacity_coeff` now defaults to `None` (computing `phi_i` from the adsorbates' EOS, while still honoring explicit float or dict overrides), and `void_fraction` defaults consistently to `0.0` across `BaseSimulator` and `GCMC`.
+- Fixed `PengRobinsonEOS.get_stable_phase_properties` dividing by zero (`NaN`) at `pressure = 0.0`.
+
+### Enhanced ✨
+
+- Added tests for the `PengRobinsonMixtureEOS`
+
 ## v[0.6.0] - (Unreleased)
 
 ### New Features 🎉
@@ -22,6 +40,7 @@
 - `flames-gctmmc` printed the cell volume multiplied by 10³⁰.
 - Fix a bug in the `GCMC.identity_swap` method that caused the simulation to not follow detailed balance.
 - Now the labels of the state (structure and adsorbates) are saved in the trajectory (as an info of the system) file and loaded back into the `Atoms` object (as and atom array) when reading the trajectory. This is necessary for classical force fields calculations.
+
 
 ### Enhanced ✨
 

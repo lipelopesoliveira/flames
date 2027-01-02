@@ -113,6 +113,7 @@ Framework mass: {np.sum(self.sim.framework.get_masses())} g/mol, {self.sim.frame
 Framework energy: {self.sim.framework_energy} eV
 Framework volume: {self.sim.V} Å^3
 Framework density: {self.sim.framework_density * 1e3} kg/m^3, {self.sim.framework_density} g/cm^3
+Void fraction: {self.sim.void_fraction:.6f} [-]
 Framework cell:
     {self.sim.cell[0, 0]:12.7f} {self.sim.cell[0, 1]:12.7f} {self.sim.cell[0, 2]:12.7f}
     {self.sim.cell[1, 0]:12.7f} {self.sim.cell[1, 1]:12.7f} {self.sim.cell[1, 2]:12.7f}
@@ -148,7 +149,13 @@ fits the cutoff radius of {self.sim.cutoff} Å or manually create a supercell.\n
                 labels[i],
             )
 
-        for adsorbate in self.sim.adsorbates:
+        Z_mix, _eos_phis, phase_mix = self.sim.mixture_eos.get_stable_phase_properties(
+            self.sim.T, self.sim.P
+        )
+        bulk_densities = self.sim.mixture_eos.get_component_bulk_densities(self.sim.T, self.sim.P)
+        excess_nmol = self.sim.excess_nmol
+
+        for idx, adsorbate in enumerate(self.sim.adsorbates):
             header += f"""
 ===========================================================================
 Adsorbate: {adsorbate.name} ({adsorbate.tag})
@@ -173,36 +180,35 @@ Symbol       x            y            z      Tag    Charge      Label
                     labels[i],
                 )
 
+            phi = (
+                self.sim.fugacity_coeff[adsorbate.name]
+                if isinstance(self.sim.fugacity_coeff, dict)
+                else self.sim.fugacity_coeff
+            )
+            partial_fugacity = self.sim.fugacities[adsorbate.name] / units.Pascal
+
             # Only prints if EOS parameters are set in the simulator
             if adsorbate.eos:
                 header += f"""
 ===========================================================================
 Equation of State Parameters: {type(adsorbate.eos).__name__}
 
-    Critical temparure [K]: {adsorbate.eos.Tc:.6f}
-    Critical pressure [Pa]: {adsorbate.eos.Pc:.6f}
-    Acentric factor [-]:    {adsorbate.eos.omega:.6f}
+    Critical temperature [K]: {adsorbate.eos.Tc:.6f}
+    Critical pressure [Pa]:   {adsorbate.eos.Pc:.6f}
+    Acentric factor [-]:      {adsorbate.eos.omega:.6f}
 
-    {adsorbate.eos.get_stable_phase_properties(self.sim.T, self.sim.P)[2]}
+    {phase_mix}
 
     MolFraction:           {adsorbate.mol_fraction:.8f} [-]
-    Compressibility:       {adsorbate.eos.get_compressibility(self.sim.T, self.sim.P):.6f} [-]
-    Fugacity coeff.:       {adsorbate.eos.get_fugacity_coefficient(self.sim.T, self.sim.P):.10f} [-]
-    Bulk phase pressure:   {self.sim.P * adsorbate.eos.get_fugacity_coefficient(self.sim.T, self.sim.P):.6f} [Pa]
+    Compressibility:       {Z_mix:.6f} [-]
+    Fugacity coeff.:       {phi:.10f} [-]
+    Bulk phase fugacity:   {partial_fugacity:.6f} [Pa]
 
-    Density of the bulk fluid phase:      {adsorbate.eos.get_bulk_phase_density(self.sim.T, self.sim.P):.6f} [kg/m^3]
+    Density of the bulk fluid phase:      {bulk_densities[idx]:.6f} [kg/m^3]
 
-    Amount of excess molecules:        {adsorbate.eos.get_bulk_phase_molar_density(self.sim.T, self.sim.P) * self.sim.V * self.sim.void_fraction:.10f} [-]
+    Amount of excess molecules:        {excess_nmol[adsorbate.name]:.10f} [-]
 
 """
-            if adsorbate.eos:
-                partial_pressure = (
-                    self.sim.P
-                    * adsorbate.eos.get_fugacity_coefficient(self.sim.T, self.sim.P)
-                    * adsorbate.mol_fraction
-                )
-            else:
-                partial_pressure = self.sim.P * adsorbate.mol_fraction
             header += f"""
 ===========================================================================
 Conversion factors:
@@ -212,11 +218,11 @@ Conversion factors:
     Conversion factor molecules/unit cell -> cm^3 STP/cm^3:  {self.sim.conv_factors['cm^3 STP/cm^3'][adsorbate.name]:.9f}
     Conversion factor molecules/unit cell -> %wt:            {self.sim.conv_factors['mg/g'][adsorbate.name] * 1e-1:.9f}
 
-Partial pressure:
-        {partial_pressure:>25.15f} Pascal
-        {partial_pressure / 1e5:>25.15f} bar
-        {partial_pressure / 101325:>25.15f} atm
-        {partial_pressure / (101325 * 760):>25.15f} Torr
+Partial fugacity:
+        {partial_fugacity:>25.15f} Pascal
+        {partial_fugacity / 1e5:>25.15f} bar
+        {partial_fugacity / 101325:>25.15f} atm
+        {partial_fugacity * 760 / 101325:>25.15f} Torr
 ===========================================================================
 """
 
@@ -441,7 +447,8 @@ Finishing GCMC simulation
             enthalpy = eq_results[f"enthalpy_{ads.name}_kJ_per_mol"]
             enthalpy_sd = eq_results[f"enthalpy_{ads.name}_sd_kJ_per_mol"]
 
-            avg_uptake_excess = avg_uptake - self.sim.excess_nmol[ads.name]
+            excess_nmol = eq_results.get(f"excess_nmol_{ads.name}", self.sim.excess_nmol[ads.name])
+            avg_uptake_excess = avg_uptake - excess_nmol
 
             cf = self.sim.conv_factors
 
@@ -455,12 +462,12 @@ Finishing GCMC simulation
     Average loading absolute [cm^3 (STP)/cm^3 framework] {avg_uptake * cf["cm^3 STP/cm^3"][ads.name]:12.5f} +/- {std_uptake * cf["cm^3 STP/cm^3"][ads.name]:12.5f} [-]
     Average loading absolute [%wt framework]             {avg_uptake * cf["mg/g"][ads.name] * 1e-1:12.5f} +/- {std_uptake * cf["mg/g"][ads.name] * 1e-1:12.5f} [-]
 
-    Average excess absolute [molecules/unit cell]        {avg_uptake_excess:12.5f} +/- {std_uptake:12.5f} [-]
-    Average loading absolute [mol/kg framework]          {avg_uptake_excess * cf["mol/kg"][ads.name]:12.5f} +/- {std_uptake * cf["mol/kg"][ads.name]:12.5f} [-]
-    Average loading absolute [mg/g framework]            {avg_uptake_excess * cf["mg/g"][ads.name]:12.5f} +/- {std_uptake * cf["mg/g"][ads.name]:12.5f} [-]
-    Average loading absolute [cm^3 (STP)/gr framework]   {avg_uptake_excess * cf["cm^3 STP/gr"][ads.name]:12.5f} +/- {std_uptake * cf["cm^3 STP/gr"][ads.name]:12.5f} [-]
-    Average loading absolute [cm^3 (STP)/cm^3 framework] {avg_uptake_excess * cf["cm^3 STP/cm^3"][ads.name]:12.5f} +/- {std_uptake * cf["cm^3 STP/cm^3"][ads.name]:12.5f} [-]
-    Average loading absolute [%wt framework]             {avg_uptake_excess * cf["mg/g"][ads.name] * 1e-1:12.5f} +/- {std_uptake * cf["mg/g"][ads.name] * 1e-1:12.5f} [-]
+    Average loading excess [molecules/unit cell]         {avg_uptake_excess:12.5f} +/- {std_uptake:12.5f} [-]
+    Average loading excess [mol/kg framework]            {avg_uptake_excess * cf["mol/kg"][ads.name]:12.5f} +/- {std_uptake * cf["mol/kg"][ads.name]:12.5f} [-]
+    Average loading excess [mg/g framework]              {avg_uptake_excess * cf["mg/g"][ads.name]:12.5f} +/- {std_uptake * cf["mg/g"][ads.name]:12.5f} [-]
+    Average loading excess [cm^3 (STP)/gr framework]     {avg_uptake_excess * cf["cm^3 STP/gr"][ads.name]:12.5f} +/- {std_uptake * cf["cm^3 STP/gr"][ads.name]:12.5f} [-]
+    Average loading excess [cm^3 (STP)/cm^3 framework]   {avg_uptake_excess * cf["cm^3 STP/cm^3"][ads.name]:12.5f} +/- {std_uptake * cf["cm^3 STP/cm^3"][ads.name]:12.5f} [-]
+    Average loading excess [%wt framework]               {avg_uptake_excess * cf["mg/g"][ads.name] * 1e-1:12.5f} +/- {std_uptake * cf["mg/g"][ads.name] * 1e-1:12.5f} [-]
 
 
     Enthalpy of adsorption: [kJ/mol]                     {enthalpy:12.5f} +/- {enthalpy_sd:12.5f} [kJ/mol]
